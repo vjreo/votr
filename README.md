@@ -60,11 +60,16 @@ votr/
 │   └── public/          # District GeoJSON + ZIP-split address packs
 ├── backend/             # Frozen API (CI only)
 ├── mobile/              # Frozen Expo app (CI only)
-└── docs/
-    ├── ARCHITECTURE.md
-    ├── ROADMAP.md
-    └── SECURITY.md
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── ROADMAP.md
+│   └── SECURITY.md
+└── .cursor/agents/      # Product, business, engineering, UX, bug, and Friday release
 ```
+
+## Agents
+
+Product, business, and engineering prepare one scale increment. The UX agent and the bug agent add their pull requests. Friday merges that set once and publishes. See [AGENTS.md](AGENTS.md).
 
 ## Deploy
 
