@@ -64,12 +64,12 @@ votr/
 │   ├── ARCHITECTURE.md
 │   ├── ROADMAP.md
 │   └── SECURITY.md
-└── .cursor/agents/      # Product, business, and engineering agents
+└── .cursor/agents/      # Product, business, engineering, and UX agents
 ```
 
 ## Agents
 
-Three agents scale the app one increment at a time. Product opens the issue, business decides go or no-go, and engineering opens the pull request. See [AGENTS.md](AGENTS.md).
+Product, business, and engineering scale the app one increment at a time. The UX agent audits the screens and fixes one usability problem. See [AGENTS.md](AGENTS.md).
 
 ## Deploy
 
