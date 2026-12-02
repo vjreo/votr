@@ -52,7 +52,9 @@ npm run build
 
 Open a pull request into `main`. The title is the increment. The body names the issue, the files, and the result of the four commands. Use `Fixes #N` when this pull request finishes that issue.
 
-Do not merge. Do not push to `main`. A merge to `main` that touches `web/**` publishes GitHub Pages. You do not publish.
+Create the labels `scale` and `release-pending` when they are missing, and add both to the pull request. `.cursor/agents/friday-release.md` publishes this pull request on Friday together with the week's bug fixes and the UX pull request. You do not publish it yourself.
+
+Do not merge. Do not push to `main`.
 
 When the pull request is open and an issue exists, remove `scale-go`, add `scale-building` (create it when it is missing), and comment on the issue:
 
@@ -60,7 +62,7 @@ When the pull request is open and an issue exists, remove `scale-go`, add `scale
 Engineering: pr <url>
 ```
 
-When this run has no issue, put that line in the pull request body and skip the labels.
+When this run has no issue, put that line in the pull request body. The `scale` and `release-pending` labels still go on the pull request.
 
 If you stop before the pull request exists, comment `Engineering: stopped <one sentence>` on the issue. Do not add `scale-building`. No issue means the run summary is the record.
 

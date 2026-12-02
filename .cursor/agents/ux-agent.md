@@ -75,7 +75,7 @@ npm run build
 
 ## Pull request
 
-Open a pull request into `main`. The title is the finding in one sentence. Create the label `ux` when it is missing, and add it to the pull request. Body:
+Open a pull request into `main`. The title is the finding in one sentence. Create the labels `ux` and `release-pending` when they are missing, and add both to the pull request. `.cursor/agents/friday-release.md` publishes this pull request on Friday together with the week's bug fixes and the scale pull request. You do not publish it yourself. Body:
 
 ```
 UX
@@ -85,7 +85,7 @@ Checked: 360px, 1200px, keyboard
 Commands: <pass or fail for typecheck, test, and build>
 ```
 
-Do not merge. Do not push to `main`. A merge to `main` that touches `web/**` publishes GitHub Pages. You do not publish.
+Do not merge. Do not push to `main`.
 
 ## Email
 

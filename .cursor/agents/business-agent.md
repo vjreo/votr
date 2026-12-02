@@ -61,3 +61,5 @@ Labels, created when missing:
 ## Email
 
 Send the comment as plain text to `vincenzojreo@gmail.com`. The subject is `VOTR business, <Month D>`. If Gmail is not connected, the comment is the record. Say so in the run summary.
+
+A go is not a publish. Engineering opens the pull request. `.cursor/agents/friday-release.md` merges it on Friday with the week's bug fixes and the UX fix. A no-go does not ship.

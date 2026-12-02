@@ -64,12 +64,12 @@ votr/
 │   ├── ARCHITECTURE.md
 │   ├── ROADMAP.md
 │   └── SECURITY.md
-└── .cursor/agents/      # Product, business, engineering, and UX agents
+└── .cursor/agents/      # Product, business, engineering, UX, bug, and Friday release
 ```
 
 ## Agents
 
-Product, business, and engineering scale the app one increment at a time. The UX agent audits the screens and fixes one usability problem. See [AGENTS.md](AGENTS.md).
+Product, business, and engineering prepare one scale increment. The UX agent and the bug agent add their pull requests. Friday merges that set once and publishes. See [AGENTS.md](AGENTS.md).
 
 ## Deploy
 
