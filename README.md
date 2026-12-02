@@ -60,11 +60,16 @@ votr/
 │   └── public/          # District GeoJSON + ZIP-split address packs
 ├── backend/             # Frozen API (CI only)
 ├── mobile/              # Frozen Expo app (CI only)
-└── docs/
-    ├── ARCHITECTURE.md
-    ├── ROADMAP.md
-    └── SECURITY.md
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── ROADMAP.md
+│   └── SECURITY.md
+└── .cursor/agents/      # Product, business, and engineering agents
 ```
+
+## Agents
+
+Three agents scale the app one increment at a time. Product opens the issue, business decides go or no-go, and engineering opens the pull request. See [AGENTS.md](AGENTS.md).
 
 ## Deploy
 
