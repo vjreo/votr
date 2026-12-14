@@ -17,6 +17,9 @@
  * findable primary-source positions use NO_PUBLIC_POSITIONS_NOTE.
  */
 
+import { COUNTY_MECKLENBURG, PLACE_CHARLOTTE, STATE_NC, inScope, scoped } from './jurisdiction';
+import type { BallotScope, Election } from './jurisdiction';
+
 export interface Position {
   issueName: string;
   issueId: string;
@@ -30,7 +33,7 @@ export interface Source {
   title: string;
 }
 
-export interface Candidate {
+export interface Candidate extends BallotScope {
   id: string;
   name: string;
   party: string;
@@ -45,7 +48,10 @@ export interface Candidate {
   unopposed?: boolean;
 }
 
-export interface BallotMeasure {
+/** A candidate as written below, before the election and county ids are stamped on. */
+type CandidateRecord = Omit<Candidate, keyof BallotScope>;
+
+export interface BallotMeasure extends BallotScope {
   id: string;
   type: 'amendment' | 'bond';
   title: string;
@@ -56,21 +62,40 @@ export interface BallotMeasure {
   estimatedTaxImpact?: string;
   choices: string[];
   city?: string;
+  /** Who puts the measure on the ballot: the state for an amendment, the city for its bonds. */
+  jurisdictionId: string;
   sources: Source[];
 }
 
+type MeasureRecord = Omit<BallotMeasure, keyof BallotScope>;
+
+function measuresIn(jurisdictionId: string, records: Omit<MeasureRecord, 'jurisdictionId'>[]): MeasureRecord[] {
+  return records.map((record) => ({ ...record, jurisdictionId }));
+}
+
 export interface ElectionDeadline {
+  electionId: string;
   name: string;
   date: string;
   hours?: string;
   critical: boolean;
 }
 
-export const ELECTION = {
+export const ELECTION: Election = {
   id: 'nc-general-2026',
   name: '2026 General Election',
   date: '2026-11-03',
+  type: 'general',
+  jurisdictionId: STATE_NC,
+  pollHours: '6:30 a.m. to 7:30 p.m.',
   description: 'U.S. Senate, U.S. House, state courts, state legislature, county offices, and ballot measures',
+};
+
+/** Every bundled race and measure is from this election, compiled for this county pack. */
+export const MECKLENBURG_2026: BallotScope = {
+  electionId: ELECTION.id,
+  stateId: STATE_NC,
+  countyId: COUNTY_MECKLENBURG,
 };
 
 /** Printed ballot for Mecklenburg County, style B0001, posted by the NC State Board of Elections. */
@@ -79,13 +104,28 @@ export const MECKLENBURG_SAMPLE_BALLOT = {
   url: 'https://dl.ncsbe.gov/data/SampleBallots/2026-11-03/Mecklenburg-20261103-SAMPLE-E-0001_B.pdf',
 };
 
-export const DEADLINES: ElectionDeadline[] = [
-  { name: 'Voter Registration', date: '2026-10-09', hours: '5 p.m.', critical: true },
-  { name: 'Early Voting Begins', date: '2026-10-15', critical: false },
-  { name: 'Absentee Request Deadline', date: '2026-10-20', hours: '5 p.m.', critical: true },
-  { name: 'Early Voting Ends', date: '2026-10-31', hours: '3 p.m.', critical: false },
-  { name: 'Election Day', date: '2026-11-03', hours: '6:30 a.m. to 7:30 p.m.', critical: true },
+/** Deadlines before Election Day. Election Day itself comes from the election record. */
+const PRE_ELECTION_DEADLINES: ElectionDeadline[] = [
+  { electionId: ELECTION.id, name: 'Voter Registration', date: '2026-10-09', hours: '5 p.m.', critical: true },
+  { electionId: ELECTION.id, name: 'Early Voting Begins', date: '2026-10-15', critical: false },
+  { electionId: ELECTION.id, name: 'Absentee Request Deadline', date: '2026-10-20', hours: '5 p.m.', critical: true },
+  { electionId: ELECTION.id, name: 'Early Voting Ends', date: '2026-10-31', hours: '3 p.m.', critical: false },
 ];
+
+/** The dates list for one election: its own deadlines, then Election Day, in date order. */
+export function deadlinesFor(election: Election, deadlines: ElectionDeadline[]): ElectionDeadline[] {
+  const own = deadlines.filter((d) => d.electionId === election.id);
+  const electionDay: ElectionDeadline = {
+    electionId: election.id,
+    name: 'Election Day',
+    date: election.date,
+    hours: election.pollHours,
+    critical: true,
+  };
+  return [...own, electionDay].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export const DEADLINES: ElectionDeadline[] = deadlinesFor(ELECTION, PRE_ELECTION_DEADLINES);
 
 export const NC_VOTER_SEARCH_URL = 'https://vt.ncsbe.gov/reglkup/';
 
@@ -124,7 +164,7 @@ export const DATA_PROVENANCE = {
 
 // === CANDIDATES ===
 
-export const US_SENATE: Candidate[] = [
+export const US_SENATE: Candidate[] = scoped<CandidateRecord>(MECKLENBURG_2026, [
   {
     id: 'nc-sen-cooper-2026',
     name: 'Roy Cooper',
@@ -239,9 +279,9 @@ export const US_SENATE: Candidate[] = [
     sources: [{ url: 'https://www.dublinforcongress.com/platform', source_type: 'official_website', title: 'Campaign Platform' }],
     dataStatus: 'complete',
   },
-];
+]);
 
-export const US_HOUSE_NC12: Candidate[] = [
+export const US_HOUSE_NC12: Candidate[] = scoped<CandidateRecord>(MECKLENBURG_2026, [
   {
     id: 'nc-house-12-adams-2026',
     name: 'Alma S. Adams',
@@ -296,9 +336,9 @@ export const US_HOUSE_NC12: Candidate[] = [
     sources: [{ url: 'https://ihatepolitics.com/pages/platform', source_type: 'official_website', title: 'Campaign Platform' }],
     dataStatus: 'complete',
   },
-];
+]);
 
-export const US_HOUSE_NC14: Candidate[] = [
+export const US_HOUSE_NC14: Candidate[] = scoped<CandidateRecord>(MECKLENBURG_2026, [
   {
     id: 'nc-house-14-moore-2026',
     name: 'Tim Moore',
@@ -356,9 +396,9 @@ export const US_HOUSE_NC14: Candidate[] = [
     sources: [{ url: 'https://www.womack4nc14.com/issues', source_type: 'official_website', title: 'Campaign Issues' }],
     dataStatus: 'complete',
   },
-];
+]);
 
-export const US_HOUSE_NC8: Candidate[] = [
+export const US_HOUSE_NC8: Candidate[] = scoped<CandidateRecord>(MECKLENBURG_2026, [
   {
     id: 'nc-house-8-harris-2026',
     name: 'Mark Harris',
@@ -440,9 +480,9 @@ export const US_HOUSE_NC8: Candidate[] = [
     sources: [{ url: 'https://whiteheadforcongressnc.carrd.co/', source_type: 'official_website', title: 'Campaign Site' }],
     dataStatus: 'complete',
   },
-];
+]);
 
-export const NC_SUPREME_COURT: Candidate[] = [
+export const NC_SUPREME_COURT: Candidate[] = scoped<CandidateRecord>(MECKLENBURG_2026, [
   {
     id: 'nc-supreme-01-earls-2026',
     name: 'Anita Earls',
@@ -495,9 +535,9 @@ export const NC_SUPREME_COURT: Candidate[] = [
     sources: [{ url: 'https://www.ncsbe.gov/voting/upcoming-election/judicial-voter-guide-2026-general-election', source_type: 'official_questionnaire', title: 'NCSBE Judicial Voter Guide 2026' }],
     dataStatus: 'complete',
   },
-];
+]);
 
-export const NC_COURT_OF_APPEALS: Candidate[] = [
+export const NC_COURT_OF_APPEALS: Candidate[] = scoped<CandidateRecord>(MECKLENBURG_2026, [
   {
     id: 'nc-appeals-01-arrowood-2026',
     name: 'John S. Arrowood',
@@ -654,9 +694,9 @@ export const NC_COURT_OF_APPEALS: Candidate[] = [
     sources: [{ url: 'https://www.ncsbe.gov/voting/upcoming-election/judicial-voter-guide-2026-general-election', source_type: 'official_questionnaire', title: 'NCSBE Judicial Voter Guide 2026' }],
     dataStatus: 'complete',
   },
-];
+]);
 
-export const STATE_LEGISLATURE: Candidate[] = [
+export const STATE_LEGISLATURE: Candidate[] = scoped<CandidateRecord>(MECKLENBURG_2026, [
   {
     id: 'nc-sen-37-angel-2026',
     name: 'Raygan J. Angel',
@@ -1067,9 +1107,9 @@ export const STATE_LEGISLATURE: Candidate[] = [
     sources: [{ url: 'https://www.triciacotham.net/leadership', source_type: 'official_website', title: 'Campaign leadership page' }],
     dataStatus: 'complete',
   },
-];
+]);
 
-export const LOCAL_RACES: Candidate[] = [
+export const LOCAL_RACES: Candidate[] = scoped<CandidateRecord>(MECKLENBURG_2026, [
   {
     id: 'meck-commission-atlarge-altman-2026',
     name: 'Leigh Altman',
@@ -1228,11 +1268,11 @@ export const LOCAL_RACES: Candidate[] = [
     dataStatus: 'complete',
     unopposed: true,
   },
-];
+]);
 
 // === BALLOT MEASURES ===
 
-export const AMENDMENTS: BallotMeasure[] = [
+export const AMENDMENTS: BallotMeasure[] = scoped<MeasureRecord>(MECKLENBURG_2026, measuresIn(STATE_NC, [
   {
     id: 'nc-amend-photo-id-2026',
     type: 'amendment',
@@ -1263,9 +1303,9 @@ export const AMENDMENTS: BallotMeasure[] = [
     choices: ['For', 'Against'],
     sources: [{ url: MECKLENBURG_SAMPLE_BALLOT.url, source_type: 'voting_resource', title: MECKLENBURG_SAMPLE_BALLOT.title }],
   },
-];
+]));
 
-export const CHARLOTTE_BONDS: BallotMeasure[] = [
+export const CHARLOTTE_BONDS: BallotMeasure[] = scoped<MeasureRecord>(MECKLENBURG_2026, measuresIn(PLACE_CHARLOTTE, [
   {
     id: 'clt-bonds-transportation-2026',
     type: 'bond',
@@ -1305,12 +1345,17 @@ export const CHARLOTTE_BONDS: BallotMeasure[] = [
     city: 'Charlotte',
     sources: [{ url: MECKLENBURG_SAMPLE_BALLOT.url, source_type: 'voting_resource', title: MECKLENBURG_SAMPLE_BALLOT.title }],
   },
-];
+]));
 
 // === HELPERS ===
 
-/** Filter races to the voter's districts when we know them. */
+/**
+ * Filter races to the voter's districts when we know them. Only records from
+ * the bundled election and the voter's county pack (Mecklenburg unless named)
+ * are returned.
+ */
 export function getCandidatesForLocation(location: {
+  countyId?: string;
   district: 'NC-8' | 'NC-12' | 'NC-14' | null;
   isCharlotte?: boolean;
   ncSenate?: string;
@@ -1351,7 +1396,7 @@ export function getCandidatesForLocation(location: {
     }
   }
 
-  return all;
+  return inScope(all, { electionId: ELECTION.id, countyId: location.countyId ?? COUNTY_MECKLENBURG });
 }
 
 const NAME_SUFFIXES = new Set(['JR', 'SR', 'II', 'III', 'IV', 'V']);
