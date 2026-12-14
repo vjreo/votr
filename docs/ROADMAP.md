@@ -35,8 +35,8 @@ Keep the proving ground accurate. Do not start the national build.
 Prove the content shape on a second place before building a platform. Still static. Still no model in the request path. Chat stays unbuilt.
 
 - **Add one more NC county as a second data pack behind the same screens.** Why: that is the cheapest test of whether Mecklenburg was a one-off. **M**
-- **Put `state`, `county`, and `election` ids on the ballot records without changing the layout.** Why: districts are a three-value union and Charlotte is a boolean, which will not survive county two. **M**
-- **Split the election (date, type, jurisdiction) out of the deadline list.** Why: the next cycle is not another copy of November 3, 2026. **S**
+- **Put `state`, `county`, and `election` ids on the ballot records without changing the layout.** Done. Every candidate and measure carries `electionId`, `stateId`, and `countyId` (OCD-ID shaped, in `web/src/data/jurisdiction.ts`). Measures also carry the `jurisdictionId` that put them on the ballot. `getCandidatesForLocation` returns only the bundled election's records for the voter's county pack. Still open: the voter's location does not record a county, House districts are still a three-value union, and Charlotte is still a boolean. **M**
+- **Split the election (date, type, jurisdiction) out of the deadline list.** Done. `ELECTION` is an `Election` record with a type, the jurisdiction holding it, and poll hours. Each deadline names its election, and `deadlinesFor` builds the Election Day row from the election record. **S**
 - **Add Clerk of Superior Court if that contest belongs on the ballot.** Why: the office explainer exists and the race is absent. **S**
 - **Search more than the first ZIP pack when a street has no ZIP yet.** Why: suggestions can miss the address the voter meant. **M**
 - **Keep GitHub Pages until previews or a second county make a move worthwhile.** Why: hosting is not the constraint yet. **S**

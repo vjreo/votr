@@ -83,7 +83,8 @@ The live app is one county and one election, expressed as TypeScript constants r
 
 | Assumption | Where it lives |
 |------------|----------------|
-| Election is `2026-11-03`, named in copy and in `ELECTION` | `web/src/data/ballot.ts`, `web/index.html`, `web/src/site.ts` |
+| Election is `2026-11-03`, named in copy and in `ELECTION`. The record now has an id, type, and holding jurisdiction, and every ballot record and deadline points at it, but there is only one | `web/src/data/ballot.ts`, `web/src/data/jurisdiction.ts`, `web/index.html`, `web/src/site.ts` |
+| Every candidate and measure is stamped with Mecklenburg's county id. The voter's saved location has no county, so lookups assume Mecklenburg | `MECKLENBURG_2026`, `getCandidatesForLocation` |
 | U.S. House is only NC-8, NC-12, or NC-14. Anything else is stored as NC-12 | `UserLocation.district`, `lookupPoint` in `web/src/utils/lookup.ts` |
 | Charlotte is a boolean, not a municipality id. It gates the three city bonds | `isCharlotte`, `CHARLOTTE_BONDS` |
 | Other towns are five ZIP codes (Cornelius, Davidson, Huntersville, Matthews, Pineville). Everyone else is "Unincorporated Mecklenburg" | `web/src/utils/place.ts` |
