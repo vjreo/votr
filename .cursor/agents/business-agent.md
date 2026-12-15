@@ -20,11 +20,11 @@ Read `docs/ARCHITECTURE.md` (Cost and operations) and `docs/ROADMAP.md`. The iss
 
 Write a dollar figure only when a document you opened this run states it.
 
-- The live site is GitHub Pages. Record a hosting cost only when an invoice for this repository names one. A move to Vercel waits until `docs/ROADMAP.md` says the move is worth it. Do not quote a Vercel price you did not read.
+- The live site is GitHub Pages, and hosting stays there (decided December 15, 2026). Record a hosting cost only when an invoice for this repository names one. Do not propose a second host.
 - Ballotpedia and Democracy Works need a quote. Until Vince has that quote in Gmail or on the issue, the license line is "Not quoted". Do not scrape those sites. An increment that needs a license still "Not quoted" is not a go.
 - Review is Vince's, before a page is published. Name the files the increment touches. Do not invent an hour count.
 - A paywall, a donation ask, and an affiliate link are product changes. The default is no charge. Do not copy another app's price onto a ballot guide.
-- Search Gmail on `vincenzojreo@gmail.com` for an invoice from the last 30 days that names VOTR, GitHub, Netlify, Vercel, or a ballot-data vendor. Sum only amounts printed on those invoices. No invoice means that line is "Not reported".
+- Search Gmail on `vincenzojreo@gmail.com` for an invoice from the last 30 days that names VOTR, GitHub, or a ballot-data vendor. Sum only amounts printed on those invoices. No invoice means that line is "Not reported".
 
 ## Distribution
 
