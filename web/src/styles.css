@@ -1,65 +1,65 @@
 /*
- * VOTR Design System
- * A calm, civic aesthetic: warm neutrals, generous spacing, 
- * clear hierarchy, politically neutral (no red/blue party coding)
- * 
+ * VOTR Design System: "ballot paper"
+ * Warm paper ground, ink type, one civic violet accent that belongs to
+ * neither party, politically neutral (no red/blue party coding), and
+ * marigold for "still deciding".
+ *
  * Design Principles:
  * - Mobile-first, responsive up to desktop (360px → 1200px+)
  * - WCAG 2.1 AA compliant (4.5:1 contrast, 44px tap targets)
- * - Single font family (Inter), limited palette (neutrals + teal accent)
- * - Consistent 4px spacing grid, unified corner radii
+ * - Bricolage Grotesque headings, Public Sans body (both self-hosted)
+ * - Status differs in shape and lightness, never hue alone
  * - Reduced motion support
  */
 
 :root {
   /* ============================================
    * COLOR TOKENS
-   * Neutral palette (warm grays) + single accent
-   * All colors tested for WCAG 2.1 AA contrast
    * ============================================ */
-  
+
   /* Backgrounds */
-  --color-bg: #faf9f7;
-  --color-surface: #ffffff;
-  --color-surface-elevated: #ffffff;
-  --color-surface-subtle: #f5f4f2;
-  
+  --color-bg: #f7f5f0;
+  --color-surface: #fffefb;
+  --color-surface-elevated: #fffefb;
+  --color-surface-subtle: #ece8de;
+
   /* Text - WCAG AA compliant on backgrounds */
-  /* Primary on bg: #1a1a1a on #faf9f7 = 14.4:1 ✓ */
-  --color-text-primary: #1a1a1a;
-  /* Secondary on bg: #525252 on #faf9f7 = 7.2:1 ✓ */
-  --color-text-secondary: #525252;
-  /* Tertiary on bg: #737373 on #faf9f7 = 4.6:1 ✓ */
-  --color-text-tertiary: #737373;
-  --color-text-inverse: #ffffff;
-  
-  /* Accent - civic teal (politically neutral, not red/blue) */
-  /* #0a6163 on #ffffff = 6.5:1 ✓ */
-  --color-accent: #0a6163;
-  --color-accent-light: #e5f2f2;
-  /* #084446 on #ffffff = 9.8:1 ✓ */
-  --color-accent-dark: #084446;
-  --color-accent-hover: #085557;
-  
+  /* Primary: #16181d on #f7f5f0 = 16.6:1 */
+  --color-text-primary: #16181d;
+  /* Secondary: #4f5460 on #f7f5f0 = 7.0:1 */
+  --color-text-secondary: #4f5460;
+  /* Tertiary: #5f6470 on #f7f5f0 = 5.6:1 */
+  --color-text-tertiary: #5f6470;
+  --color-text-inverse: #fffefb;
+
+  /* Accent - civic violet (neither party's red nor blue) */
+  /* #4a3aa8 on #fffefb = 8.6:1 */
+  --color-accent: #4a3aa8;
+  --color-accent-light: #eceaf8;
+  --color-accent-dark: #352a80;
+  --color-accent-hover: #3d3090;
+
+  /* Marigold - "still deciding". Always ink text on it (9.6:1). */
+  --color-gold: #f2b33d;
+  --color-gold-light: #fcefd2;
+
   /* Borders */
-  --color-border: #d9d7d2;
-  --color-border-light: #eeece7;
-  
+  --color-border: #cfcabd;
+  --color-border-light: #e4e0d6;
+
   /* Semantic colors - WCAG compliant */
-  /* Success: #1b7d1f on white = 5.0:1 ✓ */
   --color-success: #1b7d1f;
   --color-success-light: #e6f4e6;
-  /* Warning: #8f5700 on white = 5.5:1 ✓ */
-  --color-warning: #8f5700;
-  --color-warning-light: #fff3e0;
-  --color-info: #0a6163;
-  --color-info-light: #e5f2f2;
-  
+  --color-warning: #8a5300;
+  --color-warning-light: #fcefd2;
+  --color-info: #4a3aa8;
+  --color-info-light: #eceaf8;
+
   /* ============================================
    * SHADOWS
    * Subtle elevation hierarchy
    * ============================================ */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 2px rgba(22, 24, 29, 0.06);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
   --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.1);
   --shadow-focus: 0 0 0 3px var(--color-accent-light);
@@ -83,9 +83,10 @@
   
   /* ============================================
    * TYPOGRAPHY
-   * Single family (Inter), clear scale
+   * Public Sans body, Bricolage Grotesque display
    * ============================================ */
-  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family: 'Public Sans Variable', 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', var(--font-family);
   
   /* Type scale - mobile-first, comfortable reading */
   --text-xs: 0.75rem;    /* 12px */
@@ -392,4 +393,10 @@ label {
     --text-2xl: 1.5rem;
     --text-3xl: 2rem;
   }
+}
+
+/* Display face for page and section headings */
+h1, h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
