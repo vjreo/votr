@@ -38,7 +38,7 @@ describe('unbiased presentation rules', () => {
   it('does not color-code parties red or blue in global CSS', () => {
     const css = readFileSync(resolve(import.meta.dirname, '../styles.css'), 'utf8');
     expect(css).toMatch(/politically neutral \(no red\/blue party coding\)/);
-    expect(css).toContain('--color-accent: #4a3aa8');
+    expect(css).toContain('--color-accent: #5b3bf0');
     expect(css).not.toMatch(PARTY_COLOR_RE);
     expect(css).not.toMatch(/--color-democrat|--color-republican/i);
   });

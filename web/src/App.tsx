@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import YourBallot from './components/YourBallot';
 import AddressEntry from './components/AddressEntry';
+import IssueSwipe from './components/IssueSwipe';
 import {
   loadData,
   saveData,
@@ -16,6 +17,8 @@ export interface AppState {
   location: UserLocation | null;
   candidatePicks: CandidatePick[];
   measurePicks: MeasurePick[];
+  /** Null until the voter has been through the issue cards. */
+  issues: string[] | null;
 }
 
 export default function App() {
@@ -25,6 +28,7 @@ export default function App() {
       location: stored.location,
       candidatePicks: stored.candidatePicks,
       measurePicks: stored.measurePicks,
+      issues: stored.issues,
     };
   });
 
@@ -63,12 +67,20 @@ export default function App() {
     });
   }, []);
 
+  const [editingIssues, setEditingIssues] = useState(false);
+
+  const setIssues = useCallback((issues: string[]) => {
+    setState(s => ({ ...s, issues }));
+    setEditingIssues(false);
+  }, []);
+
   const clearAll = useCallback(() => {
     clearAllData();
     setState({
       location: null,
       candidatePicks: [],
       measurePicks: [],
+      issues: null,
     });
   }, []);
 
@@ -76,11 +88,17 @@ export default function App() {
     return <AddressEntry onSubmit={setLocation} />;
   }
 
+  if (state.issues === null || editingIssues) {
+    return <IssueSwipe initial={state.issues} onDone={setIssues} />;
+  }
+
   return (
     <YourBallot
       location={state.location}
       candidatePicks={state.candidatePicks}
       measurePicks={state.measurePicks}
+      issues={state.issues}
+      onEditIssues={() => setEditingIssues(true)}
       onChangeAddress={() => setLocation(null)}
       onCandidatePick={setCandidatePick}
       onMeasurePick={setMeasurePick}

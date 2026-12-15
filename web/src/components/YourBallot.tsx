@@ -27,7 +27,8 @@ import CandidateDetail from './CandidateDetail';
 import ShareVotr from './ShareVotr';
 import ResultsView from './ResultsView';
 import RaceContext from './RaceContext';
-import { explainerForMeasure, pairedArguments } from '../data/offices';
+import { explainerForMeasure, pairedArguments, officeIdFromBallotOffice } from '../data/offices';
+import { ISSUES, MEASURE_SHORT_NAMES, sortByIssues } from '../data/issues';
 import JargonText from './Term';
 import CompareView, { canCompare } from './CompareView';
 import PlanView from './PlanView';
@@ -39,6 +40,9 @@ interface Props {
   location: UserLocation;
   candidatePicks: CandidatePick[];
   measurePicks: MeasurePick[];
+  /** Issue ids the voter kept; [] if they skipped. */
+  issues?: string[];
+  onEditIssues?: () => void;
   onChangeAddress: () => void;
   onCandidatePick: (candidateId: string, leaning: CandidatePick['leaning'] | null) => void;
   onMeasurePick: (measureId: string, leaning: MeasurePick['leaning'] | null) => void;
@@ -93,6 +97,8 @@ export default function YourBallot({
   location,
   candidatePicks,
   measurePicks,
+  issues = [],
+  onEditIssues,
   onChangeAddress,
   onCandidatePick,
   onMeasurePick,
@@ -101,6 +107,7 @@ export default function YourBallot({
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
   const [compareOffice, setCompareOffice] = useState<string | null>(null);
   const [view, setView] = useState<View>('ballot');
+  const [showAllMatters, setShowAllMatters] = useState(false);
   const returnFocusId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -166,6 +173,14 @@ export default function YourBallot({
   ];
   const totalContests = sections.reduce((n, s) => n + s.total, 0);
   const totalReviewed = sections.reduce((n, s) => n + s.reviewed, 0);
+
+  const allContests = contestGroups.flatMap((g) => g.contests);
+  const sortedByIssue = sortByIssues(
+    issues,
+    allContests.map((c) => ({ office: c.office, officeId: officeIdFromBallotOffice(c.office) })),
+    [...AMENDMENTS, ...bonds].map((m) => m.id)
+  );
+  const keptIssues = ISSUES.filter((i) => issues.includes(i.id));
 
   const openCandidate = (candidate: Candidate, focusId?: string) => {
     if (focusId) returnFocusId.current = focusId;
@@ -346,6 +361,69 @@ export default function YourBallot({
           </div>
         </section>
 
+        <section className="ballot__section matters" aria-labelledby="matters-title">
+          <div className="matters__head">
+            <h2 id="matters-title" className="matters__title">
+              {keptIssues.length ? 'Sorted by what matters to you' : 'Want a shortcut?'}
+            </h2>
+            {onEditIssues && keptIssues.length > 0 && (
+              <button type="button" className="matters__edit" onClick={onEditIssues}>
+                Edit<span className="visually-hidden"> my issues</span>
+              </button>
+            )}
+          </div>
+          {keptIssues.length === 0 ? (
+            <div className="matters__empty">
+              <p>Pick the issues you care about and we’ll put the races that touch them up top.</p>
+              {onEditIssues && (
+                <button type="button" className="matters__start" onClick={onEditIssues}>
+                  Pick my issues
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <ul className="matters__chips" aria-label="Your issues">
+                {keptIssues.map((issue) => (
+                  <li key={issue.id} className="matters__chip">{issue.name}</li>
+                ))}
+              </ul>
+              {sortedByIssue.length > 0 ? (
+                <ol className="matters__list">
+                  {(showAllMatters ? sortedByIssue : sortedByIssue.slice(0, MATTERS_PREVIEW)).map((item) => {
+                    const href =
+                      item.kind === 'office' ? `#${raceAnchor(item.key)}` : `#measure-${item.key}`;
+                    const label =
+                      item.kind === 'office' ? item.key : MEASURE_SHORT_NAMES[item.key] ?? item.key;
+                    const names = item.issueIds
+                      .map((id) => ISSUES.find((i) => i.id === id)?.name)
+                      .filter(Boolean)
+                      .join(' · ');
+                    return (
+                      <li key={`${item.kind}-${item.key}`}>
+                        <a className="matters__item" href={href}>
+                          <span className="matters__item-name">{label}</span>
+                          <span className="matters__item-tags">{names}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : (
+                <p className="matters__none">None of your issues map to a race on this ballot.</p>
+              )}
+              {!showAllMatters && sortedByIssue.length > MATTERS_PREVIEW && (
+                <button type="button" className="matters__more" onClick={() => setShowAllMatters(true)}>
+                  Show {sortedByIssue.length - MATTERS_PREVIEW} more
+                </button>
+              )}
+              <p className="matters__note">
+                Sorted by what each office handles, not by who is running. Every race is still below, in ballot order.
+              </p>
+            </>
+          )}
+        </section>
+
         {/* Races */}
         {contestGroups.map((group) => (
           <section key={group.level} id={`section-${group.level}`} className="ballot__section" aria-labelledby={`section-${group.level}-title`}>
@@ -355,7 +433,7 @@ export default function YourBallot({
               const status = statusOf(contest);
               const compareId = `compare-${contest.office.replace(/[^A-Za-z0-9]+/g, '-')}`;
               return (
-                <article key={contest.office} className="ballot__race" aria-label={contest.office}>
+                <article key={contest.office} id={raceAnchor(contest.office)} className="ballot__race" aria-label={contest.office}>
                   <div className="ballot__office-block">
                     <div className="ballot__office-top">
                       <h4 className="ballot__office">
@@ -493,6 +571,12 @@ export default function YourBallot({
       {nav}
     </div>
   );
+}
+
+const MATTERS_PREVIEW = 5;
+
+function raceAnchor(office: string): string {
+  return `race-${office.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()}`;
 }
 
 type View = 'ballot' | 'plan' | 'dates' | 'settings' | 'results';
