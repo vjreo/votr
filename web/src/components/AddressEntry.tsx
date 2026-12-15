@@ -72,6 +72,13 @@ export default function AddressEntry({ onSubmit }: Props) {
   }, []);
 
   const showResult = (next: LookupResult) => {
+    // Every district matched: go straight to the ballot, where the
+    // districts show as chips. Only a partial match stops here to say so.
+    if (next.unmatched.length === 0) {
+      setStatus('Districts found.');
+      onSubmit(next.location);
+      return;
+    }
     setResult(next);
     setError(null);
     setSuggestions([]);
@@ -158,11 +165,20 @@ export default function AddressEntry({ onSubmit }: Props) {
         {step === 'home' && (
           <>
             <header className="entry__header">
-              <h1 className="entry__title">Find your ballot</h1>
-              <p className="entry__date">{formatDate(ELECTION.date)}</p>
-              {passedNote && (
-                <p className="entry__passed" role="status">{passedNote}</p>
-              )}
+              <div className="entry__brand">
+                <span className="entry__wordmark">
+                  <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+                    <rect x="2" y="2" width="24" height="24" rx="6" fill="var(--color-accent)" />
+                    <path d="M8 14.5l4 4 8-9" stroke="var(--color-bg)" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  VOTR
+                </span>
+                <span className="entry__badge">Nonpartisan</span>
+              </div>
+              <h1 className="entry__title entry__title--hero">Know your ballot before you vote.</h1>
+              <p className="entry__lede">
+                Every contest on your ballot, in the candidates’ own words. We never tell you who to vote for.
+              </p>
             </header>
 
             <main id="main-content">
@@ -264,7 +280,7 @@ export default function AddressEntry({ onSubmit }: Props) {
 
               <p className="entry__privacy">
                 <LockIcon />
-                Stays on your device.
+                Your address never leaves this device.
               </p>
 
               {error && (
@@ -283,6 +299,17 @@ export default function AddressEntry({ onSubmit }: Props) {
               >
                 Pick my area by hand
               </button>
+
+              <section className="entry__election" aria-label="Election">
+                <p className="entry__election-place">Mecklenburg County, NC</p>
+                <div className="entry__election-card">
+                  <span className="entry__election-name">{ELECTION.name}</span>
+                  <span className="entry__election-date">{formatDate(ELECTION.date)}</span>
+                  {passedNote && (
+                    <p className="entry__passed" role="status">{passedNote}</p>
+                  )}
+                </div>
+              </section>
             </main>
           </>
         )}
@@ -446,8 +473,87 @@ export default function AddressEntry({ onSubmit }: Props) {
         }
 
         .entry__header {
-          text-align: center;
-          margin-bottom: var(--space-8);
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-3);
+          margin-bottom: var(--space-6);
+        }
+
+        .entry__brand {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: var(--space-3);
+        }
+
+        .entry__wordmark {
+          display: inline-flex;
+          align-items: center;
+          gap: var(--space-2);
+          font-family: var(--font-display);
+          font-weight: 800;
+          font-size: var(--text-xl);
+          letter-spacing: 0.02em;
+        }
+
+        .entry__badge {
+          font-size: var(--text-xs);
+          font-weight: 600;
+          color: var(--color-accent);
+          background: var(--color-accent-light);
+          padding: 6px 10px;
+          border-radius: var(--radius-full);
+        }
+
+        .entry__title.entry__title--hero {
+          font-size: clamp(2rem, 9vw, 2.5rem);
+          line-height: 1.04;
+          text-align: left;
+        }
+
+        .entry__lede {
+          font-size: var(--text-base);
+          line-height: var(--leading-normal);
+          color: var(--color-text-secondary);
+        }
+
+        .entry__election {
+          margin-top: var(--space-6);
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-2);
+        }
+
+        .entry__election-place {
+          font-size: var(--text-xs);
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--color-text-secondary);
+        }
+
+        .entry__election-card {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          padding: var(--space-4);
+          background: var(--color-surface);
+          border: 1px solid var(--color-border-light);
+          border-radius: var(--radius-lg);
+        }
+
+        .entry__election-name {
+          font-weight: 700;
+        }
+
+        .entry__election-date {
+          font-size: var(--text-sm);
+          color: var(--color-text-secondary);
+        }
+
+        .entry__election-card .entry__passed {
+          text-align: left;
+          margin-top: var(--space-2);
         }
 
         .entry__title {
