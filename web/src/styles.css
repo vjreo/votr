@@ -1,13 +1,13 @@
 /*
- * VOTR Design System: "ballot paper"
- * Warm paper ground, ink type, one civic violet accent that belongs to
- * neither party, politically neutral (no red/blue party coding), and
- * marigold for "still deciding".
+ * VOTR Design System: "What Matters"
+ * Lilac ground, midnight type, an electric violet accent that belongs to
+ * neither party, politically neutral (no red/blue party coding), peach for
+ * "still deciding" and mint for done. Cheeky voice, straight facts.
  *
  * Design Principles:
  * - Mobile-first, responsive up to desktop (360px → 1200px+)
  * - WCAG 2.1 AA compliant (4.5:1 contrast, 44px tap targets)
- * - Bricolage Grotesque headings, Public Sans body (both self-hosted)
+ * - Syne headings, Inter body, Caveat for asides (all self-hosted)
  * - Status differs in shape and lightness, never hue alone
  * - Reduced motion support
  */
@@ -18,48 +18,53 @@
    * ============================================ */
 
   /* Backgrounds */
-  --color-bg: #f7f5f0;
-  --color-surface: #fffefb;
-  --color-surface-elevated: #fffefb;
-  --color-surface-subtle: #ece8de;
+  --color-bg: #f1ecff;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-surface-subtle: #e6defc;
 
   /* Text - WCAG AA compliant on backgrounds */
-  /* Primary: #16181d on #f7f5f0 = 16.6:1 */
-  --color-text-primary: #16181d;
-  /* Secondary: #4f5460 on #f7f5f0 = 7.0:1 */
-  --color-text-secondary: #4f5460;
-  /* Tertiary: #5f6470 on #f7f5f0 = 5.6:1 */
-  --color-text-tertiary: #5f6470;
-  --color-text-inverse: #fffefb;
+  /* Primary: #1a1238 on #f1ecff = 15.9:1 */
+  --color-text-primary: #1a1238;
+  /* Secondary: #3d3560 on #f1ecff = 9.7:1 */
+  --color-text-secondary: #3d3560;
+  /* Tertiary: #5a5280 on #f1ecff = 6.2:1 */
+  --color-text-tertiary: #5a5280;
+  --color-text-inverse: #ffffff;
 
-  /* Accent - civic violet (neither party's red nor blue) */
-  /* #4a3aa8 on #fffefb = 8.6:1 */
-  --color-accent: #4a3aa8;
-  --color-accent-light: #eceaf8;
-  --color-accent-dark: #352a80;
-  --color-accent-hover: #3d3090;
+  /* Accent - electric violet (neither party's red nor blue) */
+  /* #5b3bf0 on #f1ecff = 5.5:1, on #ffffff = 6.3:1 */
+  --color-accent: #5b3bf0;
+  --color-accent-light: #e4dcff;
+  --color-accent-dark: #4b2fe0;
+  --color-accent-hover: #4b2fe0;
 
-  /* Marigold - "still deciding". Always ink text on it (9.6:1). */
-  --color-gold: #f2b33d;
-  --color-gold-light: #fcefd2;
+  /* Peach - "still deciding". Always midnight text on it (8.8:1). */
+  --color-gold: #ff9e7a;
+  --color-gold-light: #ffe6dc;
+  /* Mint - done and kept. Always midnight text on it (11.5:1). */
+  --color-mint: #7fe3c4;
+  --color-mint-light: #dcf7ee;
+  /* Brand fill - chips and big buttons, white text (5.2:1) */
+  --color-brand: #6b4bff;
 
   /* Borders */
-  --color-border: #cfcabd;
-  --color-border-light: #e4e0d6;
+  --color-border: #cbc0ee;
+  --color-border-light: #e2dafa;
 
   /* Semantic colors - WCAG compliant */
   --color-success: #1b7d1f;
   --color-success-light: #e6f4e6;
   --color-warning: #8a5300;
-  --color-warning-light: #fcefd2;
-  --color-info: #4a3aa8;
-  --color-info-light: #eceaf8;
+  --color-warning-light: #ffe6dc;
+  --color-info: #5b3bf0;
+  --color-info-light: #e4dcff;
 
   /* ============================================
    * SHADOWS
    * Subtle elevation hierarchy
    * ============================================ */
-  --shadow-sm: 0 1px 2px rgba(22, 24, 29, 0.06);
+  --shadow-sm: 0 1px 2px rgba(26, 18, 56, 0.06);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
   --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.1);
   --shadow-focus: 0 0 0 3px var(--color-accent-light);
@@ -83,10 +88,11 @@
   
   /* ============================================
    * TYPOGRAPHY
-   * Public Sans body, Bricolage Grotesque display
+   * Inter body, Syne display, Caveat asides
    * ============================================ */
-  --font-family: 'Public Sans Variable', 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', var(--font-family);
+  --font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Syne Variable', 'Syne', var(--font-family);
+  --font-hand: 'Caveat', 'Comic Sans MS', cursive;
   
   /* Type scale - mobile-first, comfortable reading */
   --text-xs: 0.75rem;    /* 12px */
@@ -121,10 +127,10 @@
    * Consistent rounding scale
    * ============================================ */
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
   --radius-full: 9999px;
   
   /* ============================================

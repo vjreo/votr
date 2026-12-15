@@ -6,6 +6,8 @@
  * each person's picks are private to their own device.
  */
 
+import { isIssueId } from '../data/issues';
+
 const STORAGE_KEY = 'votr_data';
 
 export interface UserLocation {
@@ -38,6 +40,8 @@ export interface StoredData {
   location: UserLocation | null;
   candidatePicks: CandidatePick[];
   measurePicks: MeasurePick[];
+  /** Issue ids the voter kept. Null until they go through the issue cards; [] if they skipped. */
+  issues: string[] | null;
   lastUpdated: number;
 }
 
@@ -45,6 +49,7 @@ const DEFAULT_DATA: StoredData = {
   location: null,
   candidatePicks: [],
   measurePicks: [],
+  issues: null,
   lastUpdated: Date.now(),
 };
 
@@ -110,6 +115,11 @@ function sanitizeMeasurePicks(value: unknown): MeasurePick[] {
   });
 }
 
+export function sanitizeIssues(value: unknown): string[] | null {
+  if (!Array.isArray(value)) return null;
+  return Array.from(new Set(value.filter(isIssueId)));
+}
+
 export function loadData(): StoredData {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -119,6 +129,7 @@ export function loadData(): StoredData {
       location: sanitizeLocation(parsed.location),
       candidatePicks: sanitizeCandidatePicks(parsed.candidatePicks),
       measurePicks: sanitizeMeasurePicks(parsed.measurePicks),
+      issues: sanitizeIssues(parsed.issues),
       lastUpdated: typeof parsed.lastUpdated === 'number' ? parsed.lastUpdated : Date.now(),
     };
   } catch {

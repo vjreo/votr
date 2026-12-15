@@ -117,7 +117,7 @@ describe('AddressEntry', () => {
       'https://vt.ncsbe.gov/reglkup/'
     );
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByRole('heading', { name: 'Know your ballot before you vote.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your ballot has more on it than you think.' })).toBeInTheDocument();
   });
 
   it('moves the active suggestion with the keyboard', async () => {
