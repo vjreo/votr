@@ -28,9 +28,9 @@ jobs:
 
     steps:
       # Security: All actions pinned to specific versions
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4.1.0
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: npm
@@ -58,7 +58,7 @@ jobs:
           echo "No secrets found in build output"
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3.0.1
+        uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: web/dist
 
@@ -71,4 +71,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4.0.5
+        uses: actions/deploy-pages@v5.0.1
