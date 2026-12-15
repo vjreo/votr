@@ -102,6 +102,7 @@ export const OFFICIAL_SOURCES = {
   stateReferendums: 'https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/statewide_referendums_20261103.pdf',
   countyReferendums: 'https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/referendums_20261103.pdf',
   meckBoe: 'https://www.mecknc.gov/boe',
+  ncVoterId: 'https://www.ncsbe.gov/voting/voter-id',
 };
 
 /** Same wording for every candidate with no findable primary-source positions. */

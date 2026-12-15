@@ -29,6 +29,10 @@ import ResultsView from './ResultsView';
 import RaceContext from './RaceContext';
 import { explainerForMeasure, pairedArguments } from '../data/offices';
 import JargonText from './Term';
+import CompareView, { canCompare } from './CompareView';
+import PlanView from './PlanView';
+import { DistrictChips } from './DistrictRows';
+import { contestStatus, measureStatus, isReviewed, STATUS_LABEL } from '../utils/progress';
 import './YourBallot.css';
 
 interface Props {
@@ -41,11 +45,11 @@ interface Props {
   onClearAll: () => void;
 }
 
-const LEVEL_CONFIG: Record<string, { label: string; order: number }> = {
-  federal: { label: 'Federal Offices', order: 1 },
-  state: { label: 'State Courts', order: 2 },
-  state_legislature: { label: 'State Legislature', order: 3 },
-  local: { label: 'County & Local', order: 4 },
+const LEVEL_CONFIG: Record<string, { label: string; short: string; order: number }> = {
+  federal: { label: 'Federal Offices', short: 'Federal', order: 1 },
+  state: { label: 'State Courts', short: 'Courts', order: 2 },
+  state_legislature: { label: 'State Legislature', short: 'State', order: 3 },
+  local: { label: 'County & Local', short: 'Local', order: 4 },
 };
 
 export interface ContestGroup {
@@ -95,15 +99,16 @@ export default function YourBallot({
   onClearAll,
 }: Props) {
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
-  const [view, setView] = useState<'ballot' | 'dates' | 'settings' | 'results'>('ballot');
+  const [compareOffice, setCompareOffice] = useState<string | null>(null);
+  const [view, setView] = useState<View>('ballot');
   const returnFocusId = useRef<string | null>(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [view, selectedCandidate]);
+  }, [view, selectedCandidate, compareOffice]);
 
   useLayoutEffect(() => {
-    if (selectedCandidate || view !== 'ballot') return;
+    if (selectedCandidate || compareOffice || view !== 'ballot') return;
     const id = returnFocusId.current;
     if (!id) return;
     returnFocusId.current = null;
@@ -121,7 +126,7 @@ export default function YourBallot({
     // after this layout effect, so restore the trigger once more.
     const timer = window.setTimeout(focusTarget, 0);
     return () => window.clearTimeout(timer);
-  }, [view, selectedCandidate]);
+  }, [view, selectedCandidate, compareOffice]);
 
   const candidates = getCandidatesForLocation(location);
   const contestGroups = groupCandidates(candidates);
@@ -133,6 +138,40 @@ export default function YourBallot({
   const getMeasurePick = (id: string) => measurePicks.find(p => p.measureId === id);
   const hasAnyPicks = candidatePicks.length > 0 || measurePicks.length > 0;
 
+  const statusOf = (contest: { candidates: Candidate[] }) =>
+    contestStatus(contest.candidates.map((c) => c.id), candidatePicks);
+
+  // One progress segment and one tab per section of the ballot.
+  const sections = [
+    ...contestGroups.map((g) => ({
+      id: `section-${g.level}`,
+      short: LEVEL_CONFIG[g.level]?.short ?? g.label,
+      total: g.contests.length,
+      reviewed: g.contests.filter((c) => isReviewed(statusOf(c))).length,
+    })),
+    {
+      id: 'section-questions',
+      short: 'Questions',
+      total: AMENDMENTS.length,
+      reviewed: AMENDMENTS.filter((m) => isReviewed(measureStatus(getMeasurePick(m.id)))).length,
+    },
+    ...(bonds.length > 0
+      ? [{
+          id: 'section-bonds',
+          short: 'Bonds',
+          total: bonds.length,
+          reviewed: bonds.filter((m) => isReviewed(measureStatus(getMeasurePick(m.id)))).length,
+        }]
+      : []),
+  ];
+  const totalContests = sections.reduce((n, s) => n + s.total, 0);
+  const totalReviewed = sections.reduce((n, s) => n + s.reviewed, 0);
+
+  const openCandidate = (candidate: Candidate, focusId?: string) => {
+    if (focusId) returnFocusId.current = focusId;
+    setSelectedCandidate(candidate);
+  };
+
   if (selectedCandidate) {
     const pick = getCandidatePick(selectedCandidate.id);
     return (
@@ -142,34 +181,82 @@ export default function YourBallot({
         location={location}
         onBack={() => setSelectedCandidate(null)}
         onPick={(leaning) => onCandidatePick(selectedCandidate.id, leaning)}
+        backTo={compareOffice ? `${compareOffice} comparison` : 'ballot'}
       />
     );
   }
 
-  if (view === 'dates') {
-    return <DatesView onBack={() => setView('ballot')} />;
+  if (compareOffice) {
+    const contest = contestGroups.flatMap((g) => g.contests).find((c) => c.office === compareOffice);
+    if (contest) {
+      return (
+        <CompareView
+          office={contest.office}
+          candidates={contest.candidates}
+          picks={candidatePicks}
+          onBack={() => setCompareOffice(null)}
+          onOpenCandidate={(c) => openCandidate(c)}
+        />
+      );
+    }
   }
 
   if (view === 'results') {
     return <ResultsView location={location} onBack={() => setView('ballot')} />;
   }
 
+  const nav = (
+    <BottomNav
+      view={view}
+      onSelect={(next) => {
+        returnFocusId.current = next === 'ballot' ? null : `nav-${next}`;
+        setView(next);
+      }}
+    />
+  );
+
+  if (view === 'dates') {
+    return (
+      <div className="with-nav">
+        <DatesView onBack={() => setView('ballot')} />
+        {nav}
+      </div>
+    );
+  }
+
+  if (view === 'plan') {
+    return (
+      <div className="with-nav">
+        <PlanView
+          contests={contestGroups.flatMap((g) => g.contests)}
+          measures={[...AMENDMENTS, ...bonds]}
+          candidatePicks={candidatePicks}
+          measurePicks={measurePicks}
+        />
+        {nav}
+      </div>
+    );
+  }
+
   if (view === 'settings') {
     return (
-      <SettingsView
-        onBack={() => setView('ballot')}
-        onClearAll={onClearAll}
-        hasAnyPicks={hasAnyPicks}
-      />
+      <div className="with-nav">
+        <SettingsView
+          onBack={() => setView('ballot')}
+          onClearAll={onClearAll}
+          hasAnyPicks={hasAnyPicks}
+        />
+        {nav}
+      </div>
     );
   }
 
   return (
-    <div className="ballot">
+    <div className="ballot with-nav">
       <header className="ballot__header">
         <a href="#ballot-main" className="skip-link">Skip to ballot</a>
         <div className="ballot__header-top">
-          <h1 className="ballot__title">Your Ballot</h1>
+          <h1 className="ballot__title">Your ballot</h1>
           <div className="ballot__header-actions">
             <button
               id="open-results"
@@ -182,31 +269,9 @@ export default function YourBallot({
             >
               <ResultsIcon />
             </button>
-            <button 
-              id="open-dates"
-              className="ballot__action-btn"
-              onClick={() => {
-                returnFocusId.current = 'open-dates';
-                setView('dates');
-              }}
-              aria-label="View key dates"
-            >
-              <CalendarIcon />
-            </button>
-            <button 
-              id="open-settings"
-              className="ballot__action-btn"
-              onClick={() => {
-                returnFocusId.current = 'open-settings';
-                setView('settings');
-              }}
-              aria-label="Settings"
-            >
-              <SettingsIcon />
-            </button>
           </div>
         </div>
-        
+
         <button
           className="ballot__location"
           onClick={onChangeAddress}
@@ -217,6 +282,8 @@ export default function YourBallot({
             <span className="ballot__location-change">Change</span>
           </span>
         </button>
+
+        <DistrictChips location={location} />
 
         {nextDeadline && (
           <div className="ballot__deadline">
@@ -235,18 +302,43 @@ export default function YourBallot({
         {!nextDeadline && passedNote && (
           <p className="ballot__passed" role="status">{passedNote}</p>
         )}
+
+        <div className="ballot__progress">
+          <div className="ballot__progress-row">
+            <span className="ballot__progress-count">
+              {totalReviewed} of {totalContests} reviewed
+            </span>
+            <span className="ballot__progress-private">
+              <LockIcon />
+              Saved on this device
+            </span>
+          </div>
+          <div
+            className="ballot__progress-bar"
+            style={{ gridTemplateColumns: sections.map((s) => `${s.total}fr`).join(' ') }}
+            aria-hidden="true"
+          >
+            {sections.map((s) => (
+              <span key={s.id} className="ballot__progress-seg">
+                <span
+                  className="ballot__progress-fill"
+                  style={{ width: `${s.total ? (s.reviewed / s.total) * 100 : 0}%` }}
+                />
+              </span>
+            ))}
+          </div>
+        </div>
       </header>
 
+      <nav className="ballot__tabs" aria-label="Ballot sections">
+        {sections.map((s) => (
+          <a key={s.id} href={`#${s.id}`} className="ballot__tab">
+            {s.short}
+          </a>
+        ))}
+      </nav>
+
       <main id="ballot-main" className="ballot__content">
-        <div className="ballot__privacy">
-          <LockIcon />
-          <span>Picks stay on this device.</span>
-        </div>
-
-        <div className="ballot__share">
-          <ShareVotr />
-        </div>
-
         <section className="ballot__section">
           <div className="ballot__election-card">
             <h2 className="ballot__election-name">{ELECTION.name}</h2>
@@ -256,59 +348,81 @@ export default function YourBallot({
 
         {/* Races */}
         {contestGroups.map((group) => (
-          <section key={group.level} className="ballot__section" aria-labelledby={`section-${group.level}`}>
-            <h3 id={`section-${group.level}`} className="ballot__section-title">{group.label}</h3>
-            
-            {group.contests.map((contest) => (
-              <article key={contest.office} className="ballot__race" aria-label={contest.office}>
-                <div className="ballot__office-block">
-                  <h4 className="ballot__office">
-                    <JargonText text={contest.office} />
-                  </h4>
-                  <RaceContext office={contest.office} location={location} />
-                </div>
-                <div className="ballot__candidates">
-                  {contest.candidates.map((candidate) => {
-                    const pick = getCandidatePick(candidate.id);
-                    return (
+          <section key={group.level} id={`section-${group.level}`} className="ballot__section" aria-labelledby={`section-${group.level}-title`}>
+            <h3 id={`section-${group.level}-title`} className="ballot__section-title">{group.label}</h3>
+
+            {group.contests.map((contest) => {
+              const status = statusOf(contest);
+              const compareId = `compare-${contest.office.replace(/[^A-Za-z0-9]+/g, '-')}`;
+              return (
+                <article key={contest.office} className="ballot__race" aria-label={contest.office}>
+                  <div className="ballot__office-block">
+                    <div className="ballot__office-top">
+                      <h4 className="ballot__office">
+                        <JargonText text={contest.office} />
+                      </h4>
+                      <span className={`status-pill status-pill--${status}`}>
+                        {status === 'saved' && <CheckIcon />}
+                        {STATUS_LABEL[status]}
+                      </span>
+                    </div>
+                    <RaceContext office={contest.office} location={location} />
+                    {canCompare(contest.candidates) && (
                       <button
-                        key={candidate.id}
-                        id={`candidate-${candidate.id}`}
-                        className={`ballot__candidate ${pick ? 'ballot__candidate--picked' : ''}`}
+                        type="button"
+                        id={compareId}
+                        className="ballot__compare"
                         onClick={() => {
-                          returnFocusId.current = `candidate-${candidate.id}`;
-                          setSelectedCandidate(candidate);
+                          returnFocusId.current = compareId;
+                          setCompareOffice(contest.office);
                         }}
                       >
-                        <div className="ballot__candidate-info">
-                          <span className="ballot__candidate-name">{candidate.name}</span>
-                          <span className="ballot__candidate-party">{candidate.party}</span>
-                          {pick && (
-                            <span className="visually-hidden">marked as {pick.leaning}</span>
-                          )}
-                        </div>
-                        {pick && (
-                          <span 
-                            className={`ballot__pick-badge ballot__pick-badge--${pick.leaning}`}
-                            aria-hidden="true"
-                          >
-                            {pick.leaning === 'likely' ? '✓' : pick.leaning === 'considering' ? '?' : '✗'}
-                          </span>
-                        )}
-                        <ChevronRightIcon aria-hidden="true" />
+                        Compare side by side
+                        <span className="visually-hidden"> for {contest.office}</span>
+                        <ChevronRightIcon />
                       </button>
-                    );
-                  })}
-                </div>
-              </article>
-            ))}
+                    )}
+                  </div>
+                  <div className="ballot__candidates">
+                    {contest.candidates.map((candidate) => {
+                      const pick = getCandidatePick(candidate.id);
+                      return (
+                        <button
+                          key={candidate.id}
+                          id={`candidate-${candidate.id}`}
+                          className={`ballot__candidate ${pick ? 'ballot__candidate--picked' : ''}`}
+                          onClick={() => openCandidate(candidate, `candidate-${candidate.id}`)}
+                        >
+                          <div className="ballot__candidate-info">
+                            <span className="ballot__candidate-name">{candidate.name}</span>
+                            <span className="ballot__candidate-party">{candidate.party}</span>
+                            {pick && (
+                              <span className="visually-hidden">marked as {pick.leaning}</span>
+                            )}
+                          </div>
+                          {pick && (
+                            <span
+                              className={`ballot__pick-badge ballot__pick-badge--${pick.leaning}`}
+                              aria-hidden="true"
+                            >
+                              {pick.leaning === 'likely' ? '✓' : pick.leaning === 'considering' ? '?' : '–'}
+                            </span>
+                          )}
+                          <ChevronRightIcon aria-hidden="true" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </article>
+              );
+            })}
           </section>
         ))}
 
         {/* Amendments */}
-        <section className="ballot__section">
+        <section id="section-questions" className="ballot__section">
           <h3 className="ballot__section-title">Statewide Questions</h3>
-          
+
           {AMENDMENTS.map((measure) => (
             <MeasureCard
               key={measure.id}
@@ -321,9 +435,9 @@ export default function YourBallot({
 
         {/* Charlotte Bonds */}
         {bonds.length > 0 && (
-          <section className="ballot__section">
+          <section id="section-bonds" className="ballot__section">
             <h3 className="ballot__section-title">Charlotte Bond Votes</h3>
-            
+
             {bonds.map((measure) => (
               <MeasureCard
                 key={measure.id}
@@ -367,12 +481,45 @@ export default function YourBallot({
           </details>
         </section>
 
+        <div className="ballot__share">
+          <ShareVotr />
+        </div>
+
         <footer className="ballot__footer">
           <p>Nonpartisan. We never tell you who to vote for.</p>
         </footer>
       </main>
 
-          </div>
+      {nav}
+    </div>
+  );
+}
+
+type View = 'ballot' | 'plan' | 'dates' | 'settings' | 'results';
+
+function BottomNav({ view, onSelect }: { view: View; onSelect: (view: View) => void }) {
+  const items: { id: View; label: string; icon: JSX.Element }[] = [
+    { id: 'ballot', label: 'Ballot', icon: <BallotIcon /> },
+    { id: 'plan', label: 'My plan', icon: <PlanIcon /> },
+    { id: 'dates', label: 'Dates', icon: <CalendarIcon /> },
+    { id: 'settings', label: 'Settings', icon: <SettingsIcon /> },
+  ];
+  return (
+    <nav className="bottom-nav" aria-label="Main">
+      {items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          id={`nav-${item.id}`}
+          className={`bottom-nav__item${view === item.id ? ' bottom-nav__item--active' : ''}`}
+          aria-current={view === item.id ? 'page' : undefined}
+          onClick={() => onSelect(item.id)}
+        >
+          {item.icon}
+          <span>{item.label}</span>
+        </button>
+      ))}
+    </nav>
   );
 }
 
@@ -693,6 +840,32 @@ function MeasureCard({
 }
 
 // Icons
+function CheckIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="5 12 10 17 19 7" />
+    </svg>
+  );
+}
+
+function BallotIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M9 8h6M9 12h6M9 16h3" />
+    </svg>
+  );
+}
+
+function PlanIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 11l3 3 8-8" />
+      <path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" />
+    </svg>
+  );
+}
+
 function ResultsIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

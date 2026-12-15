@@ -6,10 +6,12 @@
   }
 
   .ballot__header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background-color: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 540px;
+    margin: 0 auto;
+    background-color: var(--color-bg);
     border-bottom: 1px solid var(--color-border-light);
     padding: var(--space-4) var(--space-5);
     padding-top: max(var(--space-4), env(safe-area-inset-top, 0px));
@@ -21,11 +23,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: var(--space-3);
   }
 
   .ballot__title {
-    font-size: var(--text-2xl);
+    font-size: var(--text-3xl);
+    letter-spacing: -0.02em;
     font-weight: 700;
     color: var(--color-text-primary);
     margin: 0;
@@ -218,7 +220,7 @@
 
   .ballot__office-block {
     padding: var(--space-4) 0 var(--space-2);
-    background: var(--color-surface-subtle);
+    background: var(--color-surface);
     border-bottom: 1px solid var(--color-border-light);
     scroll-margin-top: 8rem;
   }
@@ -304,13 +306,13 @@
   }
 
   .ballot__pick-badge--likely {
-    background: var(--color-success-light);
-    color: var(--color-success);
+    background: var(--color-accent);
+    color: var(--color-text-inverse);
   }
 
   .ballot__pick-badge--considering {
-    background: var(--color-warning-light);
-    color: var(--color-warning);
+    background: var(--color-gold);
+    color: var(--color-text-primary);
   }
 
   .ballot__pick-badge--unlikely {
@@ -424,11 +426,32 @@
   }
 
   .measure__effects {
-    margin: 0 0 var(--space-3);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
   }
 
-  .measure__effects div + div {
-    margin-top: var(--space-3);
+  .measure__effects div {
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    background: var(--color-surface-subtle);
+  }
+
+  .measure__effects div:first-child {
+    background: var(--color-accent-light);
+  }
+
+  .measure__effects dt {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: 700;
+  }
+
+  .measure__effects dd {
+    font-size: var(--text-sm);
+    color: var(--color-text-primary);
+    margin: 0;
   }
 
   .measure__effects dt,
@@ -860,4 +883,156 @@
   .dates__countdown--soon {
     color: var(--color-warning);
     font-weight: 600;
+  }
+
+/* redesign: progress, section tabs, race status, compare, bottom nav */
+  .ballot__progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .ballot__progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .ballot__progress-count {
+    font-weight: 600;
+  }
+  .ballot__progress-private {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-text-secondary);
+  }
+  .ballot__progress-private svg {
+    width: 14px;
+    height: 14px;
+  }
+  .ballot__progress-bar {
+    display: grid;
+    gap: 4px;
+  }
+  .ballot__progress-seg {
+    position: relative;
+    height: 6px;
+    border-radius: 3px;
+    background: #dcd7ee;
+    overflow: hidden;
+  }
+  .ballot__progress-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--color-accent);
+    transition: width var(--transition-normal);
+  }
+
+  .ballot__tabs {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    gap: var(--space-1);
+    overflow-x: auto;
+    padding: var(--space-2) max(var(--space-5), calc((100% - 540px) / 2 + var(--space-5)));
+    padding-top: max(var(--space-2), env(safe-area-inset-top, 0px));
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border-light);
+    scrollbar-width: none;
+  }
+  .ballot__tab {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+  .ballot__tab:hover {
+    background: var(--color-surface-subtle);
+  }
+  .ballot__section[id] {
+    scroll-margin-top: 64px;
+  }
+
+  .ballot__office-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .ballot__compare {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: var(--space-3);
+    min-height: var(--tap-target-min);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-accent-light);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+  .ballot__compare:hover {
+    background: #dcd7ee;
+  }
+  .ballot__compare.is-focus-restored:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .with-nav {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 200;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border-light);
+    padding: var(--space-1) var(--space-2);
+    padding-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
+  }
+  .bottom-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 52px;
+    justify-content: center;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+  .bottom-nav__item--active {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  @media print {
+    .bottom-nav { display: none; }
+  }
+
+  /* The heading is the title as printed on the ballot: set it like print. */
+  .measure__title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: var(--text-lg);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .ballot__office-top .status-pill {
+    margin-right: var(--space-5);
+  }
+  .ballot__compare {
+    margin-left: var(--space-5);
   }

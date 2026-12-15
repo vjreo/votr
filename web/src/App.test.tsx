@@ -21,7 +21,7 @@ describe('App', () => {
 
   it('starts on address entry when this device has no saved location', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Find your ballot' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Know your ballot before you vote.' })).toBeInTheDocument();
     expect(localStorage.getItem('votr_data')).toBeTruthy();
   });
 
@@ -37,7 +37,7 @@ describe('App', () => {
       })
     );
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Your Ballot' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your ballot' })).toBeInTheDocument();
 
     await user.click(screen.getByText('Tim Moore'));
     await user.click(screen.getByRole('button', { name: /Likely voting for/ }));
@@ -58,7 +58,7 @@ describe('App', () => {
     expect(JSON.parse(localStorage.getItem('votr_data')!).measurePicks[0].leaning).toBe('for');
 
     await user.click(screen.getByRole('button', { name: /100 N TRYON ST/ }));
-    expect(screen.getByRole('heading', { name: 'Find your ballot' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Know your ballot before you vote.' })).toBeInTheDocument();
   });
 
   it('clears on-device data from settings', async () => {
@@ -76,7 +76,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Settings' }));
     await user.click(screen.getByRole('button', { name: 'Clear my picks' }));
     await user.click(screen.getByRole('button', { name: 'Yes, clear everything' }));
-    expect(screen.getByRole('heading', { name: 'Find your ballot' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Know your ballot before you vote.' })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('votr_data')!).location).toBeNull();
   });
 });
