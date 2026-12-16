@@ -33,7 +33,7 @@ import JargonText from './Term';
 import CompareView, { canCompare } from './CompareView';
 import PlanView from './PlanView';
 import { DistrictChips } from './DistrictRows';
-import { contestStatus, measureStatus, isReviewed, STATUS_LABEL, type ReviewStatus } from '../utils/progress';
+import { contestStatus, measureStatus, STATUS_LABEL, type ReviewStatus } from '../utils/progress';
 import './YourBallot.css';
 
 interface Props {
@@ -157,14 +157,14 @@ export default function YourBallot({
       label: g.label,
       short: LEVEL_CONFIG[g.level]?.short ?? g.label,
       total: g.contests.length,
-      reviewed: g.contests.filter((c) => isReviewed(statusOf(c))).length,
+      reviewed: g.contests.filter((c) => statusOf(c) === 'saved').length,
     })),
     {
       id: 'section-questions',
       label: 'Statewide Questions',
       short: 'Questions',
       total: AMENDMENTS.length,
-      reviewed: AMENDMENTS.filter((m) => isReviewed(measureStatus(getMeasurePick(m.id)))).length,
+      reviewed: AMENDMENTS.filter((m) => measureStatus(getMeasurePick(m.id)) === 'saved').length,
     },
     ...(bonds.length > 0
       ? [{
@@ -172,7 +172,7 @@ export default function YourBallot({
           label: 'Charlotte Bond Votes',
           short: 'Bonds',
           total: bonds.length,
-          reviewed: bonds.filter((m) => isReviewed(measureStatus(getMeasurePick(m.id)))).length,
+          reviewed: bonds.filter((m) => measureStatus(getMeasurePick(m.id)) === 'saved').length,
         }]
       : []),
   ];
@@ -434,7 +434,7 @@ export default function YourBallot({
         <div className="ballot__progress">
           <div className="ballot__progress-row">
             <span className="ballot__progress-count">
-              {totalReviewed} of {totalContests} reviewed
+              {totalReviewed} of {totalContests} decided
             </span>
             <span className="ballot__progress-private">
               <LockIcon />
@@ -658,6 +658,7 @@ function RaceScreen({
             <ChevronRightIcon />
           </button>
         )}
+        <p className="item__hint">Tap a candidate to mark your leaning. Only you can see it.</p>
       </div>
       <div className="ballot__candidates">
         {contest.candidates.map((candidate) => {

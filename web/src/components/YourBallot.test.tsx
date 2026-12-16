@@ -199,7 +199,7 @@ describe('YourBallot', () => {
       measurePicks: [{ measureId: 'nc-amend-photo-id-2026', leaning: 'for', timestamp: 2 }],
     });
 
-    expect(screen.getByRole('button', { name: /^U\.S\. House NC-14 .*Leaning saved/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^U\.S\. House NC-14 .*Decided/ })).toBeInTheDocument();
     await openRow(user, 'Photo ID amendment');
     const forButton = screen.getAllByRole('button', { name: 'For' })[0];
     expect(forButton).toHaveAttribute('aria-pressed', 'true');
@@ -248,11 +248,11 @@ describe('YourBallot redesign', () => {
     await user.click(within(chips).getByRole('button', { name: 'House NC-14' }));
     expect(within(chips).getByRole('button', { name: 'House NC-14' })).toHaveAttribute('aria-expanded', 'true');
 
-    expect(screen.getByText(/^1 of \d+ reviewed$/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^U\.S\. Senate .*Leaning saved/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^U\.S\. House NC-14 .*Not started/ })).toBeInTheDocument();
+    expect(screen.getByText(/^1 of \d+ decided$/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^U\.S\. Senate .*Decided/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^U\.S\. House NC-14 .*To decide/ })).toBeInTheDocument();
     await openRow(user, 'U.S. Senate');
-    expect(within(screen.getByRole('article', { name: 'U.S. Senate' })).getByText('Leaning saved')).toBeInTheDocument();
+    expect(within(screen.getByRole('article', { name: 'U.S. Senate' })).getByText('Decided')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Your ballot' }));
     expect(screen.getByRole('navigation', { name: 'Ballot sections' })).toBeInTheDocument();
   });
@@ -292,7 +292,7 @@ describe('YourBallot redesign', () => {
     await user.click(screen.getByRole('button', { name: 'My plan' }));
     expect(screen.getByRole('heading', { name: 'My voting plan' })).toHaveFocus();
     expect(screen.queryByText(/Roy Cooper/)).not.toBeInTheDocument();
-    expect(screen.getAllByText('Leaning saved').length).toBe(2);
+    expect(screen.getAllByText('Decided').length).toBe(2);
     await user.click(screen.getByRole('button', { name: 'Show' }));
     expect(screen.getByText('Likely: Roy Cooper')).toBeInTheDocument();
     expect(screen.getByText('Against')).toBeInTheDocument();
