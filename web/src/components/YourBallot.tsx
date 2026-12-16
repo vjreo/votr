@@ -33,7 +33,7 @@ import JargonText from './Term';
 import CompareView, { canCompare } from './CompareView';
 import PlanView from './PlanView';
 import { DistrictChips } from './DistrictRows';
-import { contestStatus, measureStatus, isReviewed, STATUS_LABEL } from '../utils/progress';
+import { contestStatus, measureStatus, isReviewed, STATUS_LABEL, type ReviewStatus } from '../utils/progress';
 import './YourBallot.css';
 
 interface Props {
@@ -107,15 +107,17 @@ export default function YourBallot({
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
   const [compareOffice, setCompareOffice] = useState<string | null>(null);
   const [view, setView] = useState<View>('ballot');
-  const [showAllMatters, setShowAllMatters] = useState(false);
+  /** The race or question shown on its own screen, and the order Next follows. */
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [queue, setQueue] = useState<string[] | null>(null);
   const returnFocusId = useRef<string | null>(null);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [view, selectedCandidate, compareOffice]);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [view, selectedCandidate, compareOffice, openKey]);
 
   useLayoutEffect(() => {
-    if (selectedCandidate || compareOffice || view !== 'ballot') return;
+    if (selectedCandidate || compareOffice || openKey || view !== 'ballot') return;
     const id = returnFocusId.current;
     if (!id) return;
     returnFocusId.current = null;
@@ -133,7 +135,7 @@ export default function YourBallot({
     // after this layout effect, so restore the trigger once more.
     const timer = window.setTimeout(focusTarget, 0);
     return () => window.clearTimeout(timer);
-  }, [view, selectedCandidate, compareOffice]);
+  }, [view, selectedCandidate, compareOffice, openKey]);
 
   const candidates = getCandidatesForLocation(location);
   const contestGroups = groupCandidates(candidates);
@@ -152,12 +154,14 @@ export default function YourBallot({
   const sections = [
     ...contestGroups.map((g) => ({
       id: `section-${g.level}`,
+      label: g.label,
       short: LEVEL_CONFIG[g.level]?.short ?? g.label,
       total: g.contests.length,
       reviewed: g.contests.filter((c) => isReviewed(statusOf(c))).length,
     })),
     {
       id: 'section-questions',
+      label: 'Statewide Questions',
       short: 'Questions',
       total: AMENDMENTS.length,
       reviewed: AMENDMENTS.filter((m) => isReviewed(measureStatus(getMeasurePick(m.id)))).length,
@@ -165,6 +169,7 @@ export default function YourBallot({
     ...(bonds.length > 0
       ? [{
           id: 'section-bonds',
+          label: 'Charlotte Bond Votes',
           short: 'Bonds',
           total: bonds.length,
           reviewed: bonds.filter((m) => isReviewed(measureStatus(getMeasurePick(m.id)))).length,
@@ -181,6 +186,45 @@ export default function YourBallot({
     [...AMENDMENTS, ...bonds].map((m) => m.id)
   );
   const keptIssues = ISSUES.filter((i) => issues.includes(i.id));
+
+  // One row per race or question, in ballot order.
+  const items: BallotItem[] = [
+    ...contestGroups.flatMap((g) =>
+      g.contests.map((contest) => ({
+        key: raceKey(contest.office),
+        section: `section-${g.level}`,
+        label: contest.office,
+        meta: contest.candidates.length === 1 ? '1 running' : `${contest.candidates.length} running`,
+        status: statusOf(contest),
+        contest,
+      }))
+    ),
+    ...AMENDMENTS.map((measure) => ({
+      key: measureKey(measure.id),
+      section: 'section-questions',
+      label: MEASURE_SHORT_NAMES[measure.id] ?? measure.shortTitle,
+      meta: 'For or against',
+      status: measureStatus(getMeasurePick(measure.id)),
+      measure,
+    })),
+    ...bonds.map((measure) => ({
+      key: measureKey(measure.id),
+      section: 'section-bonds',
+      label: MEASURE_SHORT_NAMES[measure.id] ?? measure.shortTitle,
+      meta: measure.principal ? formatMoney(measure.principal) : 'Yes or no',
+      status: measureStatus(getMeasurePick(measure.id)),
+      measure,
+      isBond: true,
+    })),
+  ];
+  const sortedKeys = sortedByIssue.map((item) =>
+    item.kind === 'office' ? raceKey(item.key) : measureKey(item.key)
+  );
+  const openItem = (key: string, order: string[] | null = null) => {
+    returnFocusId.current = rowId(key);
+    setQueue(order);
+    setOpenKey(key);
+  };
 
   const openCandidate = (candidate: Candidate, focusId?: string) => {
     if (focusId) returnFocusId.current = focusId;
@@ -224,11 +268,80 @@ export default function YourBallot({
     <BottomNav
       view={view}
       onSelect={(next) => {
+        setOpenKey(null);
+        setQueue(null);
         returnFocusId.current = next === 'ballot' ? null : `nav-${next}`;
         setView(next);
       }}
     />
   );
+
+  const current = openKey && view === 'ballot' ? items.find((i) => i.key === openKey) : undefined;
+  if (current) {
+    const order = queue ?? items.map((i) => i.key);
+    const at = order.indexOf(current.key);
+    const nextKey = at >= 0 && at < order.length - 1 ? order[at + 1] : null;
+    const prevKey = at > 0 ? order[at - 1] : null;
+    const close = () => {
+      returnFocusId.current = rowId(current.key);
+      setOpenKey(null);
+      setQueue(null);
+    };
+    return (
+      <div className="item with-nav">
+        <header className="item__top">
+          <button type="button" className="item__back" onClick={close}>
+            <ChevronLeftIcon /> Your ballot
+          </button>
+          <span className="item__count">
+            {queue ? 'Your issues' : 'Ballot'} · {at + 1} of {order.length}
+          </span>
+        </header>
+        <main className="item__main" key={current.key}>
+          {current.contest && (
+            <RaceScreen
+              contest={current.contest}
+              status={current.status}
+              location={location}
+              getPick={getCandidatePick}
+              onCompare={() => {
+                returnFocusId.current = null;
+                setCompareOffice(current.contest!.office);
+              }}
+              onOpenCandidate={(c) => openCandidate(c)}
+            />
+          )}
+          {current.measure && (
+            <MeasureCard
+              measure={current.measure}
+              pick={getMeasurePick(current.measure.id)}
+              onPick={(leaning) => onMeasurePick(current.measure!.id, leaning)}
+              showAmount={current.isBond}
+              asScreen
+            />
+          )}
+        </main>
+        <div className="item__steps">
+          {prevKey && (
+            <button type="button" className="item__step" onClick={() => setOpenKey(prevKey)}>
+              Previous
+            </button>
+          )}
+          {nextKey ? (
+            <button type="button" className="item__step item__step--next" onClick={() => setOpenKey(nextKey)}>
+              Next: {items.find((i) => i.key === nextKey)?.label}
+            </button>
+          ) : (
+            <button type="button" className="item__step item__step--next" onClick={close}>
+              Back to your ballot
+            </button>
+          )}
+        </div>
+        {nav}
+      </div>
+    );
+  }
+
 
   if (view === 'dates') {
     return (
@@ -364,7 +477,7 @@ export default function YourBallot({
         <section className="ballot__section matters" aria-labelledby="matters-title">
           <div className="matters__head">
             <h2 id="matters-title" className="matters__title">
-              {keptIssues.length ? 'Sorted by what matters to you' : 'Want a shortcut?'}
+              {keptIssues.length ? 'Start with what matters to you' : 'Want a shortcut?'}
             </h2>
             {onEditIssues && keptIssues.length > 0 && (
               <button type="button" className="matters__edit" onClick={onEditIssues}>
@@ -388,145 +501,64 @@ export default function YourBallot({
                   <li key={issue.id} className="matters__chip">{issue.name}</li>
                 ))}
               </ul>
-              {sortedByIssue.length > 0 ? (
-                <ol className="matters__list">
-                  {(showAllMatters ? sortedByIssue : sortedByIssue.slice(0, MATTERS_PREVIEW)).map((item) => {
-                    const href =
-                      item.kind === 'office' ? `#${raceAnchor(item.key)}` : `#measure-${item.key}`;
-                    const label =
-                      item.kind === 'office' ? item.key : MEASURE_SHORT_NAMES[item.key] ?? item.key;
-                    const names = item.issueIds
-                      .map((id) => ISSUES.find((i) => i.id === id)?.name)
-                      .filter(Boolean)
-                      .join(' · ');
-                    return (
-                      <li key={`${item.kind}-${item.key}`}>
-                        <a className="matters__item" href={href}>
-                          <span className="matters__item-name">{label}</span>
-                          <span className="matters__item-tags">{names}</span>
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ol>
-              ) : (
-                <p className="matters__none">None of your issues map to a race on this ballot.</p>
-              )}
-              {!showAllMatters && sortedByIssue.length > MATTERS_PREVIEW && (
-                <button type="button" className="matters__more" onClick={() => setShowAllMatters(true)}>
-                  Show {sortedByIssue.length - MATTERS_PREVIEW} more
+              {sortedKeys.length > 0 && (
+                <button
+                  type="button"
+                  className="matters__go"
+                  onClick={() => openItem(sortedKeys[0], sortedKeys)}
+                >
+                  Go through the {sortedKeys.length} that touch these
                 </button>
               )}
+              {sortedByIssue.length === 0 && (
+                <p className="matters__none">None of your issues map to a race on this ballot.</p>
+              )}
               <p className="matters__note">
-                Sorted by what each office handles, not by who is running. Every race is still below, in ballot order.
+                Picked by what each office handles, not by who is running. Every race is still below, in ballot order.
               </p>
             </>
           )}
         </section>
 
-        {/* Races */}
-        {contestGroups.map((group) => (
-          <section key={group.level} id={`section-${group.level}`} className="ballot__section" aria-labelledby={`section-${group.level}-title`}>
-            <h3 id={`section-${group.level}-title`} className="ballot__section-title">{group.label}</h3>
-
-            {group.contests.map((contest) => {
-              const status = statusOf(contest);
-              const compareId = `compare-${contest.office.replace(/[^A-Za-z0-9]+/g, '-')}`;
-              return (
-                <article key={contest.office} id={raceAnchor(contest.office)} className="ballot__race" aria-label={contest.office}>
-                  <div className="ballot__office-block">
-                    <div className="ballot__office-top">
-                      <h4 className="ballot__office">
-                        <JargonText text={contest.office} />
-                      </h4>
-                      <span className={`status-pill status-pill--${status}`}>
-                        {status === 'saved' && <CheckIcon />}
-                        {STATUS_LABEL[status]}
+        {/* One row per race or question. Each opens on its own screen. */}
+        {sections.map((section) => {
+          const rows = items.filter((item) => item.section === section.id);
+          if (!rows.length) return null;
+          return (
+            <section
+              key={section.id}
+              id={section.id}
+              className="ballot__section"
+              aria-labelledby={`${section.id}-title`}
+            >
+              <h3 id={`${section.id}-title`} className="ballot__section-title">{section.label}</h3>
+              <ul className="rows">
+                {rows.map((item) => (
+                  <li key={item.key}>
+                    <button
+                      type="button"
+                      id={rowId(item.key)}
+                      className="row"
+                      onClick={() => openItem(item.key)}
+                    >
+                      <span className={`row__dot row__dot--${item.status}`} aria-hidden="true">
+                        {item.status === 'saved' && <CheckIcon />}
                       </span>
-                    </div>
-                    <RaceContext office={contest.office} location={location} />
-                    {canCompare(contest.candidates) && (
-                      <button
-                        type="button"
-                        id={compareId}
-                        className="ballot__compare"
-                        onClick={() => {
-                          returnFocusId.current = compareId;
-                          setCompareOffice(contest.office);
-                        }}
-                      >
-                        Compare side by side
-                        <span className="visually-hidden"> for {contest.office}</span>
-                        <ChevronRightIcon />
-                      </button>
-                    )}
-                  </div>
-                  <div className="ballot__candidates">
-                    {contest.candidates.map((candidate) => {
-                      const pick = getCandidatePick(candidate.id);
-                      return (
-                        <button
-                          key={candidate.id}
-                          id={`candidate-${candidate.id}`}
-                          className={`ballot__candidate ${pick ? 'ballot__candidate--picked' : ''}`}
-                          onClick={() => openCandidate(candidate, `candidate-${candidate.id}`)}
-                        >
-                          <div className="ballot__candidate-info">
-                            <span className="ballot__candidate-name">{candidate.name}</span>
-                            <span className="ballot__candidate-party">{candidate.party}</span>
-                            {pick && (
-                              <span className="visually-hidden">marked as {pick.leaning}</span>
-                            )}
-                          </div>
-                          {pick && (
-                            <span
-                              className={`ballot__pick-badge ballot__pick-badge--${pick.leaning}`}
-                              aria-hidden="true"
-                            >
-                              {pick.leaning === 'likely' ? '✓' : pick.leaning === 'considering' ? '?' : '–'}
-                            </span>
-                          )}
-                          <ChevronRightIcon aria-hidden="true" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </article>
-              );
-            })}
-          </section>
-        ))}
-
-        {/* Amendments */}
-        <section id="section-questions" className="ballot__section">
-          <h3 className="ballot__section-title">Statewide Questions</h3>
-
-          {AMENDMENTS.map((measure) => (
-            <MeasureCard
-              key={measure.id}
-              measure={measure}
-              pick={getMeasurePick(measure.id)}
-              onPick={(leaning) => onMeasurePick(measure.id, leaning)}
-            />
-          ))}
-        </section>
-
-        {/* Charlotte Bonds */}
-        {bonds.length > 0 && (
-          <section id="section-bonds" className="ballot__section">
-            <h3 className="ballot__section-title">Charlotte Bond Votes</h3>
-
-            {bonds.map((measure) => (
-              <MeasureCard
-                key={measure.id}
-                measure={measure}
-                pick={getMeasurePick(measure.id)}
-                onPick={(leaning) => onMeasurePick(measure.id, leaning)}
-                showAmount
-              />
-            ))}
-          </section>
-        )}
+                      <span className="row__text">
+                        <span className="row__name">{item.label}</span>
+                        <span className="row__meta">
+                          {item.meta}
+                          <span className="visually-hidden">, {STATUS_LABEL[item.status]}</span>
+                        </span>
+                      </span>
+                      <ChevronRightIcon />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
 
         <section className="ballot__section">
           <p className="ballot__footer-links">
@@ -573,10 +605,87 @@ export default function YourBallot({
   );
 }
 
-const MATTERS_PREVIEW = 5;
+interface BallotItem {
+  key: string;
+  section: string;
+  label: string;
+  meta: string;
+  status: ReviewStatus;
+  contest?: { office: string; candidates: Candidate[] };
+  measure?: BallotMeasure;
+  isBond?: boolean;
+}
 
-function raceAnchor(office: string): string {
-  return `race-${office.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()}`;
+const raceKey = (office: string) => `race:${office}`;
+const measureKey = (id: string) => `measure:${id}`;
+const rowId = (key: string) =>
+  `row-${key.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()}`;
+
+/** One race on its own screen: what the office does, who is running, compare. */
+function RaceScreen({
+  contest,
+  status,
+  location,
+  getPick,
+  onCompare,
+  onOpenCandidate,
+}: {
+  contest: { office: string; candidates: Candidate[] };
+  status: ReviewStatus;
+  location: UserLocation;
+  getPick: (id: string) => CandidatePick | undefined;
+  onCompare: () => void;
+  onOpenCandidate: (candidate: Candidate) => void;
+}) {
+  const headingRef = useFocusHeading();
+  return (
+    <article className="ballot__race" aria-label={contest.office}>
+      <div className="ballot__office-block">
+        <div className="ballot__office-top">
+          <h1 ref={headingRef} tabIndex={-1} className="ballot__office item__title">
+            <JargonText text={contest.office} />
+          </h1>
+          <span className={`status-pill status-pill--${status}`}>
+            {status === 'saved' && <CheckIcon />}
+            {STATUS_LABEL[status]}
+          </span>
+        </div>
+        <RaceContext office={contest.office} location={location} />
+        {canCompare(contest.candidates) && (
+          <button type="button" className="ballot__compare" onClick={onCompare}>
+            Compare side by side
+            <span className="visually-hidden"> for {contest.office}</span>
+            <ChevronRightIcon />
+          </button>
+        )}
+      </div>
+      <div className="ballot__candidates">
+        {contest.candidates.map((candidate) => {
+          const pick = getPick(candidate.id);
+          return (
+            <button
+              key={candidate.id}
+              id={`candidate-${candidate.id}`}
+              className={`ballot__candidate ${pick ? 'ballot__candidate--picked' : ''}`}
+              onClick={() => onOpenCandidate(candidate)}
+            >
+              <div className="ballot__candidate-info">
+                <span className="ballot__candidate-name">{candidate.name}</span>
+                <span className="ballot__candidate-party">{candidate.party}</span>
+                {pick && <span className="visually-hidden">marked as {pick.leaning}</span>}
+              </div>
+              {pick && (
+                <span className={`ballot__pick-badge ballot__pick-badge--${pick.leaning}`} aria-hidden="true">
+                  {pick.leaning === 'likely' ? '✓' : pick.leaning === 'considering' ? '?' : '–'}
+                </span>
+              )}
+              <ChevronRightIcon aria-hidden="true" />
+            </button>
+          );
+        })}
+      </div>
+    </article>
+  );
 }
 
 type View = 'ballot' | 'plan' | 'dates' | 'settings' | 'results';
@@ -607,11 +716,11 @@ function BottomNav({ view, onSelect }: { view: View; onSelect: (view: View) => v
   );
 }
 
-function useFocusHeading() {
+function useFocusHeading(enabled = true) {
   const ref = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
-    ref.current?.focus();
-  }, []);
+    if (enabled) ref.current?.focus({ preventScroll: true });
+  }, [enabled]);
   return ref;
 }
 
@@ -763,12 +872,16 @@ function MeasureCard({
   pick,
   onPick,
   showAmount,
+  asScreen,
 }: {
   measure: BallotMeasure;
   pick?: MeasurePick;
   onPick: (leaning: MeasurePick['leaning'] | null) => void;
   showAmount?: boolean;
+  /** On its own screen: the title is the page heading and takes focus. */
+  asScreen?: boolean;
 }) {
+  const headingRef = useFocusHeading(asScreen);
   const isBond = measure.type === 'bond';
   const civic = explainerForMeasure(measure.id);
   const cases = pairedArguments(civic);
@@ -787,7 +900,16 @@ function MeasureCard({
   return (
     <article className="measure" aria-labelledby={titleId}>
       <div className="measure__header">
-        <h4 id={titleId} className="measure__title">{measure.shortTitle}</h4>
+        {asScreen ? (
+          <div>
+            <h1 id={titleId} ref={headingRef} tabIndex={-1} className="item__title">
+              {MEASURE_SHORT_NAMES[measure.id] ?? measure.shortTitle}
+            </h1>
+            <p className="measure__title measure__title--sub">{measure.shortTitle}</p>
+          </div>
+        ) : (
+          <h4 id={titleId} className="measure__title">{measure.shortTitle}</h4>
+        )}
         {showAmount && measure.principal && (
           <span className="measure__amount">{formatMoney(measure.principal)}</span>
         )}
