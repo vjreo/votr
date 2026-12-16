@@ -59,7 +59,7 @@ export const xplStyles = `
     font-family: var(--font-hand);
     font-weight: 700;
     font-size: 1.3rem;
-    line-height: 1.1;
+    line-height: 1.25;
     color: var(--color-accent);
   }
   .xpl {

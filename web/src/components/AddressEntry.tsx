@@ -492,9 +492,9 @@ export default function AddressEntry({ onSubmit }: Props) {
           align-items: center;
           gap: var(--space-2);
           font-family: var(--font-display);
-          font-weight: 800;
+          font-weight: 700;
           font-size: var(--text-2xl);
-          letter-spacing: -0.03em;
+          letter-spacing: 0.01em;
           text-transform: lowercase;
         }
 
@@ -502,7 +502,7 @@ export default function AddressEntry({ onSubmit }: Props) {
           font-family: var(--font-hand);
           font-weight: 700;
           font-size: 1.6rem;
-          line-height: 1.1;
+          line-height: 1.2;
           color: var(--color-accent);
           transform: rotate(-2deg);
           transform-origin: left center;
@@ -519,9 +519,9 @@ export default function AddressEntry({ onSubmit }: Props) {
         }
 
         .entry__title.entry__title--hero {
-          font-size: clamp(2rem, 9vw, 2.6rem);
-          font-weight: 800;
-          line-height: 1.04;
+          font-size: clamp(1.9rem, 8.4vw, 2.4rem);
+          font-weight: 700;
+          line-height: 1.16;
           text-align: left;
         }
 
@@ -575,7 +575,7 @@ export default function AddressEntry({ onSubmit }: Props) {
           font-weight: 700;
           color: var(--color-text-primary);
           margin: 0;
-          letter-spacing: -0.03em;
+          letter-spacing: 0.01em;
           text-align: center;
         }
 

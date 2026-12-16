@@ -402,9 +402,12 @@ label {
 }
 
 /* Display face for page and section headings */
+/* Syne is wide and tightly fitted: give it a touch of tracking and
+   room between lines, and keep it at 700 so letters don't touch. */
 h1, h2 {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
 }
 
 /* Review status: shape and lightness differ, not hue alone */
