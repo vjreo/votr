@@ -40,6 +40,7 @@ describe('App', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Your ballot' })).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: /^U\.S\. House NC-14 / }));
     await user.click(screen.getByText('Tim Moore'));
     await user.click(screen.getByRole('button', { name: /Likely voting for/ }));
     await user.click(screen.getByRole('button', { name: 'Go back to ballot' }));
@@ -55,7 +56,10 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Go back to ballot' }));
     expect(screen.queryByText('✓')).not.toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: 'Your ballot' }));
+    await user.click(screen.getByRole('button', { name: /^Photo ID amendment / }));
     await user.click(screen.getAllByRole('button', { name: 'For' })[0]);
+    await user.click(screen.getByRole('button', { name: 'Your ballot' }));
     expect(JSON.parse(localStorage.getItem('votr_data')!).measurePicks[0].leaning).toBe('for');
 
     await user.click(screen.getByRole('button', { name: /100 N TRYON ST/ }));
@@ -101,14 +105,19 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'You kept 1 issue.' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'See your ballot, sorted' }));
 
-    expect(screen.getByRole('heading', { name: 'Sorted by what matters to you' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Start with what matters to you' })).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Your issues' });
     expect(list).toHaveTextContent('Housing costs');
-    await user.click(screen.getByRole('button', { name: /^Show \d+ more$/ }));
-    expect(screen.getByRole('link', { name: /Charlotte housing bonds/ })).toHaveAttribute(
-      'href',
-      '#measure-clt-bonds-housing-2026'
-    );
+    await user.click(screen.getByRole('button', { name: /^Go through the \d+ that touch these$/ }));
+    expect(screen.getByText(/^Your issues · 1 of \d+$/)).toBeInTheDocument();
+    let next = screen.queryByRole('button', { name: /^Next: / });
+    while (next && !/housing bonds/.test(next.textContent ?? '')) {
+      await user.click(next);
+      next = screen.queryByRole('button', { name: /^Next: / });
+    }
+    await user.click(next!);
+    expect(screen.getByRole('heading', { level: 1, name: 'Charlotte housing bonds' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Your ballot' }));
     expect(JSON.parse(localStorage.getItem('votr_data')!).issues).toEqual(['housing']);
 
     await user.click(screen.getByRole('button', { name: 'Edit my issues' }));
