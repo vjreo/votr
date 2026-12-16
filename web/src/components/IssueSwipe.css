@@ -20,9 +20,9 @@
 
 .issues__wordmark {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--text-2xl);
-  letter-spacing: -0.03em;
+  letter-spacing: 0.01em;
   text-transform: lowercase;
 }
 
@@ -39,9 +39,9 @@
 
 .issues__title {
   margin: var(--space-5) 0 0;
-  font-size: clamp(1.75rem, 8vw, 2rem);
-  font-weight: 800;
-  line-height: 1.05;
+  font-size: clamp(1.65rem, 7.4vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.18;
 }
 
 .issues__lede {
@@ -94,9 +94,9 @@
 
 .issues__name {
   margin: 0;
-  font-size: clamp(2.1rem, 10vw, 2.6rem);
-  font-weight: 800;
-  line-height: 1;
+  font-size: clamp(2rem, 9vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.12;
 }
 
 .issues__blurb {
@@ -108,7 +108,7 @@
 .issues__hint {
   font-family: var(--font-hand);
   font-size: 1.35rem;
-  line-height: 1;
+  line-height: 1.2;
 }
 
 .issues__actions {
@@ -167,9 +167,9 @@
 
 .issues__summary-title {
   margin: 0;
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1.05;
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.18;
 }
 
 .issues__summary-list {
