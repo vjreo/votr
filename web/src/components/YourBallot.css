@@ -1326,3 +1326,9 @@
 .item__main .measure__effects {
   grid-template-columns: 1fr;
 }
+
+.item__hint {
+  margin: var(--space-3) var(--space-5) 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}

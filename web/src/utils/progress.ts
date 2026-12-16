@@ -4,9 +4,9 @@ import type { CandidatePick, MeasurePick } from './storage';
 export type ReviewStatus = 'saved' | 'deciding' | 'not-started';
 
 export const STATUS_LABEL: Record<ReviewStatus, string> = {
-  saved: 'Leaning saved',
-  deciding: 'Deciding',
-  'not-started': 'Not started',
+  saved: 'Decided',
+  deciding: 'Thinking it over',
+  'not-started': 'To decide',
 };
 
 /**
