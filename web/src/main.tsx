@@ -6,6 +6,9 @@ import '@fontsource/caveat/700.css';
 import App from './App';
 import AppErrorBoundary from './components/AppErrorBoundary';
 import './styles.css';
+import { LANG } from './i18n';
+
+document.documentElement.lang = LANG;
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <AppErrorBoundary>

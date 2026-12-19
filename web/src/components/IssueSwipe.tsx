@@ -1,6 +1,7 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { ISSUES } from '../data/issues';
 import './IssueSwipe.css';
+import { t } from '../i18n';
 
 interface Props {
   /** Issues kept last time, shown as already chosen when editing. */
@@ -56,19 +57,19 @@ export default function IssueSwipe({ initial, onDone }: Props) {
         <header className="issues__header">
           <span className="issues__wordmark">VOTR</span>
           <span className="issues__count" aria-hidden="true">
-            {done ? 'Done' : `${index + 1} / ${ISSUES.length}`}
+            {done ? t('done') : `${index + 1} / ${ISSUES.length}`}
           </span>
         </header>
 
         {!done && (
           <main className="issues__main">
-            <h1 className="issues__title">What matters to you this election?</h1>
+            <h1 className="issues__title">{t('issuesTitle')}</h1>
             <p className="issues__lede">
-              No right answers. Keep what you care about, skip the rest, and we’ll sort your ballot around it.
+              {t('issuesLede')}
             </p>
 
             <p className="visually-hidden" aria-live="polite">
-              Issue {index + 1} of {ISSUES.length}: {issue.name}
+              {t('issueOf', { n: index + 1, total: ISSUES.length })}: {issue.name}
             </p>
 
             <div className="issues__deck">
@@ -83,30 +84,30 @@ export default function IssueSwipe({ initial, onDone }: Props) {
                 onPointerCancel={onPointerUp}
               >
                 <span className="issues__kicker">
-                  Issue {index + 1} of {ISSUES.length}
-                  {initial?.includes(issue.id) ? ' · kept last time' : ''}
+                  {t('issueOf', { n: index + 1, total: ISSUES.length })}
+                  {initial?.includes(issue.id) ? t('keptLastTime') : ''}
                 </span>
                 <div>
                   <h2 className="issues__name">{issue.name}</h2>
                   <p className="issues__blurb">{issue.blurb}</p>
                 </div>
-                <span className="issues__hint" aria-hidden="true">Swipe right to keep, left to skip</span>
+                <span className="issues__hint" aria-hidden="true">{t('swipeHint')}</span>
               </div>
             </div>
 
             <div className="issues__actions">
               <button type="button" className="issues__btn issues__btn--skip" onClick={() => answer(false)}>
-                Not right now
+                {t('notRightNow')}
                 <span className="visually-hidden">: {issue.name}</span>
               </button>
               <button type="button" className="issues__btn issues__btn--keep" onClick={() => answer(true)}>
-                Matters to me
+                {t('mattersToMe')}
                 <span className="visually-hidden">: {issue.name}</span>
               </button>
             </div>
 
             <button type="button" className="issues__skip-all" onClick={() => onDone(initial ?? [])}>
-              Skip, just show my whole ballot
+              {t('skipShowAll')}
             </button>
           </main>
         )}
@@ -116,14 +117,16 @@ export default function IssueSwipe({ initial, onDone }: Props) {
             <div className="issues__summary" role="status">
               <h1 className="issues__summary-title">
                 {keptNames.length === 0
-                  ? 'Nothing kept. Totally fine.'
-                  : `You kept ${keptNames.length === 1 ? '1 issue' : `${keptNames.length} issues`}.`}
+                  ? t('nothingKept')
+                  : keptNames.length === 1
+                    ? t('youKeptOne')
+                    : t('youKeptMany', { n: keptNames.length })}
               </h1>
               <p className="issues__summary-list">
-                {keptNames.length ? keptNames.join(' · ') : 'You’ll see your whole ballot, in ballot order.'}
+                {keptNames.length ? keptNames.join(' · ') : t('wholeBallotOrder')}
               </p>
               <button type="button" className="issues__btn issues__btn--go" onClick={() => onDone(kept)}>
-                {keptNames.length ? 'See your ballot, sorted' : 'See your ballot'}
+                {keptNames.length ? t('seeBallotSorted') : t('seeBallot')}
               </button>
               <button
                 type="button"
@@ -133,14 +136,14 @@ export default function IssueSwipe({ initial, onDone }: Props) {
                   setIndex(0);
                 }}
               >
-                Start over
+                {t('startOver')}
               </button>
             </div>
           </main>
         )}
 
         <p className="issues__privacy">
-          Your picks stay on this device. We never use them to suggest a candidate.
+          {t('issuesPrivate')}
         </p>
       </div>
     </div>

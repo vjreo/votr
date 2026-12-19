@@ -7,6 +7,9 @@
  * what any candidate says. Nothing here ranks or matches candidates.
  */
 
+import { LANG } from '../i18n';
+import { ISSUES_ES, MEASURE_SHORT_NAMES_ES } from '../i18n/strings';
+
 export interface Issue {
   id: string;
   name: string;
@@ -18,7 +21,7 @@ export interface Issue {
   measureIds: string[];
 }
 
-export const ISSUES: Issue[] = [
+const ISSUES_EN: Issue[] = [
   {
     id: 'housing',
     name: 'Housing costs',
@@ -70,6 +73,9 @@ export const ISSUES: Issue[] = [
   },
 ];
 
+/** Issue cards in the voter's language. Ids and mappings never change with language. */
+export const ISSUES: Issue[] = LANG === 'es' ? ISSUES_EN.map((i) => ({ ...i, ...ISSUES_ES[i.id] })) : ISSUES_EN;
+
 const ISSUE_IDS = new Set(ISSUES.map((issue) => issue.id));
 
 export function isIssueId(value: unknown): value is string {
@@ -115,7 +121,7 @@ export function sortByIssues(
 }
 
 /** Short names for measures in the sorted list. The full official wording stays on the card. */
-export const MEASURE_SHORT_NAMES: Record<string, string> = {
+const MEASURE_SHORT_NAMES_EN: Record<string, string> = {
   'nc-amend-photo-id-2026': 'Photo ID amendment',
   'nc-amend-income-tax-2026': 'Income tax cap amendment',
   'nc-amend-property-tax-2026': 'Property tax limit amendment',
@@ -123,3 +129,5 @@ export const MEASURE_SHORT_NAMES: Record<string, string> = {
   'clt-bonds-housing-2026': 'Charlotte housing bonds',
   'clt-bonds-neighborhood-2026': 'Charlotte neighborhood bonds',
 };
+
+export const MEASURE_SHORT_NAMES: Record<string, string> = LANG === 'es' ? { ...MEASURE_SHORT_NAMES_EN, ...MEASURE_SHORT_NAMES_ES } : MEASURE_SHORT_NAMES_EN;

@@ -12,6 +12,8 @@ import {
   type AddressSuggestion,
   type LookupResult,
 } from '../utils/lookup';
+import { LANG, setLang, t } from '../i18n';
+import { electionName } from '../i18n/content';
 
 interface Props {
   onSubmit: (location: UserLocation) => void;
@@ -20,23 +22,23 @@ interface Props {
 type Step = 'home' | 'result' | 'manual' | 'about';
 
 const DISTRICTS: { id: 'NC-8' | 'NC-12' | 'NC-14'; name: string; desc: string }[] = [
-  { id: 'NC-12', name: 'NC-12', desc: 'Central Charlotte' },
-  { id: 'NC-14', name: 'NC-14', desc: 'West and north' },
-  { id: 'NC-8', name: 'NC-8', desc: 'East Mecklenburg' },
+  { id: 'NC-12', name: 'NC-12', desc: t('areaCentral') },
+  { id: 'NC-14', name: 'NC-14', desc: t('areaWestNorth') },
+  { id: 'NC-8', name: 'NC-8', desc: t('areaEast') },
 ];
 
 export function geoErrorMessage(err: unknown): string {
   if (err && typeof err === 'object' && 'code' in err) {
     const code = (err as GeolocationPositionError).code;
     if (code === 1) {
-      return 'Location is blocked. Type an address, or pick your area by hand.';
+      return t('geoBlocked');
     }
     if (code === 2 || code === 3) {
-      return 'Could not read your location. Type an address, or pick by hand.';
+      return t('geoUnreadable');
     }
   }
   if (err instanceof Error && err.message) return err.message;
-  return 'Something went wrong. Try again, or pick your area by hand.';
+  return t('geoFailed');
 }
 
 export default function AddressEntry({ onSubmit }: Props) {
@@ -75,7 +77,7 @@ export default function AddressEntry({ onSubmit }: Props) {
     // Every district matched: go straight to the ballot, where the
     // districts show as chips. Only a partial match stops here to say so.
     if (next.unmatched.length === 0) {
-      setStatus('Districts found.');
+      setStatus(t('districtsFound'));
       onSubmit(next.location);
       return;
     }
@@ -84,7 +86,7 @@ export default function AddressEntry({ onSubmit }: Props) {
     setSuggestions([]);
     setOpenSuggest(false);
     setStep('result');
-    setStatus('Districts found.');
+    setStatus(t('districtsFound'));
   };
 
   const runLookup = async (fn: () => Promise<LookupResult>, pending: string) => {
@@ -101,11 +103,11 @@ export default function AddressEntry({ onSubmit }: Props) {
     }
   };
 
-  const handleLocation = () => runLookup(lookupFromGeolocation, 'Matching your location on this device…');
+  const handleLocation = () => runLookup(lookupFromGeolocation, t('matchingLocation'));
 
   const lookupTyped = (value: string) => {
     if (!value.trim()) return;
-    return runLookup(() => lookupFromAddress(value.trim()), 'Looking up that address…');
+    return runLookup(() => lookupFromAddress(value.trim()), t('lookingUpAddress'));
   };
 
   const handleAddress = (e: React.FormEvent) => {
@@ -160,7 +162,7 @@ export default function AddressEntry({ onSubmit }: Props) {
   return (
     <div className="entry">
       <div className="entry__container">
-        <a href="#main-content" className="skip-link">Skip to main content</a>
+        <a href="#main-content" className="skip-link">{t('skipToMain')}</a>
 
         {step === 'home' && (
           <>
@@ -173,13 +175,23 @@ export default function AddressEntry({ onSubmit }: Props) {
                   </svg>
                   VOTR
                 </span>
-                <span className="entry__badge">Nonpartisan</span>
+                <span className="entry__badge">{t('nonpartisan')}</span>
+                <button
+                  type="button"
+                  className="entry__lang"
+                  lang={LANG === 'en' ? 'es' : 'en'}
+                  aria-label={t('langSwitchLabel')}
+                  onClick={() => setLang(LANG === 'en' ? 'es' : 'en')}
+                >
+                  {t('langSwitch')}
+                </button>
               </div>
-              <h1 className="entry__title entry__title--hero">Your ballot has more on it than you think.</h1>
-              <p className="entry__aside">like, way more. ever heard of the clerk of court?</p>
+              <h1 className="entry__title entry__title--hero">{t('heroTitle')}</h1>
+              <p className="entry__aside">{t('heroAside')}</p>
               <p className="entry__lede">
-                Tell us what you care about and we’ll show you which races touch it. We don’t care who you vote for. We care that you know what you’re voting on.
+                {t('heroLede')}
               </p>
+              {LANG === 'es' && <p className="entry__lang-note">{t('contentInEnglish')}</p>}
             </header>
 
             <main id="main-content">
@@ -195,12 +207,12 @@ export default function AddressEntry({ onSubmit }: Props) {
                     className="entry__icon-btn"
                     onClick={handleLocation}
                     disabled={busy}
-                    aria-label="Use my location"
+                    aria-label={t('useMyLocation')}
                   >
                     <PinIcon />
                   </button>
                   <label className="visually-hidden" htmlFor="address">
-                    Street address and ZIP
+                    {t('addressLabel')}
                   </label>
                   <input
                     id="address"
@@ -228,7 +240,7 @@ export default function AddressEntry({ onSubmit }: Props) {
                         setActiveIndex(-1);
                       }
                     }}
-                    placeholder="Street address and ZIP"
+                    placeholder={t('addressLabel')}
                     className="entry__input"
                     autoComplete="off"
                     autoCorrect="off"
@@ -247,7 +259,7 @@ export default function AddressEntry({ onSubmit }: Props) {
                     type="submit"
                     className="entry__icon-btn entry__icon-btn--go"
                     disabled={busy || !address.trim()}
-                    aria-label="Look up"
+                    aria-label={t('lookUp')}
                   >
                     <ArrowIcon />
                   </button>
@@ -281,7 +293,7 @@ export default function AddressEntry({ onSubmit }: Props) {
 
               <p className="entry__privacy">
                 <LockIcon />
-                Your address never leaves this device.
+                {t('addressNeverLeaves')}
               </p>
 
               {error && (
@@ -298,13 +310,13 @@ export default function AddressEntry({ onSubmit }: Props) {
                 }}
                 disabled={busy}
               >
-                Pick my area by hand
+                {t('pickByHand')}
               </button>
 
-              <section className="entry__election" aria-label="Election">
-                <p className="entry__election-place">Mecklenburg County, NC</p>
+              <section className="entry__election" aria-label={t('election')}>
+                <p className="entry__election-place">{t('meckCountyNc')}</p>
                 <div className="entry__election-card">
-                  <span className="entry__election-name">{ELECTION.name}</span>
+                  <span className="entry__election-name">{electionName(ELECTION)}</span>
                   <span className="entry__election-date">{formatDate(ELECTION.date)}</span>
                   {passedNote && (
                     <p className="entry__passed" role="status">{passedNote}</p>
@@ -317,12 +329,12 @@ export default function AddressEntry({ onSubmit }: Props) {
 
         {step === 'result' && result && (
           <main id="main-content" className="entry__result">
-            <h1 className="entry__title">Your districts</h1>
+            <h1 className="entry__title">{t('yourDistricts')}</h1>
             <p className="entry__result-address">{result.location.address}</p>
             <DistrictRows location={result.location} />
             {result.unmatched.length > 0 && (
               <p className="entry__error" role="status">
-                Unmatched: {result.unmatched.join(', ')}. You can still continue.
+                {t('unmatched', { list: result.unmatched.join(', ') })}
               </p>
             )}
             <button
@@ -330,7 +342,7 @@ export default function AddressEntry({ onSubmit }: Props) {
               className="btn btn--primary btn--full"
               onClick={() => onSubmit(result.location)}
             >
-              See my ballot
+              {t('seeMyBallot')}
             </button>
             <button
               type="button"
@@ -340,7 +352,7 @@ export default function AddressEntry({ onSubmit }: Props) {
                 setStep('manual');
               }}
             >
-              Change
+              {t('change')}
             </button>
             <ShareVotr />
           </main>
@@ -348,16 +360,16 @@ export default function AddressEntry({ onSubmit }: Props) {
 
         {step === 'manual' && (
           <main id="main-content" className="entry__districts">
-            <h1 className="entry__title">Pick your area</h1>
+            <h1 className="entry__title">{t('pickYourArea')}</h1>
             <p className="entry__district-help">
-              Not sure?{' '}
+              {t('notSure')}{' '}
               <a href={NC_VOTER_SEARCH_URL} target="_blank" rel="noopener noreferrer">
-                Confirm with the state
+                {t('confirmWithState')}
               </a>
             </p>
 
             <fieldset className="entry__city">
-              <legend className="entry__city-legend">Charlotte city limits?</legend>
+              <legend className="entry__city-legend">{t('charlotteLimits')}</legend>
               <label className="entry__city-option">
                 <input
                   type="radio"
@@ -365,7 +377,7 @@ export default function AddressEntry({ onSubmit }: Props) {
                   checked={isCharlotte}
                   onChange={() => setIsCharlotte(true)}
                 />
-                Yes
+                {t('yes')}
               </label>
               <label className="entry__city-option">
                 <input
@@ -374,7 +386,7 @@ export default function AddressEntry({ onSubmit }: Props) {
                   checked={!isCharlotte}
                   onChange={() => setIsCharlotte(false)}
                 />
-                No
+                {t('no')}
               </label>
             </fieldset>
 
@@ -393,48 +405,48 @@ export default function AddressEntry({ onSubmit }: Props) {
             </div>
 
             <button type="button" className="entry__text-link" onClick={goHome}>
-              Back
+              {t('back')}
             </button>
           </main>
         )}
 
         {step === 'about' && (
           <main id="main-content" className="entry__about">
-            <h1 className="entry__title">About &amp; sources</h1>
+            <h1 className="entry__title">{t('aboutSources')}</h1>
             <p>
-              VOTR is nonpartisan. We show candidate positions from their own words. We never tell you who to vote for.
+              {t('aboutNonpartisan')}
             </p>
             <p>
-              Your address and picks stay on this device. Nothing is sent to a server.
+              {t('privacyLine')}
             </p>
-            <h2 className="entry__about-h">Maps and addresses</h2>
+            <h2 className="entry__about-h">{t('mapsAddresses')}</h2>
             <p>{DISTRICTS_ATTRIBUTION.summary}</p>
-            <p>Last checked {DISTRICTS_ATTRIBUTION.lastCheckedLabel}.</p>
-            <h2 className="entry__about-h">Ballot data</h2>
+            <p>{t('lastChecked', { date: DISTRICTS_ATTRIBUTION.lastCheckedLabel })}</p>
+            <h2 className="entry__about-h">{t('ballotData')}</h2>
             <p>
-              Candidates and measures: {DATA_PROVENANCE.sources.join('; ')}. Last verified{' '}
-              {DATA_PROVENANCE.lastVerifiedLabel}.
+              {t('candidatesMeasures', { sources: DATA_PROVENANCE.sources.join('; ') })}{' '}
+              {t('lastVerified', { date: DATA_PROVENANCE.lastVerifiedLabel })}
             </p>
             <p className="entry__about-links">
               <a href={OFFICIAL_SOURCES.ncVoterSearch} target="_blank" rel="noopener noreferrer">
-                NCSBE Voter Search
+                {t('ncsbeVoterSearch')}
               </a>
               <a href={OFFICIAL_SOURCES.meckBoe} target="_blank" rel="noopener noreferrer">
-                Mecklenburg BOE
+                {t('meckBoe')}
               </a>
             </p>
             <button type="button" className="entry__text-link" onClick={goHome}>
-              Back
+              {t('back')}
             </button>
           </main>
         )}
 
         {compactFooter && (
           <footer className="entry__footer">
-            <p className="entry__tagline">Nonpartisan. We never tell you who to vote for.</p>
+            <p className="entry__tagline">{t('neverTellYou')}</p>
             <p className="entry__footer-links">
               <button type="button" className="entry__footer-link" onClick={() => setStep('about')}>
-                Sources
+                {t('sources')}
               </button>
               <a
                 href={NC_VOTER_SEARCH_URL}
@@ -442,7 +454,7 @@ export default function AddressEntry({ onSubmit }: Props) {
                 rel="noopener noreferrer"
                 className="entry__footer-link"
               >
-                Confirm with the state
+                {t('confirmWithState')}
               </a>
             </p>
           </footer>
@@ -516,6 +528,22 @@ export default function AddressEntry({ onSubmit }: Props) {
           background: var(--color-accent-light);
           padding: 6px 10px;
           border-radius: var(--radius-full);
+        }
+
+        .entry__lang-note {
+          margin-top: var(--space-2);
+          font-size: var(--text-sm);
+          color: var(--color-text-secondary);
+        }
+
+        .entry__lang {
+          margin-left: auto;
+          font-size: var(--text-xs);
+          font-weight: 700;
+          color: var(--color-text-secondary);
+          min-height: var(--tap-target-min);
+          padding: 0 var(--space-2);
+          text-decoration: underline;
         }
 
         .entry__title.entry__title--hero {

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { Candidate } from '../data/ballot';
 import type { CandidatePick } from '../utils/storage';
+import { t } from '../i18n';
 
 interface Props {
   office: string;
@@ -33,13 +34,13 @@ export function canCompare(candidates: Candidate[]): boolean {
 }
 
 function sourceTitle(candidate: Candidate, url: string): string {
-  return candidate.sources.find((s) => s.url === url)?.title ?? 'Source';
+  return candidate.sources.find((s) => s.url === url)?.title ?? t('sourceWord');
 }
 
 const LEANING_LABEL: Record<CandidatePick['leaning'], string> = {
-  likely: 'Likely yes',
-  considering: 'Deciding',
-  unlikely: 'Probably not',
+  likely: t('likelyYes'),
+  considering: t('leanDeciding'),
+  unlikely: t('leanProbablyNot'),
 };
 
 export default function CompareView({ office, candidates, picks, onBack, onOpenCandidate }: Props) {
@@ -73,17 +74,17 @@ export default function CompareView({ office, candidates, picks, onBack, onOpenC
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <polyline points="15 18 9 12 15 6" />
           </svg>
-          Your ballot
+          {t('yourBallot')}
         </button>
         <h1 ref={headingRef} tabIndex={-1} className="compare__title">{office}</h1>
         <p className="compare__sub">
-          Candidates in alphabetical order, each in their own words.
+          {t('alphabetical')}
         </p>
       </header>
 
       <main className="compare__content">
         {issues.length > 1 && (
-          <div className="compare__tabs" role="tablist" aria-label="Issue">
+          <div className="compare__tabs" role="tablist" aria-label={t('issue')}>
             {issues.map((issue, i) => {
               const selected = issue.id === active?.id;
               return (
@@ -131,7 +132,7 @@ export default function CompareView({ office, candidates, picks, onBack, onOpenC
                     <p className="compare__stance">{position.stance}</p>
                     {position.source && (
                       <p className="compare__source">
-                        Source:{' '}
+                        {t('sourceColon')}{' '}
                         <a href={position.source} target="_blank" rel="noopener noreferrer">
                           {sourceTitle(c, position.source)}
                         </a>
@@ -139,16 +140,16 @@ export default function CompareView({ office, candidates, picks, onBack, onOpenC
                     )}
                   </>
                 ) : (
-                  <p className="compare__none">No statement found.</p>
+                  <p className="compare__none">{t('noStatement')}</p>
                 )}
-                {pick && <p className="compare__pick">Your leaning: {LEANING_LABEL[pick.leaning]}</p>}
+                {pick && <p className="compare__pick">{t('yourLeaning')} {LEANING_LABEL[pick.leaning]}</p>}
               </article>
             );
           })}
         </section>
 
         <p className="compare__note">
-          A candidate with no public statement on an issue is listed as “No statement found,” never left out.
+          {t('noStatementRule')}
         </p>
       </main>
 

@@ -3,6 +3,7 @@ import type { UserLocation } from '../utils/storage';
 import { OFFICES } from '../data/offices';
 import Explainer from './Explainer';
 import { placeName } from '../utils/place';
+import { t } from '../i18n';
 
 export interface Row {
   key: string;
@@ -38,27 +39,27 @@ export function districtRowsFor(location: UserLocation): Row[] {
     {
       key: 'house',
       label: 'U.S. House',
-      value: location.district ?? 'Not matched',
+      value: location.district ?? t('notMatched'),
       officeId: 'us-house',
       district: location.district,
     },
     {
       key: 'senate',
       label: 'NC Senate',
-      value: location.ncSenate ? `District ${location.ncSenate}` : 'Not matched',
+      value: location.ncSenate ? t('districtN', { n: location.ncSenate }) : t('notMatched'),
       officeId: 'nc-senate',
     },
     {
       key: 'ncHouse',
       label: 'NC House',
-      value: location.ncHouse ? `District ${location.ncHouse}` : 'Not matched',
+      value: location.ncHouse ? t('districtN', { n: location.ncHouse }) : t('notMatched'),
       officeId: 'nc-house',
     },
     { key: 'county', label: 'County', value: 'Mecklenburg', officeId: 'meck-county' },
     {
       key: 'commission',
       label: 'County Commission',
-      value: location.commission ? `District ${location.commission}` : 'Not matched',
+      value: location.commission ? t('districtN', { n: location.commission }) : t('notMatched'),
       officeId: 'meck-commission-district',
       district: location.commission,
     },
@@ -168,7 +169,7 @@ function chipText(row: Row): string {
     ncHouse: 'NC House',
     commission: 'Commission',
   };
-  const value = row.value.replace(/^District /, '');
+  const value = row.value.replace(/^(District|Distrito) /, '');
   return `${short[row.key] ?? row.label} ${value}`;
 }
 
@@ -183,10 +184,10 @@ export function DistrictChips({ location }: { location: UserLocation }) {
   const explainer = openRow?.officeId ? OFFICES[openRow.officeId] : undefined;
   return (
     <div className="dchips">
-      <ul className="dchips__list" aria-label="Your districts">
+      <ul className="dchips__list" aria-label={t('yourDistricts')}>
         {rows.map((row) => {
-          const unmatched = row.value === 'Not matched';
-          const text = unmatched ? `${row.label}: not matched` : chipText(row);
+          const unmatched = row.value === t('notMatched');
+          const text = unmatched ? t('notMatchedLower', { label: row.label }) : chipText(row);
           const hasExplainer = Boolean(row.officeId && OFFICES[row.officeId]);
           return (
             <li key={row.key}>

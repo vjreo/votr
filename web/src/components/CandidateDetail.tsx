@@ -3,6 +3,7 @@ import { NO_PUBLIC_POSITIONS_NOTE, type Candidate } from '../data/ballot';
 import type { CandidatePick, UserLocation } from '../App';
 import RaceContext from './RaceContext';
 import JargonText from './Term';
+import { t } from '../i18n';
 
 interface Props {
   candidate: Candidate;
@@ -41,10 +42,10 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         <button 
           className="detail__back" 
           onClick={onBack}
-          aria-label={`Go back to ${backTo}`}
+          aria-label={t('goBackTo', { office: backTo })}
         >
           <ChevronLeftIcon aria-hidden="true" />
-          <span>Back to {backTo}</span>
+          <span>{t('backTo', { office: backTo })}</span>
         </button>
       </header>
 
@@ -65,15 +66,15 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
 
         {/* Pick buttons */}
         <fieldset className="detail__pick-section">
-          <legend className="detail__pick-label">Your leaning, private to this device</legend>
-          <div className="detail__pick-buttons" role="group" aria-label="Mark your preference for this candidate">
+          <legend className="detail__pick-label">{t('yourLeaningPrivate')}</legend>
+          <div className="detail__pick-buttons" role="group" aria-label={t('markPreference')}>
             <button
               className={`detail__pick-btn detail__pick-btn--likely ${pick?.leaning === 'likely' ? 'detail__pick-btn--selected' : ''}`}
               onClick={() => handlePick('likely')}
               aria-pressed={pick?.leaning === 'likely'}
             >
               <span className="detail__pick-icon" aria-hidden="true">✓</span>
-              <span>Likely voting for</span>
+              <span>{t('likelyVotingFor')}</span>
             </button>
             <button
               className={`detail__pick-btn detail__pick-btn--considering ${pick?.leaning === 'considering' ? 'detail__pick-btn--selected' : ''}`}
@@ -81,7 +82,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
               aria-pressed={pick?.leaning === 'considering'}
             >
               <span className="detail__pick-icon" aria-hidden="true">?</span>
-              <span>Still considering</span>
+              <span>{t('stillConsidering')}</span>
             </button>
             <button
               className={`detail__pick-btn detail__pick-btn--unlikely ${pick?.leaning === 'unlikely' ? 'detail__pick-btn--selected' : ''}`}
@@ -89,7 +90,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
               aria-pressed={pick?.leaning === 'unlikely'}
             >
               <span className="detail__pick-icon" aria-hidden="true">–</span>
-              <span>Probably not</span>
+              <span>{t('leanProbablyNot')}</span>
             </button>
           </div>
         </fieldset>
@@ -97,7 +98,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         {/* About */}
         {candidate.bio && (
           <section className="detail__section">
-            <h2 className="detail__section-title">About</h2>
+            <h2 className="detail__section-title">{t('about')}</h2>
             <p className="detail__bio">
               <JargonText text={candidate.bio} />
             </p>
@@ -107,7 +108,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         {/* Positions */}
         {hasPositions && (
           <section className="detail__section">
-            <h2 className="detail__section-title">On the Issues</h2>
+            <h2 className="detail__section-title">{t('onTheIssues')}</h2>
             <div className="detail__positions">
               {candidate.positions.map((pos, idx) => (
                 <div key={idx} className="detail__position">
@@ -120,7 +121,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
                       rel="noopener noreferrer"
                       className="detail__position-source"
                     >
-                      View source →
+                      {t('viewSource')}
                     </a>
                   )}
                 </div>
@@ -134,7 +135,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
           <section className="detail__section">
             <div className="detail__empty">
               <div className="detail__empty-icon">📋</div>
-              <h3 className="detail__empty-title">No sourced positions</h3>
+              <h3 className="detail__empty-title">{t('noSourcedPositions')}</h3>
               <p className="detail__empty-desc">
                 {candidate.dataStatusNote || NO_PUBLIC_POSITIONS_NOTE}
               </p>
@@ -145,7 +146,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         {/* Sources */}
         {hasSources && (
           <section className="detail__section">
-            <h2 className="detail__section-title">Sources</h2>
+            <h2 className="detail__section-title">{t('sources')}</h2>
             <div className="detail__sources">
               {candidate.sources.map((src, idx) => (
                 <a
@@ -176,7 +177,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         {/* Footer */}
         <footer className="detail__footer">
           <p>
-            All positions are from the candidate's own campaign materials or verified news coverage. VOTR does not endorse any candidate.
+            {t('candidateFooter')}
           </p>
         </footer>
       </main>

@@ -13,6 +13,8 @@ import {
 } from '../data/ballot';
 import type { CandidatePick, MeasurePick } from '../utils/storage';
 import { buildIcs, contestStatus, measureStatus, STATUS_LABEL, type ReviewStatus } from '../utils/progress';
+import { t } from '../i18n';
+import { deadlineName, electionName } from '../i18n/content';
 
 interface Props {
   contests: { office: string; candidates: Candidate[] }[];
@@ -22,15 +24,15 @@ interface Props {
 }
 
 const CANDIDATE_WORD: Record<CandidatePick['leaning'], string> = {
-  likely: 'Likely',
-  considering: 'Deciding',
-  unlikely: 'Probably not',
+  likely: t('leanLikely'),
+  considering: t('leanDeciding'),
+  unlikely: t('leanProbablyNot'),
 };
 
 const MEASURE_WORD: Record<MeasurePick['leaning'], string> = {
-  for: 'For',
-  against: 'Against',
-  undecided: 'Not sure',
+  for: t('for'),
+  against: t('against'),
+  undecided: t('notSureShort'),
 };
 
 function deadline(name: string) {
@@ -54,7 +56,7 @@ export default function PlanView({ contests, measures, candidatePicks, measurePi
   const downloadCalendar = () => {
     const ics = buildIcs(
       upcoming.map((d) => ({
-        name: `${d.name} (${ELECTION.name})`,
+        name: `${deadlineName(d.name)} (${electionName(ELECTION)})`,
         date: d.date,
         note: d.hours ? `${d.hours}. Confirm at ${NC_VOTER_SEARCH_URL}` : `Confirm at ${NC_VOTER_SEARCH_URL}`,
       })),
@@ -95,61 +97,61 @@ export default function PlanView({ contests, measures, candidatePicks, measurePi
   return (
     <div className="plan">
       <header className="plan__header">
-        <h1 ref={headingRef} tabIndex={-1} className="plan__title">My voting plan</h1>
-        <p className="plan__sub">Built on this device. Nothing is uploaded.</p>
+        <h1 ref={headingRef} tabIndex={-1} className="plan__title">{t('myVotingPlan')}</h1>
+        <p className="plan__sub">{t('builtOnDevice')}</p>
       </header>
 
       <main className="plan__content">
         <section className="plan__election" aria-labelledby="plan-election">
           <div className="plan__election-top">
-            <h2 id="plan-election" className="plan__election-name">{ELECTION.name}</h2>
+            <h2 id="plan-election" className="plan__election-name">{electionName(ELECTION)}</h2>
             <span className="plan__election-date">{formatDate(ELECTION.date)}</span>
           </div>
           {passedNote && <p className="plan__passed">{passedNote}</p>}
           <dl className="plan__dates">
             {registration && (
               <div>
-                <dt>Register by</dt>
+                <dt>{t('registerBy')}</dt>
                 <dd>{formatShortDate(registration.date)}</dd>
               </div>
             )}
             {earlyStart && earlyEnd && (
               <div>
-                <dt>Early voting</dt>
+                <dt>{t('earlyVoting')}</dt>
                 <dd>{formatShortDate(earlyStart.date)}–{formatShortDate(earlyEnd.date)}</dd>
               </div>
             )}
             {electionDay?.hours && (
               <div>
-                <dt>Polls open</dt>
+                <dt>{t('pollsOpen')}</dt>
                 <dd>{electionDay.hours.split(' to ')[0]}</dd>
               </div>
             )}
           </dl>
           {upcoming.length > 0 && (
             <button type="button" className="plan__calendar" onClick={downloadCalendar}>
-              Add dates to my calendar
+              {t('addToCalendar')}
             </button>
           )}
         </section>
 
         <section aria-labelledby="plan-before">
-          <h2 id="plan-before" className="plan__kicker">Before you go</h2>
+          <h2 id="plan-before" className="plan__kicker">{t('beforeYouGo')}</h2>
           <div className="plan__links">
             <a className="plan__link" href={NC_VOTER_SEARCH_URL} target="_blank" rel="noopener noreferrer">
-              <span className="plan__link-title">Find my polling place</span>
-              <span className="plan__link-sub">NC State Board of Elections voter search</span>
+              <span className="plan__link-title">{t('findPollingPlace')}</span>
+              <span className="plan__link-sub">{t('voterSearchSub')}</span>
             </a>
             <a className="plan__link" href={OFFICIAL_SOURCES.ncVoterId} target="_blank" rel="noopener noreferrer">
-              <span className="plan__link-title">Bring a photo ID</span>
-              <span className="plan__link-sub">Which IDs count, and the exceptions</span>
+              <span className="plan__link-title">{t('bringPhotoId')}</span>
+              <span className="plan__link-sub">{t('whichIds')}</span>
             </a>
           </div>
         </section>
 
         <section aria-labelledby="plan-leanings">
           <div className="plan__kicker-row">
-            <h2 id="plan-leanings" className="plan__kicker">My leanings</h2>
+            <h2 id="plan-leanings" className="plan__kicker">{t('myLeanings')}</h2>
             {marked.length > 0 && (
               <button
                 type="button"
@@ -157,7 +159,7 @@ export default function PlanView({ contests, measures, candidatePicks, measurePi
                 aria-pressed={show}
                 onClick={() => setShow((v) => !v)}
               >
-                {show ? 'Hide' : 'Show'}
+                {show ? t('hide') : t('show')}
               </button>
             )}
           </div>
@@ -178,7 +180,7 @@ export default function PlanView({ contests, measures, candidatePicks, measurePi
             ))}
           </ul>
           <button type="button" className="btn btn--secondary btn--full plan__print" onClick={() => window.print()}>
-            Print or save as PDF
+            {t('printPdf')}
           </button>
         </section>
       </main>

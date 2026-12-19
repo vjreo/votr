@@ -9,6 +9,7 @@ import { findFeature, type DistrictCollection } from './geo';
 import { placeName, zipFromAddress } from './place';
 import { COUNTY_MECKLENBURG, PLACE_CHARLOTTE } from '../data/jurisdiction';
 import { houseDistrictsOnBallot } from '../data/ballot';
+import { t } from '../i18n';
 
 const DISTRICTS_BASE = `${import.meta.env.BASE_URL}districts/`;
 const ADDRESSES_BASE = `${import.meta.env.BASE_URL}addresses/`;
@@ -61,7 +62,7 @@ export function manualLocation(
   district: 'NC-8' | 'NC-12' | 'NC-14',
   isCharlotte: boolean
 ): UserLocation {
-  const trimmed = address.trim() || 'Picked by hand';
+  const trimmed = address.trim() || t('pickedByHand');
   const zip = zipFromAddress(trimmed);
   return {
     address: trimmed,
@@ -109,13 +110,13 @@ async function loadJson<T>(base: string, file: string): Promise<T> {
 
 async function loadPackedJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
-  if (!res.ok) throw new Error('Could not load the address list');
+  if (!res.ok) throw new Error(t('addrListFailed'));
   const buf = await res.arrayBuffer();
   const bytes = new Uint8Array(buf);
   if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
     const DS = (globalThis as { DecompressionStream?: new (format: string) => TransformStream<Uint8Array, Uint8Array> }).DecompressionStream;
     if (!DS) {
-      throw new Error('This browser cannot read the address list. Pick your area by hand.');
+      throw new Error(t('addrListUnreadable'));
     }
     const stream = new Response(buf).body!.pipeThrough(new DS('gzip'));
     const text = await new Response(stream).text();
@@ -201,7 +202,7 @@ function matchInPack(pack: ZipPack, house: string, street: string): { lng: numbe
 
 export function lookupPoint(lng: number, lat: number, address: string, source: UserLocation['lookupSource']): LookupResult {
   if (!cache) {
-    throw new Error('District maps are not loaded yet');
+    throw new Error(t('mapsNotLoaded'));
   }
   const unmatched: string[] = [];
   const congress = findFeature(lng, lat, cache.congress);
@@ -240,10 +241,9 @@ export function lookupPoint(lng: number, lat: number, address: string, source: U
   return { location, unmatched };
 }
 
-export const OUTSIDE_COUNTY_MESSAGE =
-  'VOTR covers Mecklenburg County for now. Pick your area by hand, or confirm with the state.';
+export const OUTSIDE_COUNTY_MESSAGE = t('outsideCounty');
 export const ADDRESS_NOT_FOUND_MESSAGE =
-  'We could not find that address. Check the spelling and ZIP, or pick your area by hand.';
+  t('addrNotFound');
 
 let zipIndex: Set<string> | null = null;
 
@@ -258,7 +258,7 @@ export async function lookupFromGeolocation(): Promise<LookupResult> {
   await loadBoundaries();
   const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
     if (!navigator.geolocation) {
-      reject(new Error('This browser cannot share a location'));
+      reject(new Error(t('noShareLocation')));
       return;
     }
     navigator.geolocation.getCurrentPosition(resolve, reject, {
@@ -268,7 +268,7 @@ export async function lookupFromGeolocation(): Promise<LookupResult> {
     });
   });
   const { longitude: lng, latitude: lat } = pos.coords;
-  const result = lookupPoint(lng, lat, 'Near me (this device)', 'geolocation');
+  const result = lookupPoint(lng, lat, t('nearMe'), 'geolocation');
   if (result.unmatched.includes('U.S. House') && !result.location.ncSenate) {
     throw new Error(OUTSIDE_COUNTY_MESSAGE);
   }
@@ -278,7 +278,7 @@ export async function lookupFromGeolocation(): Promise<LookupResult> {
 export async function geocodeAddressOnDevice(address: string): Promise<{ lng: number; lat: number; matchedAddress: string }> {
   const parsed = parseTypedAddress(address);
   if (!parsed.street) {
-    throw new Error('Add a street name, or pick your area by hand.');
+    throw new Error(t('addStreet'));
   }
   if (parsed.zip) {
     const known = await knownZips();
@@ -289,7 +289,7 @@ export async function geocodeAddressOnDevice(address: string): Promise<{ lng: nu
   let zips = parsed.zip ? [parsed.zip] : await zipsForStreet(parsed.street);
   if (parsed.zip && !zips.length) zips = [parsed.zip];
   if (!zips.length) {
-    throw new Error('Add a ZIP code (for example 28202), or pick your area by hand.');
+    throw new Error(t('addZip'));
   }
   if (zips.length > 6) zips = zips.slice(0, 6);
   for (const zip of zips) {
