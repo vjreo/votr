@@ -1,3 +1,4 @@
+import { COUNTY_MECKLENBURG, PLACE_CHARLOTTE } from '../data/jurisdiction';
 import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collection, squareFeature } from '../test/fixtures';
@@ -117,7 +118,8 @@ describe('manualLocation', () => {
     const loc = manualLocation('  100 Main St, 28202  ', 'NC-12', true);
     expect(loc.address).toBe('100 Main St, 28202');
     expect(loc.district).toBe('NC-12');
-    expect(loc.isCharlotte).toBe(true);
+    expect(loc.municipalityId).toBe(PLACE_CHARLOTTE);
+    expect(loc.countyId).toBe(COUNTY_MECKLENBURG);
     expect(loc.place).toBe('Charlotte');
     expect(loc.lookupSource).toBe('manual');
     expect(loc.zip).toBe('28202');
@@ -151,7 +153,7 @@ describe('on-device geocode and district lookup', () => {
     expect(result.location.ncSenate).toBe('41');
     expect(result.location.ncHouse).toBe('104');
     expect(result.location.commission).toBe('2');
-    expect(result.location.isCharlotte).toBe(true);
+    expect(result.location.municipalityId).toBe(PLACE_CHARLOTTE);
     expect(result.location.place).toBe('Charlotte');
     expect(result.unmatched).toEqual([]);
   });
@@ -170,7 +172,7 @@ describe('on-device geocode and district lookup', () => {
     await loadBoundaries();
     const result = lookupPoint(INSIDE.lng, INSIDE.lat, '100 MAIN ST, 28202', 'geolocation');
     expect(result.location.district).toBeNull();
-    expect(result.location.isCharlotte).toBe(false);
+    expect(result.location.municipalityId).toBeNull();
     expect(result.unmatched.filter((layer) => layer === 'U.S. House')).toHaveLength(1);
     expect(result.unmatched).toEqual(
       expect.arrayContaining(['U.S. House', 'NC Senate', 'NC House', 'County Commission'])

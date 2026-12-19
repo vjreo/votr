@@ -54,7 +54,7 @@ Held
 
 Omit an empty section. List every included pull request under its label. For a scale pull request, add the product issue title it names. That line is how the product decision and the business go ship.
 
-Wait until the `backend` and `web-build` checks on this pull request are green. If either fails, comment `Release: stopped <check name>` and stop. Do not merge. Leave the included pull requests labeled `release-pending`.
+Wait until the `web-build` check on this pull request is green. If it fails, comment `Release: stopped <check name>` and stop. Do not merge. Leave the included pull requests labeled `release-pending`.
 
 ## Publish
 

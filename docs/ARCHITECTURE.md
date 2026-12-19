@@ -31,8 +31,7 @@ The live product is a static site. Election Day was November 3, 2026. The app is
 | Part | Status | What it is |
 |------|--------|------------|
 | `web/` | Live | Vite 6 + React 18 + TypeScript. GitHub Pages at [vjreo.github.io/votr](https://vjreo.github.io/votr/). `base` is `/votr/`. No server. |
-| `backend/` | Frozen | Express, Postgres, JWT accounts, Open States client, OpenAI and Hugging Face bias tooling. CI only. The web app does not call it. |
-| `mobile/` | Frozen | Expo / React Native. CI typecheck. Includes accounts and a quarantined gamification module the web app does not have. |
+| `backend/`, `mobile/` | Removed (December 2026) | An Express and Postgres API and an Expo app from before the election. The web app never called them. They remain in git history. |
 
 There is no user-facing AI in the live app. Hosting is GitHub Pages, and it stays there (decided December 15, 2026). There is no Netlify or Vercel project for VOTR. The Cursor SDK and an AI SDK are **target** tools below. They are not dependencies of this repo today.
 
@@ -46,7 +45,7 @@ Browser (GitHub Pages)
     → point-in-polygon in the browser
   YourBallot
     candidates filtered by district
-    measures: statewide questions, plus Charlotte bonds if isCharlotte
+    measures: statewide questions, plus county and city measures for the voter's countyId and municipalityId
     private picks in localStorage key votr_data
 ```
 
@@ -64,7 +63,7 @@ Content:
 
 - Candidates and the official questions: `web/src/data/ballot.ts`.
 - Plain-language office and measure explainers: `web/src/data/offices.ts`. Measures show, in order, what a for/yes vote does, what an against/no vote does, each side's case only when both exist, then easy-to-miss facts, then the source. The official wording is one tap away. Office rows still open with a one-line summary and a More disclosure.
-- Picks stay on the device. Settings → Clear my picks wipes `votr_data`.
+- Picks stay on the device, kept per county and election under `ballots` in `votr_data`. Settings → Clear my picks wipes all of it.
 
 ```bash
 cd web
@@ -83,9 +82,10 @@ The live app is one county and one election, expressed as TypeScript constants r
 
 | Assumption | Where it lives |
 |------------|----------------|
-| Election is `2026-11-03`, named in copy and in `ELECTION` | `web/src/data/ballot.ts`, `web/index.html`, `web/src/site.ts` |
+| Election is `2026-11-03`, named in copy and in `ELECTION`. The record now has an id, type, and holding jurisdiction, and every ballot record and deadline points at it, but there is only one | `web/src/data/ballot.ts`, `web/src/data/jurisdiction.ts`, `web/index.html`, `web/src/site.ts` |
+| Every candidate and measure is stamped with Mecklenburg's county id. The voter's saved location has no county, so lookups assume Mecklenburg | `MECKLENBURG_2026`, `getCandidatesForLocation` |
 | U.S. House is only NC-8, NC-12, or NC-14. Anything else is stored as NC-12 | `UserLocation.district`, `lookupPoint` in `web/src/utils/lookup.ts` |
-| Charlotte is a boolean, not a municipality id. It gates the three city bonds | `isCharlotte`, `CHARLOTTE_BONDS` |
+| Charlotte is the only municipality id with ballot items. The lookup sets `municipalityId` from the Charlotte city-limits polygon, and the manual picker still asks a Charlotte yes/no | `lookupPoint`, `manualLocation`, `CHARLOTTE_BONDS` |
 | Other towns are five ZIP codes (Cornelius, Davidson, Huntersville, Matthews, Pineville). Everyone else is "Unincorporated Mecklenburg" | `web/src/utils/place.ts` |
 | State legislative and commission contests are filtered by NC district number strings | `getCandidatesForLocation` |
 | Office titles are matched with Mecklenburg prefixes ("Mecklenburg Sheriff", "NC Senate") | `officeIdFromBallotOffice` |
@@ -96,9 +96,9 @@ The live app is one county and one election, expressed as TypeScript constants r
 
 A second county cannot be added by dropping files in a folder. The UI, the location type, and the filters would all need to change.
 
-### Frozen backend is not a national model
+### Lessons from the removed backend
 
-`backend/` looks multi-state and is not the serving path.
+The removed `backend/` looked multi-state and was never the serving path. What it got wrong is worth keeping in mind.
 
 - `config/states/states.json` lists every state and a timezone. `electionRules.json` has rough day-counts for NC, CA, CO, OR, and WA. `dataSourceConfig.json` is `db_only` for NC and the default. None of this is read by `web/`.
 - Postgres tables `state_config`, `state_data_sources`, `elections` (state + district), `candidates` (state + office), and `ballot_measures` (state, county, city, election date) are a sketch of scope, not a jurisdiction tree. There is no precinct, no ballot style, no school district, and no election type.
@@ -108,7 +108,7 @@ A second county cannot be added by dropping files in a folder. The UI, the locat
 - `mediaBiasDatabase.js`, the Hugging Face client, and the OpenAI bias analysis rate sources. The voter-facing rule is to show the source, not to score it.
 - `mobile/` gamification (points, streaks, badges) stays out of the web app.
 
-Keep the frozen projects compiling. Do not port them forward as the national architecture.
+Do not rebuild them as the national architecture.
 
 ## Target architecture
 
@@ -148,7 +148,7 @@ Country (US)
     sources[], last_checked
 ```
 
-Mecklenburg 2026 maps onto this without a redesign of the screen: one election, a handful of ballot styles (the styles differ mainly by congressional, legislative, commission district, and Charlotte city limits). `isCharlotte` is today's stand-in for a municipal split. Precinct is in the model because school boards, city annexations, and some referendums do not follow a legislative district. The proving ground does not need to geocode precincts until a contest actually splits inside a district.
+Mecklenburg 2026 maps onto this without a redesign of the screen: one election, a handful of ballot styles (the styles differ mainly by congressional, legislative, commission district, and Charlotte city limits). `municipalityId` carries today's one municipal split (Charlotte). Precinct is in the model because school boards, city annexations, and some referendums do not follow a legislative district. The proving ground does not need to geocode precincts until a contest actually splits inside a district.
 
 ### Ingestion, one adapter per source
 
@@ -219,10 +219,10 @@ The expensive parts are licenses and review time, not hosting.
 - **Commercial ballot data:** Ballotpedia and Democracy Works require a quote. Do not assume a price, and do not start a national build on an unpaid scrape of those sites.
 - **Address and boundary files:** Census TIGER places and districts are free and coarse. County address points are a county-by-county collection. Budget storage per county, not one national download into the browser.
 - **Drafting agents:** A batch per contest around filing deadlines and again before election day. Review time dominates token cost. Keep prompts short and store the model id with the draft.
-- **Database:** Postgres is for the ingestion workspace, not for serving pages. The frozen backend's database is not required to keep Mecklenburg online.
+- **Database:** Postgres is for the ingestion workspace, not for serving pages. Mecklenburg stays online with no database.
 - **Ops:** An election calendar row opens a cycle. Each record has `last_checked`. The build fails if a published measure lacks yes/no text or a source. Preview the content PR before it is production. No secrets in the client bundle.
 
-Do not run bias-classification models on the request path. That work is frozen and it conflicts with "show the source."
+Do not run bias-classification models on the request path. That work was removed, and it conflicts with "show the source."
 
 ## Migration plan
 
@@ -241,8 +241,6 @@ votr/
 │   ├── src/data/ballot.ts    # 2026 Mecklenburg ballot
 │   ├── src/data/offices.ts   # Explainers and pairedArguments
 │   └── public/districts|addresses/
-├── backend/                  # Frozen. Not the national design.
-├── mobile/                   # Frozen.
 └── docs/
     ├── ARCHITECTURE.md
     └── ROADMAP.md

@@ -21,6 +21,8 @@ export default function Explainer({ explainer, district }: Props) {
         .join(' · ');
 
   return (
+    <>
+    {explainer.hook && <p className="xpl__hook">{explainer.hook}</p>}
     <details className="xpl">
       <summary className="xpl__summary">
         <span>
@@ -47,10 +49,19 @@ export default function Explainer({ explainer, district }: Props) {
       </div>
       <style>{xplStyles}</style>
     </details>
+    </>
   );
 }
 
 export const xplStyles = `
+  .xpl__hook {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: 1.3rem;
+    line-height: 1.25;
+    color: var(--color-accent);
+  }
   .xpl {
     font-size: var(--text-sm);
     color: var(--color-text-secondary);

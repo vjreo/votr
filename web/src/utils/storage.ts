@@ -6,13 +6,20 @@
  * each person's picks are private to their own device.
  */
 
+import { isIssueId } from '../data/issues';
+import { ELECTION } from '../data/ballot';
+import { COUNTY_MECKLENBURG, PLACE_CHARLOTTE, isOcdId } from '../data/jurisdiction';
+
 const STORAGE_KEY = 'votr_data';
 
 export interface UserLocation {
   address: string;
-  /** Null when the point is not inside NC-8, NC-12, or NC-14. */
-  district: 'NC-8' | 'NC-12' | 'NC-14' | null;
-  isCharlotte: boolean;
+  /** OCD id of the county whose ballot pack this address uses. */
+  countyId: string;
+  /** OCD id of the city or town, when the voter is inside one that has its own ballot items. */
+  municipalityId: string | null;
+  /** U.S. House district, e.g. NC-12. Null when the point matched none. */
+  district: string | null;
   ncSenate?: string;
   ncHouse?: string;
   commission?: string;
@@ -34,21 +41,47 @@ export interface MeasurePick {
   timestamp: number;
 }
 
-export interface StoredData {
-  location: UserLocation | null;
+/** Picks for one ballot: one election in one county. */
+export interface BallotPicks {
   candidatePicks: CandidatePick[];
   measurePicks: MeasurePick[];
+}
+
+export interface StoredData {
+  location: UserLocation | null;
+  /**
+   * Picks kept per ballot, keyed by ballotKey(). Moving to another county or
+   * a new election starts a clean ballot; coming back restores the old picks.
+   */
+  ballots: Record<string, BallotPicks>;
+  /** Issue ids the voter kept. Null until they go through the issue cards; [] if they skipped. */
+  issues: string[] | null;
   lastUpdated: number;
 }
 
 const DEFAULT_DATA: StoredData = {
   location: null,
-  candidatePicks: [],
-  measurePicks: [],
+  ballots: {},
+  issues: null,
   lastUpdated: Date.now(),
 };
 
-const HOUSE_DISTRICTS = new Set(['NC-8', 'NC-12', 'NC-14']);
+export const NO_PICKS: BallotPicks = { candidatePicks: [], measurePicks: [] };
+
+/** Which ballot a location's picks belong to: the bundled election in that county. */
+export function ballotKey(location: Pick<UserLocation, 'countyId'>, electionId = ELECTION.id): string {
+  return `${electionId}|${location.countyId}`;
+}
+
+export function picksFor(ballots: Record<string, BallotPicks>, location: UserLocation | null): BallotPicks {
+  if (!location) return NO_PICKS;
+  return ballots[ballotKey(location)] ?? NO_PICKS;
+}
+
+/** Saved data from before picks were kept per ballot was all Mecklenburg, November 3, 2026. */
+const LEGACY_BALLOT_KEY = `nc-general-2026|${COUNTY_MECKLENBURG}`;
+
+const US_HOUSE_DISTRICT = /^[A-Z]{2}-\d{1,2}$/;
 const CANDIDATE_LEANINGS = new Set(['considering', 'likely', 'unlikely']);
 const MEASURE_LEANINGS = new Set(['for', 'against', 'undecided']);
 const LOOKUP_SOURCES = new Set(['geolocation', 'address', 'manual']);
@@ -65,16 +98,27 @@ export function sanitizeLocation(value: unknown): UserLocation | null {
   const district: UserLocation['district'] | undefined =
     loc.district === null
       ? null
-      : typeof loc.district === 'string' && HOUSE_DISTRICTS.has(loc.district)
-        ? (loc.district as UserLocation['district'])
+      : typeof loc.district === 'string' && US_HOUSE_DISTRICT.test(loc.district)
+        ? loc.district
         : undefined;
   if (district === undefined) return null;
-  if (typeof loc.isCharlotte !== 'boolean') return null;
+
+  // Before counties were stored, every location was Mecklenburg and Charlotte was a yes/no.
+  const countyId =
+    loc.countyId === undefined ? COUNTY_MECKLENBURG : typeof loc.countyId === 'string' && isOcdId(loc.countyId) ? loc.countyId : null;
+  if (!countyId) return null;
+  let municipalityId: string | null;
+  if (loc.municipalityId === null) municipalityId = null;
+  else if (typeof loc.municipalityId === 'string' && isOcdId(loc.municipalityId)) municipalityId = loc.municipalityId;
+  else if (loc.municipalityId === undefined && typeof loc.isCharlotte === 'boolean') {
+    municipalityId = loc.isCharlotte ? PLACE_CHARLOTTE : null;
+  } else return null;
 
   const next: UserLocation = {
     address: loc.address,
+    countyId,
+    municipalityId,
     district,
-    isCharlotte: loc.isCharlotte,
   };
   const ncSenate = optionalString(loc.ncSenate);
   const ncHouse = optionalString(loc.ncHouse);
@@ -110,15 +154,41 @@ function sanitizeMeasurePicks(value: unknown): MeasurePick[] {
   });
 }
 
+export function sanitizeIssues(value: unknown): string[] | null {
+  if (!Array.isArray(value)) return null;
+  return Array.from(new Set(value.filter(isIssueId)));
+}
+
+function sanitizeBallots(value: unknown): Record<string, BallotPicks> {
+  const ballots: Record<string, BallotPicks> = {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return ballots;
+  for (const [key, row] of Object.entries(value as Record<string, unknown>)) {
+    if (!row || typeof row !== 'object') continue;
+    const picks = row as Record<string, unknown>;
+    const candidatePicks = sanitizeCandidatePicks(picks.candidatePicks);
+    const measurePicks = sanitizeMeasurePicks(picks.measurePicks);
+    if (candidatePicks.length || measurePicks.length) ballots[key] = { candidatePicks, measurePicks };
+  }
+  return ballots;
+}
+
 export function loadData(): StoredData {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_DATA, lastUpdated: Date.now() };
-    const parsed = JSON.parse(raw) as Partial<StoredData>;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const ballots = sanitizeBallots(parsed.ballots);
+    // Older saves kept one flat list of picks. They were all for Mecklenburg's 2026 ballot.
+    if (parsed.ballots === undefined) {
+      const legacy = sanitizeBallots({
+        [LEGACY_BALLOT_KEY]: { candidatePicks: parsed.candidatePicks, measurePicks: parsed.measurePicks },
+      });
+      Object.assign(ballots, legacy);
+    }
     return {
       location: sanitizeLocation(parsed.location),
-      candidatePicks: sanitizeCandidatePicks(parsed.candidatePicks),
-      measurePicks: sanitizeMeasurePicks(parsed.measurePicks),
+      ballots,
+      issues: sanitizeIssues(parsed.issues),
       lastUpdated: typeof parsed.lastUpdated === 'number' ? parsed.lastUpdated : Date.now(),
     };
   } catch {

@@ -175,9 +175,10 @@ export default function AddressEntry({ onSubmit }: Props) {
                 </span>
                 <span className="entry__badge">Nonpartisan</span>
               </div>
-              <h1 className="entry__title entry__title--hero">Know your ballot before you vote.</h1>
+              <h1 className="entry__title entry__title--hero">Your ballot has more on it than you think.</h1>
+              <p className="entry__aside">like, way more. ever heard of the clerk of court?</p>
               <p className="entry__lede">
-                Every contest on your ballot, in the candidates’ own words. We never tell you who to vote for.
+                Tell us what you care about and we’ll show you which races touch it. We don’t care who you vote for. We care that you know what you’re voting on.
               </p>
             </header>
 
@@ -491,9 +492,21 @@ export default function AddressEntry({ onSubmit }: Props) {
           align-items: center;
           gap: var(--space-2);
           font-family: var(--font-display);
-          font-weight: 800;
-          font-size: var(--text-xl);
-          letter-spacing: 0.02em;
+          font-weight: 700;
+          font-size: var(--text-2xl);
+          letter-spacing: 0.01em;
+          text-transform: lowercase;
+        }
+
+        .entry__aside {
+          font-family: var(--font-hand);
+          font-weight: 700;
+          font-size: 1.6rem;
+          line-height: 1.2;
+          color: var(--color-accent);
+          transform: rotate(-2deg);
+          transform-origin: left center;
+          margin: 0;
         }
 
         .entry__badge {
@@ -506,8 +519,9 @@ export default function AddressEntry({ onSubmit }: Props) {
         }
 
         .entry__title.entry__title--hero {
-          font-size: clamp(2rem, 9vw, 2.5rem);
-          line-height: 1.04;
+          font-size: clamp(1.9rem, 8.4vw, 2.4rem);
+          font-weight: 700;
+          line-height: 1.16;
           text-align: left;
         }
 
@@ -561,7 +575,7 @@ export default function AddressEntry({ onSubmit }: Props) {
           font-weight: 700;
           color: var(--color-text-primary);
           margin: 0;
-          letter-spacing: -0.03em;
+          letter-spacing: 0.01em;
           text-align: center;
         }
 

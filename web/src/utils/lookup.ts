@@ -7,6 +7,8 @@
 import type { UserLocation } from './storage';
 import { findFeature, type DistrictCollection } from './geo';
 import { placeName, zipFromAddress } from './place';
+import { COUNTY_MECKLENBURG, PLACE_CHARLOTTE } from '../data/jurisdiction';
+import { houseDistrictsOnBallot } from '../data/ballot';
 
 const DISTRICTS_BASE = `${import.meta.env.BASE_URL}districts/`;
 const ADDRESSES_BASE = `${import.meta.env.BASE_URL}addresses/`;
@@ -63,10 +65,11 @@ export function manualLocation(
   const zip = zipFromAddress(trimmed);
   return {
     address: trimmed,
+    countyId: COUNTY_MECKLENBURG,
+    municipalityId: isCharlotte ? PLACE_CHARLOTTE : null,
     district,
-    isCharlotte,
     zip,
-    place: placeName({ isCharlotte, zip, address: trimmed }),
+    place: placeName({ municipalityId: isCharlotte ? PLACE_CHARLOTTE : null, zip, address: trimmed }),
     lookupSource: 'manual',
   };
 }
@@ -214,9 +217,7 @@ export function lookupPoint(lng: number, lat: number, address: string, source: U
 
   const rawDistrict = congress?.properties.id;
   const district: UserLocation['district'] =
-    rawDistrict === 'NC-8' || rawDistrict === 'NC-12' || rawDistrict === 'NC-14'
-      ? rawDistrict
-      : null;
+    typeof rawDistrict === 'string' && houseDistrictsOnBallot().has(rawDistrict) ? rawDistrict : null;
   if (!district && !unmatched.includes('U.S. House')) {
     unmatched.push('U.S. House');
   }
@@ -225,13 +226,14 @@ export function lookupPoint(lng: number, lat: number, address: string, source: U
   const isCharlotte = Boolean(city);
   const location: UserLocation = {
     address,
+    countyId: COUNTY_MECKLENBURG,
+    municipalityId: isCharlotte ? PLACE_CHARLOTTE : null,
     district,
-    isCharlotte,
     ncSenate: senate?.properties.id,
     ncHouse: house?.properties.id,
     commission: commission?.properties.id,
     zip,
-    place: placeName({ isCharlotte, zip, address }),
+    place: placeName({ municipalityId: isCharlotte ? PLACE_CHARLOTTE : null, zip, address }),
     lookupSource: source,
   };
 
