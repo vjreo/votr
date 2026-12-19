@@ -94,4 +94,11 @@ describe('CandidateDetail', () => {
     );
     expect(screen.getByText('Still gathering.')).toBeInTheDocument();
   });
+
+  it('shows when sources were checked and links a prefilled correction form', () => {
+    render(<CandidateDetail candidate={complete} location={charlotteLocation} onBack={vi.fn()} onPick={vi.fn()} />);
+    expect(screen.getByText(/Sources checked October 24, 2026/)).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: /Report a correction/ });
+    expect(new URL(link.getAttribute('href')!).searchParams.get('item')).toBe('Ada Lovelace');
+  });
 });

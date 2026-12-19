@@ -34,6 +34,7 @@ import PlanView from './PlanView';
 import { DistrictChips } from './DistrictRows';
 import { contestStatus, measureStatus, STATUS_LABEL, type ReviewStatus } from '../utils/progress';
 import './YourBallot.css';
+import { CHANGELOG, correctionUrl, formatChangelogDate } from '../data/trust';
 
 interface Props {
   location: UserLocation;
@@ -768,6 +769,27 @@ function SettingsView({
           </div>
         </section>
 
+        <section className="settings__section" aria-labelledby="settings-trust">
+          <h2 id="settings-trust" className="settings__section-title">Corrections and changes</h2>
+          <div className="settings__card">
+            <p className="settings__card-desc">
+              Ballot data last verified {DATA_PROVENANCE.lastVerifiedLabel}. If something is wrong, missing, or reads as one-sided, tell us with a source and we will fix it.
+            </p>
+            <a className="btn btn--secondary btn--full" href={correctionUrl()} target="_blank" rel="noopener noreferrer">
+              Report a correction
+            </a>
+            <h3 className="settings__card-title settings__changes-title">What changed</h3>
+            <ul className="settings__changes">
+              {CHANGELOG.map((e) => (
+                <li key={e.date + e.text}>
+                  <time dateTime={e.date}>{formatChangelogDate(e.date)}</time>
+                  <span>{e.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         <section className="settings__section">
           <h2 className="settings__section-title">Your Data</h2>
           {hasAnyPicks ? (
@@ -1010,6 +1032,11 @@ function MeasureCard({
         <summary>Official ballot wording</summary>
         <p>{measure.ballotQuestion}</p>
       </details>
+      <p className="measure__correction">
+        <a href={correctionUrl(measure.shortTitle)} target="_blank" rel="noopener noreferrer">
+          See a mistake? Report a correction
+        </a>
+      </p>
 
       <div className="measure__picks">
         <span className="measure__picks-label" id={`${titleId}-lean`}>I&apos;m leaning:</span>

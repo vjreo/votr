@@ -1,0 +1,41 @@
+name: Report a correction
+description: Something on the VOTR ballot guide is wrong, missing, or one-sided.
+title: "Correction: "
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep VOTR accurate. Please don't include your home address or how you plan to vote.
+  - type: input
+    id: item
+    attributes:
+      label: What is it about?
+      description: The candidate, measure, office, or screen.
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: Quote the text if you can.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source that shows the right information
+      description: An official page is best (board of elections, the candidate's own site, the ballot itself).
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options:
+        - A fact is wrong or out of date
+        - Something is missing
+        - It reads as one-sided or loaded
+        - Broken link
+        - Other
