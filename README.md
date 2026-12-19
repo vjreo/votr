@@ -72,6 +72,8 @@ Product, business, and engineering prepare one scale increment. The UX agent and
 
 ## Deploy
 
+Partners can embed a small VOTR card on their own sites: see [docs/EMBED.md](docs/EMBED.md).
+
 Pushes to `main` that touch `web/**` run `.github/workflows/deploy-web.yml` and publish to GitHub Pages.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SECURITY.md](docs/SECURITY.md).
