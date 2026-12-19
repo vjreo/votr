@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { US_HOUSE_NC14, US_SENATE, type Candidate } from '../data/ballot';
+import { MECKLENBURG_2026, US_HOUSE_NC14, US_SENATE, type Candidate } from '../data/ballot';
 import { charlotteLocation, huntersvilleLocation } from '../test/fixtures';
 import YourBallot, { groupCandidates } from './YourBallot';
 
@@ -44,6 +44,7 @@ describe('groupCandidates', () => {
 
   it('orders office levels and falls back for unknown levels', () => {
     const extra: Candidate = {
+      ...MECKLENBURG_2026,
       id: 'x',
       name: 'Ada Zebra',
       party: 'Unaffiliated',

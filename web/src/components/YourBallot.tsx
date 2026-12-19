@@ -3,8 +3,7 @@ import type { UserLocation, CandidatePick, MeasurePick } from '../App';
 import {
   ELECTION,
   DEADLINES,
-  AMENDMENTS,
-  CHARLOTTE_BONDS,
+  measuresForLocation,
   NC_VOTER_SEARCH_URL,
   OFFICIAL_SOURCES,
   DATA_PROVENANCE,
@@ -139,7 +138,7 @@ export default function YourBallot({
 
   const candidates = getCandidatesForLocation(location);
   const contestGroups = groupCandidates(candidates);
-  const bonds = location.isCharlotte ? CHARLOTTE_BONDS : [];
+  const { statewide: statewideMeasures, local: bonds } = measuresForLocation(location);
   const nextDeadline = getNextCriticalDeadline();
   const passedNote = electionPassedNote();
 
@@ -163,8 +162,8 @@ export default function YourBallot({
       id: 'section-questions',
       label: 'Statewide Questions',
       short: 'Questions',
-      total: AMENDMENTS.length,
-      reviewed: AMENDMENTS.filter((m) => measureStatus(getMeasurePick(m.id)) === 'saved').length,
+      total: statewideMeasures.length,
+      reviewed: statewideMeasures.filter((m) => measureStatus(getMeasurePick(m.id)) === 'saved').length,
     },
     ...(bonds.length > 0
       ? [{
@@ -183,7 +182,7 @@ export default function YourBallot({
   const sortedByIssue = sortByIssues(
     issues,
     allContests.map((c) => ({ office: c.office, officeId: officeIdFromBallotOffice(c.office) })),
-    [...AMENDMENTS, ...bonds].map((m) => m.id)
+    [...statewideMeasures, ...bonds].map((m) => m.id)
   );
   const keptIssues = ISSUES.filter((i) => issues.includes(i.id));
 
@@ -199,7 +198,7 @@ export default function YourBallot({
         contest,
       }))
     ),
-    ...AMENDMENTS.map((measure) => ({
+    ...statewideMeasures.map((measure) => ({
       key: measureKey(measure.id),
       section: 'section-questions',
       label: MEASURE_SHORT_NAMES[measure.id] ?? measure.shortTitle,
@@ -357,7 +356,7 @@ export default function YourBallot({
       <div className="with-nav">
         <PlanView
           contests={contestGroups.flatMap((g) => g.contests)}
-          measures={[...AMENDMENTS, ...bonds]}
+          measures={[...statewideMeasures, ...bonds]}
           candidatePicks={candidatePicks}
           measurePicks={measurePicks}
         />

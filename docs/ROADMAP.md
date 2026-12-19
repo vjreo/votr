@@ -35,8 +35,8 @@ Keep the proving ground accurate. Do not start the national build.
 Prove the content shape on a second place before building a platform. Still static. Still no model in the request path. Chat stays unbuilt.
 
 - **Add one more NC county as a second data pack behind the same screens.** Why: that is the cheapest test of whether Mecklenburg was a one-off. **M**
-- **Put `state`, `county`, and `election` ids on the ballot records without changing the layout.** Why: districts are a three-value union and Charlotte is a boolean, which will not survive county two. **M**
-- **Split the election (date, type, jurisdiction) out of the deadline list.** Why: the next cycle is not another copy of November 3, 2026. **S**
+- **Put `state`, `county`, and `election` ids on the ballot records without changing the layout.** Done. Every candidate and measure carries `electionId`, `stateId`, and `countyId` (OCD-ID shaped, in `web/src/data/jurisdiction.ts`). Measures also carry the `jurisdictionId` that put them on the ballot. `getCandidatesForLocation` returns only the bundled election's records for the voter's county pack. The saved location now stores `countyId` and `municipalityId` instead of the Charlotte yes/no, House districts are any district with a bundled race, and picks are kept per county and election (decided December 19, 2026). Still Mecklenburg-only: the manual area picker, the town table, and the address packs. **M**
+- **Split the election (date, type, jurisdiction) out of the deadline list.** Done. `ELECTION` is an `Election` record with a type, the jurisdiction holding it, and poll hours. Each deadline names its election, and `deadlinesFor` builds the Election Day row from the election record. **S**
 - **Add Clerk of Superior Court if that contest belongs on the ballot.** Why: the office explainer exists and the race is absent. **S**
 - **Search more than the first ZIP pack when a street has no ZIP yet.** Why: suggestions can miss the address the voter meant. **M**
 - **Keep GitHub Pages until previews or a second county make a move worthwhile.** Why: hosting is not the constraint yet. **S**
@@ -89,11 +89,11 @@ This phase is the north star. Mecklenburg remains the first corpus the new pipel
 
 1. After certification, should VOTR show official results, or stay a ballot record with a link to NCSBE? Decided: show the board's file, with its status word, and no projection.
 2. Is the housing bond's public title "Affordable Housing," or should the card use the bond-order name? Decided: use the sample-ballot heading, "City of Charlotte Housing Bonds."
-3. Which county is second, and is it still in North Carolina?
+3. Which county is second, and is it still in North Carolina? Decided: Wake County, NC.
 4. When is the move from GitHub Pages to Vercel actually worth doing?
 5. Is there budget for Ballotpedia or Democracy Works, or do we stay on official files until there is?
 6. Is "nothing leaves this device" permanent, or are accounts in scope someday?
 7. Confirm chat stays later, and that it is not allowed to recommend a vote.
 8. Who besides you may approve an agent-drafted explainer before it is published?
 9. Are Charlotte's odd-year municipal and school-board elections the next proving ground, before any other state?
-10. When the election id changes, should saved picks be cleared or kept?
+10. When the election id changes, should saved picks be cleared or kept? Decided: kept per county and election. A new county or election starts a clean ballot, and going back restores the old picks.

@@ -3,6 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { charlotteLocation } from './test/fixtures';
+import { ballotKey } from './utils/storage';
+
+const KEY = ballotKey(charlotteLocation);
 
 vi.mock('./utils/lookup', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./utils/lookup')>();
@@ -48,8 +51,8 @@ describe('App', () => {
 
     const stored = JSON.parse(localStorage.getItem('votr_data')!);
     expect(stored.location.address).toBe(charlotteLocation.address);
-    expect(stored.candidatePicks[0].leaning).toBe('likely');
-    expect(stored.candidatePicks[0].candidateId).toContain('moore');
+    expect(stored.ballots[KEY].candidatePicks[0].leaning).toBe('likely');
+    expect(stored.ballots[KEY].candidatePicks[0].candidateId).toContain('moore');
 
     await user.click(screen.getByText('Tim Moore'));
     await user.click(screen.getByRole('button', { name: /Likely voting for/ }));
@@ -60,7 +63,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: /^Photo ID amendment / }));
     await user.click(screen.getAllByRole('button', { name: 'For' })[0]);
     await user.click(screen.getByRole('button', { name: 'Your ballot' }));
-    expect(JSON.parse(localStorage.getItem('votr_data')!).measurePicks[0].leaning).toBe('for');
+    expect(JSON.parse(localStorage.getItem('votr_data')!).ballots[KEY].measurePicks[0].leaning).toBe('for');
 
     await user.click(screen.getByRole('button', { name: /100 N TRYON ST/ }));
     expect(screen.getByRole('heading', { name: 'Your ballot has more on it than you think.' })).toBeInTheDocument();

@@ -45,7 +45,7 @@ Browser (GitHub Pages)
     → point-in-polygon in the browser
   YourBallot
     candidates filtered by district
-    measures: statewide questions, plus Charlotte bonds if isCharlotte
+    measures: statewide questions, plus county and city measures for the voter's countyId and municipalityId
     private picks in localStorage key votr_data
 ```
 
@@ -63,7 +63,7 @@ Content:
 
 - Candidates and the official questions: `web/src/data/ballot.ts`.
 - Plain-language office and measure explainers: `web/src/data/offices.ts`. Measures show, in order, what a for/yes vote does, what an against/no vote does, each side's case only when both exist, then easy-to-miss facts, then the source. The official wording is one tap away. Office rows still open with a one-line summary and a More disclosure.
-- Picks stay on the device. Settings → Clear my picks wipes `votr_data`.
+- Picks stay on the device, kept per county and election under `ballots` in `votr_data`. Settings → Clear my picks wipes all of it.
 
 ```bash
 cd web
@@ -82,9 +82,10 @@ The live app is one county and one election, expressed as TypeScript constants r
 
 | Assumption | Where it lives |
 |------------|----------------|
-| Election is `2026-11-03`, named in copy and in `ELECTION` | `web/src/data/ballot.ts`, `web/index.html`, `web/src/site.ts` |
+| Election is `2026-11-03`, named in copy and in `ELECTION`. The record now has an id, type, and holding jurisdiction, and every ballot record and deadline points at it, but there is only one | `web/src/data/ballot.ts`, `web/src/data/jurisdiction.ts`, `web/index.html`, `web/src/site.ts` |
+| Every candidate and measure is stamped with Mecklenburg's county id. The voter's saved location has no county, so lookups assume Mecklenburg | `MECKLENBURG_2026`, `getCandidatesForLocation` |
 | U.S. House is only NC-8, NC-12, or NC-14. Anything else is stored as NC-12 | `UserLocation.district`, `lookupPoint` in `web/src/utils/lookup.ts` |
-| Charlotte is a boolean, not a municipality id. It gates the three city bonds | `isCharlotte`, `CHARLOTTE_BONDS` |
+| Charlotte is the only municipality id with ballot items. The lookup sets `municipalityId` from the Charlotte city-limits polygon, and the manual picker still asks a Charlotte yes/no | `lookupPoint`, `manualLocation`, `CHARLOTTE_BONDS` |
 | Other towns are five ZIP codes (Cornelius, Davidson, Huntersville, Matthews, Pineville). Everyone else is "Unincorporated Mecklenburg" | `web/src/utils/place.ts` |
 | State legislative and commission contests are filtered by NC district number strings | `getCandidatesForLocation` |
 | Office titles are matched with Mecklenburg prefixes ("Mecklenburg Sheriff", "NC Senate") | `officeIdFromBallotOffice` |
@@ -147,7 +148,7 @@ Country (US)
     sources[], last_checked
 ```
 
-Mecklenburg 2026 maps onto this without a redesign of the screen: one election, a handful of ballot styles (the styles differ mainly by congressional, legislative, commission district, and Charlotte city limits). `isCharlotte` is today's stand-in for a municipal split. Precinct is in the model because school boards, city annexations, and some referendums do not follow a legislative district. The proving ground does not need to geocode precincts until a contest actually splits inside a district.
+Mecklenburg 2026 maps onto this without a redesign of the screen: one election, a handful of ballot styles (the styles differ mainly by congressional, legislative, commission district, and Charlotte city limits). `municipalityId` carries today's one municipal split (Charlotte). Precinct is in the model because school boards, city annexations, and some referendums do not follow a legislative district. The proving ground does not need to geocode precincts until a contest actually splits inside a district.
 
 ### Ingestion, one adapter per source
 
