@@ -34,6 +34,7 @@ import PlanView from './PlanView';
 import { DistrictChips } from './DistrictRows';
 import { contestStatus, measureStatus, STATUS_LABEL, type ReviewStatus } from '../utils/progress';
 import './YourBallot.css';
+import { COUNTING_ON } from '../pwa/pageCount';
 
 interface Props {
   location: UserLocation;
@@ -760,7 +761,7 @@ function SettingsView({
             </div>
             <h3 className="settings__card-title">Everything stays on your device</h3>
             <p className="settings__card-desc">
-              Your address, your picks, and how you're leaning — all stored only on this phone or computer. Nothing is sent to any server. No account, no sign-up, no tracking.
+              Your address, your picks, and how you're leaning — all stored only on this phone or computer. No account, no sign-up, no tracking cookies.{COUNTING_ON ? ' We count page visits, and that count never includes your address or picks.' : ' Nothing is sent to any server.'}
             </p>
             <p className="settings__card-desc">
               Share this link with friends — each device is completely independent.
