@@ -1357,8 +1357,8 @@ export const CHARLOTTE_BONDS: BallotMeasure[] = scoped<MeasureRecord>(MECKLENBUR
  */
 export function getCandidatesForLocation(location: {
   countyId?: string;
-  district: 'NC-8' | 'NC-12' | 'NC-14' | null;
-  isCharlotte?: boolean;
+  /** U.S. House district, e.g. NC-12. Null when the point matched none. */
+  district: string | null;
   ncSenate?: string;
   ncHouse?: string;
   commission?: string;
@@ -1369,9 +1369,10 @@ export function getCandidatesForLocation(location: {
     ...NC_COURT_OF_APPEALS,
   ];
 
-  if (location.district === 'NC-8') all.push(...US_HOUSE_NC8);
-  else if (location.district === 'NC-12') all.push(...US_HOUSE_NC12);
-  else if (location.district === 'NC-14') all.push(...US_HOUSE_NC14);
+  if (location.district) {
+    const office = `U.S. House ${location.district}`;
+    all.push(...[...US_HOUSE_NC8, ...US_HOUSE_NC12, ...US_HOUSE_NC14].filter((c) => c.office === office));
+  }
 
   const senate = location.ncSenate;
   const house = location.ncHouse;
@@ -1398,6 +1399,33 @@ export function getCandidatesForLocation(location: {
   }
 
   return inScope(all, { electionId: ELECTION.id, countyId: location.countyId ?? COUNTY_MECKLENBURG });
+}
+
+/** U.S. House districts that have a race in the bundled data, e.g. NC-12. */
+export function houseDistrictsOnBallot(): Set<string> {
+  const prefix = 'U.S. House ';
+  return new Set(allCandidates().filter((c) => c.office.startsWith(prefix)).map((c) => c.office.slice(prefix.length)));
+}
+
+/** Every bundled measure, statewide and local. */
+export const ALL_MEASURES: BallotMeasure[] = [...AMENDMENTS, ...CHARLOTTE_BONDS];
+
+/**
+ * The measures on one voter's ballot, from the bundled election and their
+ * county pack: statewide questions first, then county and city ones. A city
+ * measure shows only when the voter is inside that city.
+ */
+export function measuresForLocation(location: {
+  countyId?: string;
+  municipalityId?: string | null;
+}): { statewide: BallotMeasure[]; local: BallotMeasure[] } {
+  const countyId = location.countyId ?? COUNTY_MECKLENBURG;
+  const mine = inScope(ALL_MEASURES, { electionId: ELECTION.id, countyId });
+  const local = new Set([countyId, location.municipalityId].filter(Boolean));
+  return {
+    statewide: mine.filter((m) => m.jurisdictionId === m.stateId),
+    local: mine.filter((m) => local.has(m.jurisdictionId)),
+  };
 }
 
 const NAME_SUFFIXES = new Set(['JR', 'SR', 'II', 'III', 'IV', 'V']);
@@ -1505,7 +1533,7 @@ export function allBallotOffices(): string[] {
 }
 
 export function allMeasureIds(): string[] {
-  return [...AMENDMENTS, ...CHARLOTTE_BONDS].map((m) => m.id);
+  return ALL_MEASURES.map((m) => m.id);
 }
 
 export function getNextCriticalDeadline(): ElectionDeadline | null {

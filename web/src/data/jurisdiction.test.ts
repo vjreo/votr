@@ -8,6 +8,8 @@ import {
   allCandidates,
   deadlinesFor,
   getCandidatesForLocation,
+  houseDistrictsOnBallot,
+  measuresForLocation,
 } from './ballot';
 import { COUNTY_MECKLENBURG, PLACE_CHARLOTTE, STATE_NC, inScope, isOcdId, scoped } from './jurisdiction';
 
@@ -43,7 +45,7 @@ describe('ballot records', () => {
   });
 
   it('returns no races for a county that has no pack yet', () => {
-    const base = { district: 'NC-12' as const, isCharlotte: false };
+    const base = { district: 'NC-12' };
     expect(getCandidatesForLocation(base).length).toBeGreaterThan(0);
     expect(getCandidatesForLocation({ ...base, countyId: COUNTY_MECKLENBURG })).toEqual(getCandidatesForLocation(base));
     expect(getCandidatesForLocation({ ...base, countyId: `${STATE_NC}/county:cabarrus` })).toEqual([]);
@@ -81,5 +83,24 @@ describe('election and deadlines', () => {
       ['Voter Registration', '2028-02-09'],
       ['Election Day', '2028-03-07'],
     ]);
+  });
+});
+
+describe('measures by location', () => {
+  it('shows statewide questions everywhere and city bonds only inside the city', () => {
+    const city = measuresForLocation({ countyId: COUNTY_MECKLENBURG, municipalityId: PLACE_CHARLOTTE });
+    const town = measuresForLocation({ countyId: COUNTY_MECKLENBURG, municipalityId: null });
+    expect(city.statewide.map((m) => m.id)).toEqual(AMENDMENTS.map((m) => m.id));
+    expect(city.local.map((m) => m.id)).toEqual(CHARLOTTE_BONDS.map((m) => m.id));
+    expect(town.statewide).toEqual(city.statewide);
+    expect(town.local).toEqual([]);
+  });
+
+  it('shows nothing for a county that has no pack yet', () => {
+    expect(measuresForLocation({ countyId: `${STATE_NC}/county:wake`, municipalityId: null })).toEqual({ statewide: [], local: [] });
+  });
+
+  it('lists the House districts that have a race', () => {
+    expect([...houseDistrictsOnBallot()].sort()).toEqual(['NC-12', 'NC-14', 'NC-8']);
   });
 });

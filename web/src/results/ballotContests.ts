@@ -1,6 +1,6 @@
-import { AMENDMENTS, CHARLOTTE_BONDS, getCandidatesForLocation } from '../data/ballot';
+import { getCandidatesForLocation, measuresForLocation } from '../data/ballot';
 
-type BallotLocation = Parameters<typeof getCandidatesForLocation>[0] & { isCharlotte?: boolean };
+type BallotLocation = Parameters<typeof getCandidatesForLocation>[0] & Parameters<typeof measuresForLocation>[0];
 
 const MEASURE_CONTEST: Record<string, string> = {
   'nc-amend-photo-id-2026': 'CONSTITUTIONAL AMENDMENT - REQUIRE PHOTO ID FOR VOTING',
@@ -52,9 +52,7 @@ export function contestNamesForLocation(location: BallotLocation): string[] {
   for (const candidate of getCandidatesForLocation(location)) {
     add(ncsbeContestNameForOffice(candidate.office));
   }
-  for (const measure of AMENDMENTS) add(MEASURE_CONTEST[measure.id] ?? null);
-  if (location.isCharlotte) {
-    for (const measure of CHARLOTTE_BONDS) add(MEASURE_CONTEST[measure.id] ?? null);
-  }
+  const { statewide, local } = measuresForLocation(location);
+  for (const measure of [...statewide, ...local]) add(MEASURE_CONTEST[measure.id] ?? null);
   return names;
 }

@@ -4,6 +4,8 @@
  * Other towns are ZIP-based (USPS / county ZIP areas), not town-limit polygons.
  */
 
+import { PLACE_CHARLOTTE } from '../data/jurisdiction';
+
 const ZIP_TOWN: Record<string, string> = {
   '28031': 'Cornelius',
   '28036': 'Davidson',
@@ -26,11 +28,11 @@ export function zipFromAddress(address: string): string | undefined {
 }
 
 export function placeName(opts: {
-  isCharlotte: boolean;
+  municipalityId: string | null;
   zip?: string | null;
   address?: string;
 }): string {
-  if (opts.isCharlotte) return 'Charlotte';
+  if (opts.municipalityId === PLACE_CHARLOTTE) return 'Charlotte';
   const zip = opts.zip || (opts.address ? zipFromAddress(opts.address) : undefined);
   if (zip && ZIP_TOWN[zip]) return ZIP_TOWN[zip];
   return UNINCORPORATED;

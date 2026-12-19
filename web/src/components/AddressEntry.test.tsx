@@ -88,7 +88,8 @@ describe('AddressEntry', () => {
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
         district: 'NC-8',
-        isCharlotte: false,
+        countyId: 'ocd-division/country:us/state:nc/county:mecklenburg',
+        municipalityId: null,
         lookupSource: 'manual',
       })
     );
