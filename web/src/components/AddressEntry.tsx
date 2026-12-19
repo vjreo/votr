@@ -72,6 +72,13 @@ export default function AddressEntry({ onSubmit }: Props) {
   }, []);
 
   const showResult = (next: LookupResult) => {
+    // Every district matched: go straight to the ballot, where the
+    // districts show as chips. Only a partial match stops here to say so.
+    if (next.unmatched.length === 0) {
+      setStatus('Districts found.');
+      onSubmit(next.location);
+      return;
+    }
     setResult(next);
     setError(null);
     setSuggestions([]);
@@ -158,11 +165,21 @@ export default function AddressEntry({ onSubmit }: Props) {
         {step === 'home' && (
           <>
             <header className="entry__header">
-              <h1 className="entry__title">Find your ballot</h1>
-              <p className="entry__date">{formatDate(ELECTION.date)}</p>
-              {passedNote && (
-                <p className="entry__passed" role="status">{passedNote}</p>
-              )}
+              <div className="entry__brand">
+                <span className="entry__wordmark">
+                  <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+                    <rect x="2" y="2" width="24" height="24" rx="6" fill="var(--color-accent)" />
+                    <path d="M8 14.5l4 4 8-9" stroke="var(--color-bg)" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  VOTR
+                </span>
+                <span className="entry__badge">Nonpartisan</span>
+              </div>
+              <h1 className="entry__title entry__title--hero">Your ballot has more on it than you think.</h1>
+              <p className="entry__aside">like, way more. ever heard of the clerk of court?</p>
+              <p className="entry__lede">
+                Tell us what you care about and we’ll show you which races touch it. We don’t care who you vote for. We care that you know what you’re voting on.
+              </p>
             </header>
 
             <main id="main-content">
@@ -264,7 +281,7 @@ export default function AddressEntry({ onSubmit }: Props) {
 
               <p className="entry__privacy">
                 <LockIcon />
-                Stays on your device.
+                Your address never leaves this device.
               </p>
 
               {error && (
@@ -283,6 +300,17 @@ export default function AddressEntry({ onSubmit }: Props) {
               >
                 Pick my area by hand
               </button>
+
+              <section className="entry__election" aria-label="Election">
+                <p className="entry__election-place">Mecklenburg County, NC</p>
+                <div className="entry__election-card">
+                  <span className="entry__election-name">{ELECTION.name}</span>
+                  <span className="entry__election-date">{formatDate(ELECTION.date)}</span>
+                  {passedNote && (
+                    <p className="entry__passed" role="status">{passedNote}</p>
+                  )}
+                </div>
+              </section>
             </main>
           </>
         )}
@@ -446,8 +474,100 @@ export default function AddressEntry({ onSubmit }: Props) {
         }
 
         .entry__header {
-          text-align: center;
-          margin-bottom: var(--space-8);
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-3);
+          margin-bottom: var(--space-6);
+        }
+
+        .entry__brand {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: var(--space-3);
+        }
+
+        .entry__wordmark {
+          display: inline-flex;
+          align-items: center;
+          gap: var(--space-2);
+          font-family: var(--font-display);
+          font-weight: 700;
+          font-size: var(--text-2xl);
+          letter-spacing: 0.01em;
+          text-transform: lowercase;
+        }
+
+        .entry__aside {
+          font-family: var(--font-hand);
+          font-weight: 700;
+          font-size: 1.6rem;
+          line-height: 1.2;
+          color: var(--color-accent);
+          transform: rotate(-2deg);
+          transform-origin: left center;
+          margin: 0;
+        }
+
+        .entry__badge {
+          font-size: var(--text-xs);
+          font-weight: 600;
+          color: var(--color-accent);
+          background: var(--color-accent-light);
+          padding: 6px 10px;
+          border-radius: var(--radius-full);
+        }
+
+        .entry__title.entry__title--hero {
+          font-size: clamp(1.9rem, 8.4vw, 2.4rem);
+          font-weight: 700;
+          line-height: 1.16;
+          text-align: left;
+        }
+
+        .entry__lede {
+          font-size: var(--text-base);
+          line-height: var(--leading-normal);
+          color: var(--color-text-secondary);
+        }
+
+        .entry__election {
+          margin-top: var(--space-6);
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-2);
+        }
+
+        .entry__election-place {
+          font-size: var(--text-xs);
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--color-text-secondary);
+        }
+
+        .entry__election-card {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          padding: var(--space-4);
+          background: var(--color-surface);
+          border: 1px solid var(--color-border-light);
+          border-radius: var(--radius-lg);
+        }
+
+        .entry__election-name {
+          font-weight: 700;
+        }
+
+        .entry__election-date {
+          font-size: var(--text-sm);
+          color: var(--color-text-secondary);
+        }
+
+        .entry__election-card .entry__passed {
+          text-align: left;
+          margin-top: var(--space-2);
         }
 
         .entry__title {
@@ -455,7 +575,7 @@ export default function AddressEntry({ onSubmit }: Props) {
           font-weight: 700;
           color: var(--color-text-primary);
           margin: 0;
-          letter-spacing: -0.03em;
+          letter-spacing: 0.01em;
           text-align: center;
         }
 

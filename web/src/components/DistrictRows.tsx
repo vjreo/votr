@@ -4,7 +4,7 @@ import { OFFICES } from '../data/offices';
 import Explainer from './Explainer';
 import { placeName } from '../utils/place';
 
-interface Row {
+export interface Row {
   key: string;
   label: string;
   value: string;
@@ -31,10 +31,10 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-export default function DistrictRows({ location }: { location: UserLocation }) {
-  const [open, setOpen] = useState<string | null>(null);
+/** The voter's districts, one row each. Shared by the list and the chips. */
+export function districtRowsFor(location: UserLocation): Row[] {
   const place = location.place || placeName(location);
-  const rows: Row[] = [
+  return [
     {
       key: 'house',
       label: 'U.S. House',
@@ -64,6 +64,11 @@ export default function DistrictRows({ location }: { location: UserLocation }) {
     },
     { key: 'place', label: 'City/Town', value: place },
   ];
+}
+
+export default function DistrictRows({ location }: { location: UserLocation }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const rows = districtRowsFor(location);
 
   return (
     <div className="drows">
@@ -148,6 +153,109 @@ export default function DistrictRows({ location }: { location: UserLocation }) {
         }
         .drows__panel {
           padding: 0 var(--space-5) var(--space-3);
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/** Short chip text for a district row, e.g. "House NC-12" or "Charlotte". */
+function chipText(row: Row): string {
+  if (row.key === 'place' || row.key === 'county') return row.value;
+  const short: Record<string, string> = {
+    house: 'House',
+    senate: 'NC Senate',
+    ncHouse: 'NC House',
+    commission: 'Commission',
+  };
+  const value = row.value.replace(/^District /, '');
+  return `${short[row.key] ?? row.label} ${value}`;
+}
+
+/**
+ * The voter's districts as a row of chips. A chip with an office explainer
+ * opens it below the row; tapping it again closes it.
+ */
+export function DistrictChips({ location }: { location: UserLocation }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const rows = districtRowsFor(location).filter((r) => r.key !== 'county');
+  const openRow = rows.find((r) => r.key === open);
+  const explainer = openRow?.officeId ? OFFICES[openRow.officeId] : undefined;
+  return (
+    <div className="dchips">
+      <ul className="dchips__list" aria-label="Your districts">
+        {rows.map((row) => {
+          const unmatched = row.value === 'Not matched';
+          const text = unmatched ? `${row.label}: not matched` : chipText(row);
+          const hasExplainer = Boolean(row.officeId && OFFICES[row.officeId]);
+          return (
+            <li key={row.key}>
+              {hasExplainer ? (
+                <button
+                  type="button"
+                  className={`dchips__chip${unmatched ? ' dchips__chip--unmatched' : ''}`}
+                  aria-expanded={open === row.key}
+                  onClick={() => setOpen(open === row.key ? null : row.key)}
+                >
+                  {text}
+                </button>
+              ) : (
+                <span className="dchips__chip dchips__chip--static">{text}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {openRow && explainer && (
+        <div className="dchips__panel">
+          <p className="dchips__panel-title">
+            {openRow.label} · {openRow.value}
+          </p>
+          <Explainer explainer={explainer} district={openRow.district} />
+        </div>
+      )}
+      <style>{`
+        .dchips__list {
+          list-style: none;
+          display: flex;
+          flex-wrap: wrap;
+          gap: var(--space-2);
+        }
+        .dchips__chip {
+          display: inline-flex;
+          align-items: center;
+          min-height: 36px;
+          padding: 0 var(--space-3);
+          border-radius: var(--radius-full);
+          border: 1px solid var(--color-border-light);
+          background: var(--color-surface);
+          font-size: var(--text-sm);
+          font-weight: 600;
+          color: var(--color-text-primary);
+        }
+        button.dchips__chip:hover {
+          border-color: var(--color-accent);
+        }
+        .dchips__chip[aria-expanded='true'] {
+          background: var(--color-text-primary);
+          border-color: var(--color-text-primary);
+          color: var(--color-text-inverse);
+        }
+        .dchips__chip--unmatched {
+          border-style: dashed;
+          border-color: var(--color-border);
+          color: var(--color-text-secondary);
+        }
+        .dchips__panel {
+          margin-top: var(--space-3);
+          padding: var(--space-4);
+          background: var(--color-surface);
+          border: 1px solid var(--color-border-light);
+          border-radius: var(--radius-lg);
+        }
+        .dchips__panel-title {
+          font-weight: 700;
+          margin-bottom: var(--space-2);
         }
       `}</style>
     </div>

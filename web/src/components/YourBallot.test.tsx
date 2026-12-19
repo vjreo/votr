@@ -61,11 +61,22 @@ describe('groupCandidates', () => {
   });
 });
 
+/** Open one race or question from the ballot list. */
+async function openRow(user: ReturnType<typeof userEvent.setup>, name: string) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await user.click(screen.getByRole('button', { name: new RegExp(`^${escaped} `) }));
+}
+
 describe('YourBallot', () => {
-  it('lists U.S. Senate candidates alphabetically with equal layout and no party colors', () => {
+  it('lists U.S. Senate candidates alphabetically with equal layout and no party colors', async () => {
+    const user = userEvent.setup();
     renderBallot();
+    await openRow(user, 'U.S. Senate');
+    expect(screen.getByRole('heading', { level: 1, name: 'U.S. Senate' })).toHaveFocus();
     const race = screen.getByRole('article', { name: 'U.S. Senate' });
-    const buttons = within(race).getAllByRole('button');
+    const buttons = within(race)
+      .getAllByRole('button')
+      .filter((btn) => btn.classList.contains('ballot__candidate'));
     expect(buttons.map((btn) => within(btn).getByText(/Bray|Cooper|Dublin|Whatley/).textContent)).toEqual([
       'Shannon W. Bray',
       'Roy Cooper',
@@ -82,8 +93,10 @@ describe('YourBallot', () => {
     expect(within(race).getByText('Republican')).toBeTruthy();
   });
 
-  it('puts the Republican last-name-first in NC-14', () => {
+  it('puts the Republican last-name-first in NC-14', async () => {
+    const user = userEvent.setup();
     renderBallot();
+    await openRow(user, 'U.S. House NC-14');
     const race = screen.getByRole('article', { name: 'U.S. House NC-14' });
     const names = [...race.querySelectorAll('.ballot__candidate-name')].map((el) => el.textContent);
     expect(names).toEqual(['Tim Moore', 'Lakesha Womack']);
@@ -111,29 +124,34 @@ describe('YourBallot', () => {
     expect(document.getElementById('open-results')).toHaveFocus();
   });
 
-  it('shows what a yes or no vote does without another tap', () => {
+  it('shows each question on its own screen with what a yes or no vote does', async () => {
+    const user = userEvent.setup();
     renderBallot();
+    await openRow(user, 'Photo ID amendment');
     expect(screen.getByText(/amend the constitution so that all voters/)).toBeInTheDocument();
     expect(screen.getByText(/leave the constitution as it is/)).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { name: 'Easy to miss' }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('heading', { name: "Each side's case" }).length).toBeGreaterThan(0);
     expect(screen.queryByText('Draft for review')).not.toBeInTheDocument();
-    expect(screen.getAllByText('City of Charlotte Housing Bonds').length).toBeGreaterThan(0);
     expect(screen.getAllByRole('heading', { name: 'Case for' }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('heading', { name: 'Case against' }).length).toBeGreaterThan(0);
     const wording = screen.getAllByText('Official ballot wording')[0].closest('details');
     expect(wording).not.toHaveAttribute('open');
-    expect(screen.getAllByText(/Estimated tax impact/)[0].className).toContain('measure__tax');
     const forButton = screen.getAllByRole('button', { name: 'For' })[0];
     expect(forButton).toHaveAttribute('type', 'button');
+
+    await user.click(screen.getByRole('button', { name: 'Your ballot' }));
+    await openRow(user, 'Charlotte housing bonds');
+    expect(screen.getByRole('heading', { level: 1, name: 'Charlotte housing bonds' })).toHaveFocus();
+    expect(screen.getAllByText(/Estimated tax impact/)[0].className).toContain('measure__tax');
   });
 
   it('shows Charlotte bonds in the city and hides them outside', () => {
     const { unmount } = renderBallot();
     expect(screen.getByText('Charlotte Bond Votes')).toBeInTheDocument();
-    expect(screen.getByText('City of Charlotte Transportation Bonds')).toBeInTheDocument();
-    expect(screen.getByText('City of Charlotte Housing Bonds')).toBeInTheDocument();
-    expect(screen.getByText('City of Charlotte Neighborhood Improvement Bonds')).toBeInTheDocument();
+    expect(screen.getByText('Charlotte transportation bonds')).toBeInTheDocument();
+    expect(screen.getByText('Charlotte housing bonds')).toBeInTheDocument();
+    expect(screen.getByText('Charlotte neighborhood bonds')).toBeInTheDocument();
     unmount();
     renderBallot({ location: huntersvilleLocation });
     expect(screen.queryByText('Charlotte Bond Votes')).not.toBeInTheDocument();
@@ -146,11 +164,14 @@ describe('YourBallot', () => {
     const onChangeAddress = vi.fn();
     renderBallot({ onCandidatePick, onChangeAddress });
 
+    await openRow(user, 'U.S. House NC-14');
     await user.click(screen.getByText('Tim Moore'));
     expect(screen.getByRole('heading', { name: 'Tim Moore' })).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Go back to ballot' }));
-    expect(screen.getByRole('heading', { name: 'Your Ballot' })).toBeInTheDocument();
-    expect(document.getElementById('candidate-nc-house-14-moore-2026')).toHaveFocus();
+    expect(screen.getByRole('heading', { level: 1, name: 'U.S. House NC-14' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Your ballot' }));
+    expect(screen.getByRole('heading', { name: 'Your ballot' })).toBeInTheDocument();
+    expect(document.getElementById('row-race-u-s-house-nc-14')).toHaveFocus();
 
     await user.click(screen.getByRole('button', { name: /100 N TRYON ST/ }));
     expect(onChangeAddress).toHaveBeenCalled();
@@ -159,13 +180,13 @@ describe('YourBallot', () => {
     expect(screen.getByRole('heading', { name: 'Settings' })).toHaveFocus();
     expect(screen.getByText(/haven't saved any picks/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Go back to ballot' }));
-    expect(document.getElementById('open-settings')).toHaveFocus();
+    expect(document.getElementById('nav-settings')).toHaveFocus();
 
-    await user.click(screen.getByRole('button', { name: 'View key dates' }));
+    await user.click(screen.getByRole('button', { name: 'Dates' }));
     expect(screen.getByRole('heading', { name: 'Key Dates' })).toHaveFocus();
     expect(screen.getByText('Election Day')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Go back to ballot' }));
-    expect(document.getElementById('open-dates')).toHaveFocus();
+    expect(document.getElementById('nav-dates')).toHaveFocus();
   });
 
   it('toggles measure picks and confirms clearing saved data', async () => {
@@ -179,7 +200,8 @@ describe('YourBallot', () => {
       measurePicks: [{ measureId: 'nc-amend-photo-id-2026', leaning: 'for', timestamp: 2 }],
     });
 
-    expect(screen.getByText('✓')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^U\.S\. House NC-14 .*Decided/ })).toBeInTheDocument();
+    await openRow(user, 'Photo ID amendment');
     const forButton = screen.getAllByRole('button', { name: 'For' })[0];
     expect(forButton).toHaveAttribute('aria-pressed', 'true');
     await user.click(forButton);
@@ -189,6 +211,8 @@ describe('YourBallot', () => {
     await user.click(screen.getAllByRole('button', { name: 'Not sure' })[0]);
     expect(onMeasurePick).toHaveBeenCalledWith('nc-amend-photo-id-2026', 'undecided');
 
+    await user.click(screen.getByRole('button', { name: 'Your ballot' }));
+    await openRow(user, 'Charlotte transportation bonds');
     await user.click(screen.getAllByRole('button', { name: 'Yes' })[0]);
     expect(onMeasurePick).toHaveBeenCalledWith('clt-bonds-transportation-2026', 'for');
 
@@ -210,6 +234,72 @@ describe('YourBallot', () => {
     expect(screen.getByRole('link', { name: 'Mecklenburg BOE' })).toHaveAttribute(
       'href',
       'https://www.mecknc.gov/boe'
+    );
+  });
+});
+
+describe('YourBallot redesign', () => {
+  it('shows districts as chips, progress, and a status on each race', async () => {
+    const user = userEvent.setup();
+    renderBallot({
+      candidatePicks: [{ candidateId: US_SENATE[0].id, leaning: 'likely', timestamp: 1 }],
+    });
+    const chips = screen.getByRole('list', { name: 'Your districts' });
+    expect(within(chips).getByRole('button', { name: 'House NC-14' })).toBeInTheDocument();
+    await user.click(within(chips).getByRole('button', { name: 'House NC-14' }));
+    expect(within(chips).getByRole('button', { name: 'House NC-14' })).toHaveAttribute('aria-expanded', 'true');
+
+    expect(screen.getByText(/^1 of \d+ decided$/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^U\.S\. Senate .*Decided/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^U\.S\. House NC-14 .*To decide/ })).toBeInTheDocument();
+    await openRow(user, 'U.S. Senate');
+    expect(within(screen.getByRole('article', { name: 'U.S. Senate' })).getByText('Decided')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Your ballot' }));
+    expect(screen.getByRole('navigation', { name: 'Ballot sections' })).toBeInTheDocument();
+  });
+
+  it('opens a side-by-side comparison and returns focus to it', async () => {
+    const user = userEvent.setup();
+    renderBallot();
+    await openRow(user, 'U.S. Senate');
+    const senate = screen.getByRole('article', { name: 'U.S. Senate' });
+    await user.click(within(senate).getByRole('button', { name: /Compare side by side/ }));
+    expect(screen.getByRole('heading', { name: 'U.S. Senate' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Roy Cooper' }));
+    expect(screen.getByRole('button', { name: 'Go back to U.S. Senate comparison' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Go back to U.S. Senate comparison' }));
+    expect(screen.getByRole('heading', { name: 'U.S. Senate' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Your ballot' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'U.S. Senate' })).toBeInTheDocument();
+  });
+
+  it('steps through the ballot one item at a time with Next', async () => {
+    const user = userEvent.setup();
+    renderBallot();
+    await openRow(user, 'U.S. House NC-14');
+    expect(screen.getByText(/^Ballot · 1 of \d+$/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next: U.S. Senate' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'U.S. Senate' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Previous' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'U.S. House NC-14' })).toBeInTheDocument();
+  });
+
+  it('keeps leanings hidden on My plan until Show', async () => {
+    const user = userEvent.setup();
+    renderBallot({
+      candidatePicks: [{ candidateId: US_SENATE[0].id, leaning: 'likely', timestamp: 1 }],
+      measurePicks: [{ measureId: 'nc-amend-photo-id-2026', leaning: 'against', timestamp: 2 }],
+    });
+    await user.click(screen.getByRole('button', { name: 'My plan' }));
+    expect(screen.getByRole('heading', { name: 'My voting plan' })).toHaveFocus();
+    expect(screen.queryByText(/Roy Cooper/)).not.toBeInTheDocument();
+    expect(screen.getAllByText('Decided').length).toBe(2);
+    await user.click(screen.getByRole('button', { name: 'Show' }));
+    expect(screen.getByText('Likely: Roy Cooper')).toBeInTheDocument();
+    expect(screen.getByText('Against')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Bring a photo ID/ })).toHaveAttribute(
+      'href',
+      'https://www.ncsbe.gov/voting/voter-id'
     );
   });
 });

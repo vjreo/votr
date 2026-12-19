@@ -27,24 +27,33 @@ import CandidateDetail from './CandidateDetail';
 import ShareVotr from './ShareVotr';
 import ResultsView from './ResultsView';
 import RaceContext from './RaceContext';
-import { explainerForMeasure, pairedArguments } from '../data/offices';
+import { explainerForMeasure, pairedArguments, officeIdFromBallotOffice } from '../data/offices';
+import { ISSUES, MEASURE_SHORT_NAMES, sortByIssues } from '../data/issues';
 import JargonText from './Term';
+import CompareView, { canCompare } from './CompareView';
+import PlanView from './PlanView';
+import { DistrictChips } from './DistrictRows';
+import { contestStatus, measureStatus, STATUS_LABEL, type ReviewStatus } from '../utils/progress';
+import './YourBallot.css';
 
 interface Props {
   location: UserLocation;
   candidatePicks: CandidatePick[];
   measurePicks: MeasurePick[];
+  /** Issue ids the voter kept; [] if they skipped. */
+  issues?: string[];
+  onEditIssues?: () => void;
   onChangeAddress: () => void;
   onCandidatePick: (candidateId: string, leaning: CandidatePick['leaning'] | null) => void;
   onMeasurePick: (measureId: string, leaning: MeasurePick['leaning'] | null) => void;
   onClearAll: () => void;
 }
 
-const LEVEL_CONFIG: Record<string, { label: string; order: number }> = {
-  federal: { label: 'Federal Offices', order: 1 },
-  state: { label: 'State Courts', order: 2 },
-  state_legislature: { label: 'State Legislature', order: 3 },
-  local: { label: 'County & Local', order: 4 },
+const LEVEL_CONFIG: Record<string, { label: string; short: string; order: number }> = {
+  federal: { label: 'Federal Offices', short: 'Federal', order: 1 },
+  state: { label: 'State Courts', short: 'Courts', order: 2 },
+  state_legislature: { label: 'State Legislature', short: 'State', order: 3 },
+  local: { label: 'County & Local', short: 'Local', order: 4 },
 };
 
 export interface ContestGroup {
@@ -88,21 +97,27 @@ export default function YourBallot({
   location,
   candidatePicks,
   measurePicks,
+  issues = [],
+  onEditIssues,
   onChangeAddress,
   onCandidatePick,
   onMeasurePick,
   onClearAll,
 }: Props) {
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
-  const [view, setView] = useState<'ballot' | 'dates' | 'settings' | 'results'>('ballot');
+  const [compareOffice, setCompareOffice] = useState<string | null>(null);
+  const [view, setView] = useState<View>('ballot');
+  /** The race or question shown on its own screen, and the order Next follows. */
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [queue, setQueue] = useState<string[] | null>(null);
   const returnFocusId = useRef<string | null>(null);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [view, selectedCandidate]);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [view, selectedCandidate, compareOffice, openKey]);
 
   useLayoutEffect(() => {
-    if (selectedCandidate || view !== 'ballot') return;
+    if (selectedCandidate || compareOffice || openKey || view !== 'ballot') return;
     const id = returnFocusId.current;
     if (!id) return;
     returnFocusId.current = null;
@@ -120,7 +135,7 @@ export default function YourBallot({
     // after this layout effect, so restore the trigger once more.
     const timer = window.setTimeout(focusTarget, 0);
     return () => window.clearTimeout(timer);
-  }, [view, selectedCandidate]);
+  }, [view, selectedCandidate, compareOffice, openKey]);
 
   const candidates = getCandidatesForLocation(location);
   const contestGroups = groupCandidates(candidates);
@@ -132,6 +147,90 @@ export default function YourBallot({
   const getMeasurePick = (id: string) => measurePicks.find(p => p.measureId === id);
   const hasAnyPicks = candidatePicks.length > 0 || measurePicks.length > 0;
 
+  const statusOf = (contest: { candidates: Candidate[] }) =>
+    contestStatus(contest.candidates.map((c) => c.id), candidatePicks);
+
+  // One progress segment and one tab per section of the ballot.
+  const sections = [
+    ...contestGroups.map((g) => ({
+      id: `section-${g.level}`,
+      label: g.label,
+      short: LEVEL_CONFIG[g.level]?.short ?? g.label,
+      total: g.contests.length,
+      reviewed: g.contests.filter((c) => statusOf(c) === 'saved').length,
+    })),
+    {
+      id: 'section-questions',
+      label: 'Statewide Questions',
+      short: 'Questions',
+      total: AMENDMENTS.length,
+      reviewed: AMENDMENTS.filter((m) => measureStatus(getMeasurePick(m.id)) === 'saved').length,
+    },
+    ...(bonds.length > 0
+      ? [{
+          id: 'section-bonds',
+          label: 'Charlotte Bond Votes',
+          short: 'Bonds',
+          total: bonds.length,
+          reviewed: bonds.filter((m) => measureStatus(getMeasurePick(m.id)) === 'saved').length,
+        }]
+      : []),
+  ];
+  const totalContests = sections.reduce((n, s) => n + s.total, 0);
+  const totalReviewed = sections.reduce((n, s) => n + s.reviewed, 0);
+
+  const allContests = contestGroups.flatMap((g) => g.contests);
+  const sortedByIssue = sortByIssues(
+    issues,
+    allContests.map((c) => ({ office: c.office, officeId: officeIdFromBallotOffice(c.office) })),
+    [...AMENDMENTS, ...bonds].map((m) => m.id)
+  );
+  const keptIssues = ISSUES.filter((i) => issues.includes(i.id));
+
+  // One row per race or question, in ballot order.
+  const items: BallotItem[] = [
+    ...contestGroups.flatMap((g) =>
+      g.contests.map((contest) => ({
+        key: raceKey(contest.office),
+        section: `section-${g.level}`,
+        label: contest.office,
+        meta: contest.candidates.length === 1 ? '1 running' : `${contest.candidates.length} running`,
+        status: statusOf(contest),
+        contest,
+      }))
+    ),
+    ...AMENDMENTS.map((measure) => ({
+      key: measureKey(measure.id),
+      section: 'section-questions',
+      label: MEASURE_SHORT_NAMES[measure.id] ?? measure.shortTitle,
+      meta: 'For or against',
+      status: measureStatus(getMeasurePick(measure.id)),
+      measure,
+    })),
+    ...bonds.map((measure) => ({
+      key: measureKey(measure.id),
+      section: 'section-bonds',
+      label: MEASURE_SHORT_NAMES[measure.id] ?? measure.shortTitle,
+      meta: measure.principal ? formatMoney(measure.principal) : 'Yes or no',
+      status: measureStatus(getMeasurePick(measure.id)),
+      measure,
+      isBond: true,
+    })),
+  ];
+  const sortedKeys = sortedByIssue.map((item) =>
+    item.kind === 'office' ? raceKey(item.key) : measureKey(item.key)
+  );
+  const openItem = (key: string, order: string[] | null = null) => {
+    returnFocusId.current = rowId(key);
+    setQueue(order);
+    setOpenKey(key);
+  };
+
+  const openCandidate = (candidate: Candidate, focusId?: string) => {
+    if (focusId) returnFocusId.current = focusId;
+    setSelectedCandidate(candidate);
+  };
+
   if (selectedCandidate) {
     const pick = getCandidatePick(selectedCandidate.id);
     return (
@@ -141,34 +240,151 @@ export default function YourBallot({
         location={location}
         onBack={() => setSelectedCandidate(null)}
         onPick={(leaning) => onCandidatePick(selectedCandidate.id, leaning)}
+        backTo={compareOffice ? `${compareOffice} comparison` : 'ballot'}
       />
     );
   }
 
-  if (view === 'dates') {
-    return <DatesView onBack={() => setView('ballot')} />;
+  if (compareOffice) {
+    const contest = contestGroups.flatMap((g) => g.contests).find((c) => c.office === compareOffice);
+    if (contest) {
+      return (
+        <CompareView
+          office={contest.office}
+          candidates={contest.candidates}
+          picks={candidatePicks}
+          onBack={() => setCompareOffice(null)}
+          onOpenCandidate={(c) => openCandidate(c)}
+        />
+      );
+    }
   }
 
   if (view === 'results') {
     return <ResultsView location={location} onBack={() => setView('ballot')} />;
   }
 
+  const nav = (
+    <BottomNav
+      view={view}
+      onSelect={(next) => {
+        setOpenKey(null);
+        setQueue(null);
+        returnFocusId.current = next === 'ballot' ? null : `nav-${next}`;
+        setView(next);
+      }}
+    />
+  );
+
+  const current = openKey && view === 'ballot' ? items.find((i) => i.key === openKey) : undefined;
+  if (current) {
+    const order = queue ?? items.map((i) => i.key);
+    const at = order.indexOf(current.key);
+    const nextKey = at >= 0 && at < order.length - 1 ? order[at + 1] : null;
+    const prevKey = at > 0 ? order[at - 1] : null;
+    const close = () => {
+      returnFocusId.current = rowId(current.key);
+      setOpenKey(null);
+      setQueue(null);
+    };
+    return (
+      <div className="item with-nav">
+        <header className="item__top">
+          <button type="button" className="item__back" onClick={close}>
+            <ChevronLeftIcon /> Your ballot
+          </button>
+          <span className="item__count">
+            {queue ? 'Your issues' : 'Ballot'} · {at + 1} of {order.length}
+          </span>
+        </header>
+        <main className="item__main" key={current.key}>
+          {current.contest && (
+            <RaceScreen
+              contest={current.contest}
+              status={current.status}
+              location={location}
+              getPick={getCandidatePick}
+              onCompare={() => {
+                returnFocusId.current = null;
+                setCompareOffice(current.contest!.office);
+              }}
+              onOpenCandidate={(c) => openCandidate(c)}
+            />
+          )}
+          {current.measure && (
+            <MeasureCard
+              measure={current.measure}
+              pick={getMeasurePick(current.measure.id)}
+              onPick={(leaning) => onMeasurePick(current.measure!.id, leaning)}
+              showAmount={current.isBond}
+              asScreen
+            />
+          )}
+        </main>
+        <div className="item__steps">
+          {prevKey && (
+            <button type="button" className="item__step" onClick={() => setOpenKey(prevKey)}>
+              Previous
+            </button>
+          )}
+          {nextKey ? (
+            <button type="button" className="item__step item__step--next" onClick={() => setOpenKey(nextKey)}>
+              Next: {items.find((i) => i.key === nextKey)?.label}
+            </button>
+          ) : (
+            <button type="button" className="item__step item__step--next" onClick={close}>
+              Back to your ballot
+            </button>
+          )}
+        </div>
+        {nav}
+      </div>
+    );
+  }
+
+
+  if (view === 'dates') {
+    return (
+      <div className="with-nav">
+        <DatesView onBack={() => setView('ballot')} />
+        {nav}
+      </div>
+    );
+  }
+
+  if (view === 'plan') {
+    return (
+      <div className="with-nav">
+        <PlanView
+          contests={contestGroups.flatMap((g) => g.contests)}
+          measures={[...AMENDMENTS, ...bonds]}
+          candidatePicks={candidatePicks}
+          measurePicks={measurePicks}
+        />
+        {nav}
+      </div>
+    );
+  }
+
   if (view === 'settings') {
     return (
-      <SettingsView
-        onBack={() => setView('ballot')}
-        onClearAll={onClearAll}
-        hasAnyPicks={hasAnyPicks}
-      />
+      <div className="with-nav">
+        <SettingsView
+          onBack={() => setView('ballot')}
+          onClearAll={onClearAll}
+          hasAnyPicks={hasAnyPicks}
+        />
+        {nav}
+      </div>
     );
   }
 
   return (
-    <div className="ballot">
+    <div className="ballot with-nav">
       <header className="ballot__header">
         <a href="#ballot-main" className="skip-link">Skip to ballot</a>
         <div className="ballot__header-top">
-          <h1 className="ballot__title">Your Ballot</h1>
+          <h1 className="ballot__title">Your ballot</h1>
           <div className="ballot__header-actions">
             <button
               id="open-results"
@@ -181,31 +397,9 @@ export default function YourBallot({
             >
               <ResultsIcon />
             </button>
-            <button 
-              id="open-dates"
-              className="ballot__action-btn"
-              onClick={() => {
-                returnFocusId.current = 'open-dates';
-                setView('dates');
-              }}
-              aria-label="View key dates"
-            >
-              <CalendarIcon />
-            </button>
-            <button 
-              id="open-settings"
-              className="ballot__action-btn"
-              onClick={() => {
-                returnFocusId.current = 'open-settings';
-                setView('settings');
-              }}
-              aria-label="Settings"
-            >
-              <SettingsIcon />
-            </button>
           </div>
         </div>
-        
+
         <button
           className="ballot__location"
           onClick={onChangeAddress}
@@ -216,6 +410,8 @@ export default function YourBallot({
             <span className="ballot__location-change">Change</span>
           </span>
         </button>
+
+        <DistrictChips location={location} />
 
         {nextDeadline && (
           <div className="ballot__deadline">
@@ -234,18 +430,43 @@ export default function YourBallot({
         {!nextDeadline && passedNote && (
           <p className="ballot__passed" role="status">{passedNote}</p>
         )}
+
+        <div className="ballot__progress">
+          <div className="ballot__progress-row">
+            <span className="ballot__progress-count">
+              {totalReviewed} of {totalContests} decided
+            </span>
+            <span className="ballot__progress-private">
+              <LockIcon />
+              Saved on this device
+            </span>
+          </div>
+          <div
+            className="ballot__progress-bar"
+            style={{ gridTemplateColumns: sections.map((s) => `${s.total}fr`).join(' ') }}
+            aria-hidden="true"
+          >
+            {sections.map((s) => (
+              <span key={s.id} className="ballot__progress-seg">
+                <span
+                  className="ballot__progress-fill"
+                  style={{ width: `${s.total ? (s.reviewed / s.total) * 100 : 0}%` }}
+                />
+              </span>
+            ))}
+          </div>
+        </div>
       </header>
 
+      <nav className="ballot__tabs" aria-label="Ballot sections">
+        {sections.map((s) => (
+          <a key={s.id} href={`#${s.id}`} className="ballot__tab">
+            {s.short}
+          </a>
+        ))}
+      </nav>
+
       <main id="ballot-main" className="ballot__content">
-        <div className="ballot__privacy">
-          <LockIcon />
-          <span>Picks stay on this device.</span>
-        </div>
-
-        <div className="ballot__share">
-          <ShareVotr />
-        </div>
-
         <section className="ballot__section">
           <div className="ballot__election-card">
             <h2 className="ballot__election-name">{ELECTION.name}</h2>
@@ -253,87 +474,91 @@ export default function YourBallot({
           </div>
         </section>
 
-        {/* Races */}
-        {contestGroups.map((group) => (
-          <section key={group.level} className="ballot__section" aria-labelledby={`section-${group.level}`}>
-            <h3 id={`section-${group.level}`} className="ballot__section-title">{group.label}</h3>
-            
-            {group.contests.map((contest) => (
-              <article key={contest.office} className="ballot__race" aria-label={contest.office}>
-                <div className="ballot__office-block">
-                  <h4 className="ballot__office">
-                    <JargonText text={contest.office} />
-                  </h4>
-                  <RaceContext office={contest.office} location={location} />
-                </div>
-                <div className="ballot__candidates">
-                  {contest.candidates.map((candidate) => {
-                    const pick = getCandidatePick(candidate.id);
-                    return (
-                      <button
-                        key={candidate.id}
-                        id={`candidate-${candidate.id}`}
-                        className={`ballot__candidate ${pick ? 'ballot__candidate--picked' : ''}`}
-                        onClick={() => {
-                          returnFocusId.current = `candidate-${candidate.id}`;
-                          setSelectedCandidate(candidate);
-                        }}
-                      >
-                        <div className="ballot__candidate-info">
-                          <span className="ballot__candidate-name">{candidate.name}</span>
-                          <span className="ballot__candidate-party">{candidate.party}</span>
-                          {pick && (
-                            <span className="visually-hidden">marked as {pick.leaning}</span>
-                          )}
-                        </div>
-                        {pick && (
-                          <span 
-                            className={`ballot__pick-badge ballot__pick-badge--${pick.leaning}`}
-                            aria-hidden="true"
-                          >
-                            {pick.leaning === 'likely' ? '✓' : pick.leaning === 'considering' ? '?' : '✗'}
-                          </span>
-                        )}
-                        <ChevronRightIcon aria-hidden="true" />
-                      </button>
-                    );
-                  })}
-                </div>
-              </article>
-            ))}
-          </section>
-        ))}
-
-        {/* Amendments */}
-        <section className="ballot__section">
-          <h3 className="ballot__section-title">Statewide Questions</h3>
-          
-          {AMENDMENTS.map((measure) => (
-            <MeasureCard
-              key={measure.id}
-              measure={measure}
-              pick={getMeasurePick(measure.id)}
-              onPick={(leaning) => onMeasurePick(measure.id, leaning)}
-            />
-          ))}
+        <section className="ballot__section matters" aria-labelledby="matters-title">
+          <div className="matters__head">
+            <h2 id="matters-title" className="matters__title">
+              {keptIssues.length ? 'Start with what matters to you' : 'Want a shortcut?'}
+            </h2>
+            {onEditIssues && keptIssues.length > 0 && (
+              <button type="button" className="matters__edit" onClick={onEditIssues}>
+                Edit<span className="visually-hidden"> my issues</span>
+              </button>
+            )}
+          </div>
+          {keptIssues.length === 0 ? (
+            <div className="matters__empty">
+              <p>Pick the issues you care about and we’ll put the races that touch them up top.</p>
+              {onEditIssues && (
+                <button type="button" className="matters__start" onClick={onEditIssues}>
+                  Pick my issues
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <ul className="matters__chips" aria-label="Your issues">
+                {keptIssues.map((issue) => (
+                  <li key={issue.id} className="matters__chip">{issue.name}</li>
+                ))}
+              </ul>
+              {sortedKeys.length > 0 && (
+                <button
+                  type="button"
+                  className="matters__go"
+                  onClick={() => openItem(sortedKeys[0], sortedKeys)}
+                >
+                  Go through the {sortedKeys.length} that touch these
+                </button>
+              )}
+              {sortedByIssue.length === 0 && (
+                <p className="matters__none">None of your issues map to a race on this ballot.</p>
+              )}
+              <p className="matters__note">
+                Picked by what each office handles, not by who is running. Every race is still below, in ballot order.
+              </p>
+            </>
+          )}
         </section>
 
-        {/* Charlotte Bonds */}
-        {bonds.length > 0 && (
-          <section className="ballot__section">
-            <h3 className="ballot__section-title">Charlotte Bond Votes</h3>
-            
-            {bonds.map((measure) => (
-              <MeasureCard
-                key={measure.id}
-                measure={measure}
-                pick={getMeasurePick(measure.id)}
-                onPick={(leaning) => onMeasurePick(measure.id, leaning)}
-                showAmount
-              />
-            ))}
-          </section>
-        )}
+        {/* One row per race or question. Each opens on its own screen. */}
+        {sections.map((section) => {
+          const rows = items.filter((item) => item.section === section.id);
+          if (!rows.length) return null;
+          return (
+            <section
+              key={section.id}
+              id={section.id}
+              className="ballot__section"
+              aria-labelledby={`${section.id}-title`}
+            >
+              <h3 id={`${section.id}-title`} className="ballot__section-title">{section.label}</h3>
+              <ul className="rows">
+                {rows.map((item) => (
+                  <li key={item.key}>
+                    <button
+                      type="button"
+                      id={rowId(item.key)}
+                      className="row"
+                      onClick={() => openItem(item.key)}
+                    >
+                      <span className={`row__dot row__dot--${item.status}`} aria-hidden="true">
+                        {item.status === 'saved' && <CheckIcon />}
+                      </span>
+                      <span className="row__text">
+                        <span className="row__name">{item.label}</span>
+                        <span className="row__meta">
+                          {item.meta}
+                          <span className="visually-hidden">, {STATUS_LABEL[item.status]}</span>
+                        </span>
+                      </span>
+                      <ChevronRightIcon />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
 
         <section className="ballot__section">
           <p className="ballot__footer-links">
@@ -366,21 +591,137 @@ export default function YourBallot({
           </details>
         </section>
 
+        <div className="ballot__share">
+          <ShareVotr />
+        </div>
+
         <footer className="ballot__footer">
           <p>Nonpartisan. We never tell you who to vote for.</p>
         </footer>
       </main>
 
-      <style>{ballotStyles}</style>
+      {nav}
     </div>
   );
 }
 
-function useFocusHeading() {
+interface BallotItem {
+  key: string;
+  section: string;
+  label: string;
+  meta: string;
+  status: ReviewStatus;
+  contest?: { office: string; candidates: Candidate[] };
+  measure?: BallotMeasure;
+  isBond?: boolean;
+}
+
+const raceKey = (office: string) => `race:${office}`;
+const measureKey = (id: string) => `measure:${id}`;
+const rowId = (key: string) =>
+  `row-${key.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()}`;
+
+/** One race on its own screen: what the office does, who is running, compare. */
+function RaceScreen({
+  contest,
+  status,
+  location,
+  getPick,
+  onCompare,
+  onOpenCandidate,
+}: {
+  contest: { office: string; candidates: Candidate[] };
+  status: ReviewStatus;
+  location: UserLocation;
+  getPick: (id: string) => CandidatePick | undefined;
+  onCompare: () => void;
+  onOpenCandidate: (candidate: Candidate) => void;
+}) {
+  const headingRef = useFocusHeading();
+  return (
+    <article className="ballot__race" aria-label={contest.office}>
+      <div className="ballot__office-block">
+        <div className="ballot__office-top">
+          <h1 ref={headingRef} tabIndex={-1} className="ballot__office item__title">
+            <JargonText text={contest.office} />
+          </h1>
+          <span className={`status-pill status-pill--${status}`}>
+            {status === 'saved' && <CheckIcon />}
+            {STATUS_LABEL[status]}
+          </span>
+        </div>
+        <RaceContext office={contest.office} location={location} />
+        {canCompare(contest.candidates) && (
+          <button type="button" className="ballot__compare" onClick={onCompare}>
+            Compare side by side
+            <span className="visually-hidden"> for {contest.office}</span>
+            <ChevronRightIcon />
+          </button>
+        )}
+        <p className="item__hint">Tap a candidate to mark your leaning. Only you can see it.</p>
+      </div>
+      <div className="ballot__candidates">
+        {contest.candidates.map((candidate) => {
+          const pick = getPick(candidate.id);
+          return (
+            <button
+              key={candidate.id}
+              id={`candidate-${candidate.id}`}
+              className={`ballot__candidate ${pick ? 'ballot__candidate--picked' : ''}`}
+              onClick={() => onOpenCandidate(candidate)}
+            >
+              <div className="ballot__candidate-info">
+                <span className="ballot__candidate-name">{candidate.name}</span>
+                <span className="ballot__candidate-party">{candidate.party}</span>
+                {pick && <span className="visually-hidden">marked as {pick.leaning}</span>}
+              </div>
+              {pick && (
+                <span className={`ballot__pick-badge ballot__pick-badge--${pick.leaning}`} aria-hidden="true">
+                  {pick.leaning === 'likely' ? '✓' : pick.leaning === 'considering' ? '?' : '–'}
+                </span>
+              )}
+              <ChevronRightIcon aria-hidden="true" />
+            </button>
+          );
+        })}
+      </div>
+    </article>
+  );
+}
+
+type View = 'ballot' | 'plan' | 'dates' | 'settings' | 'results';
+
+function BottomNav({ view, onSelect }: { view: View; onSelect: (view: View) => void }) {
+  const items: { id: View; label: string; icon: JSX.Element }[] = [
+    { id: 'ballot', label: 'Ballot', icon: <BallotIcon /> },
+    { id: 'plan', label: 'My plan', icon: <PlanIcon /> },
+    { id: 'dates', label: 'Dates', icon: <CalendarIcon /> },
+    { id: 'settings', label: 'Settings', icon: <SettingsIcon /> },
+  ];
+  return (
+    <nav className="bottom-nav" aria-label="Main">
+      {items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          id={`nav-${item.id}`}
+          className={`bottom-nav__item${view === item.id ? ' bottom-nav__item--active' : ''}`}
+          aria-current={view === item.id ? 'page' : undefined}
+          onClick={() => onSelect(item.id)}
+        >
+          {item.icon}
+          <span>{item.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function useFocusHeading(enabled = true) {
   const ref = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
-    ref.current?.focus();
-  }, []);
+    if (enabled) ref.current?.focus({ preventScroll: true });
+  }, [enabled]);
   return ref;
 }
 
@@ -476,8 +817,7 @@ function SettingsView({
         </section>
       </main>
 
-      <style>{settingsStyles}</style>
-    </div>
+          </div>
   );
 }
 
@@ -524,8 +864,7 @@ function DatesView({ onBack }: { onBack: () => void }) {
         })}
       </main>
 
-      <style>{datesStyles}</style>
-    </div>
+          </div>
   );
 }
 
@@ -534,12 +873,16 @@ function MeasureCard({
   pick,
   onPick,
   showAmount,
+  asScreen,
 }: {
   measure: BallotMeasure;
   pick?: MeasurePick;
   onPick: (leaning: MeasurePick['leaning'] | null) => void;
   showAmount?: boolean;
+  /** On its own screen: the title is the page heading and takes focus. */
+  asScreen?: boolean;
 }) {
+  const headingRef = useFocusHeading(asScreen);
   const isBond = measure.type === 'bond';
   const civic = explainerForMeasure(measure.id);
   const cases = pairedArguments(civic);
@@ -558,7 +901,16 @@ function MeasureCard({
   return (
     <article className="measure" aria-labelledby={titleId}>
       <div className="measure__header">
-        <h4 id={titleId} className="measure__title">{measure.shortTitle}</h4>
+        {asScreen ? (
+          <div>
+            <h1 id={titleId} ref={headingRef} tabIndex={-1} className="item__title">
+              {MEASURE_SHORT_NAMES[measure.id] ?? measure.shortTitle}
+            </h1>
+            <p className="measure__title measure__title--sub">{measure.shortTitle}</p>
+          </div>
+        ) : (
+          <h4 id={titleId} className="measure__title">{measure.shortTitle}</h4>
+        )}
         {showAmount && measure.principal && (
           <span className="measure__amount">{formatMoney(measure.principal)}</span>
         )}
@@ -695,6 +1047,32 @@ function MeasureCard({
 }
 
 // Icons
+function CheckIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="5 12 10 17 19 7" />
+    </svg>
+  );
+}
+
+function BallotIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M9 8h6M9 12h6M9 16h3" />
+    </svg>
+  );
+}
+
+function PlanIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 11l3 3 8-8" />
+      <path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" />
+    </svg>
+  );
+}
+
 function ResultsIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -770,870 +1148,3 @@ function LockIcon() {
     </svg>
   );
 }
-
-const ballotStyles = `
-  .ballot {
-    min-height: 100vh;
-    min-height: 100dvh;
-    background-color: var(--color-bg);
-  }
-
-  .ballot__header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background-color: var(--color-surface);
-    border-bottom: 1px solid var(--color-border-light);
-    padding: var(--space-4) var(--space-5);
-    padding-top: max(var(--space-4), env(safe-area-inset-top, 0px));
-    padding-left: max(var(--space-5), env(safe-area-inset-left, 0px));
-    padding-right: max(var(--space-5), env(safe-area-inset-right, 0px));
-  }
-
-  .ballot__header-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: var(--space-3);
-  }
-
-  .ballot__title {
-    font-size: var(--text-2xl);
-    font-weight: 700;
-    color: var(--color-text-primary);
-    margin: 0;
-  }
-
-  .ballot__header-actions {
-    display: flex;
-    gap: var(--space-1);
-  }
-
-  .ballot__action-btn {
-    width: var(--tap-target-min);
-    height: var(--tap-target-min);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-full);
-    color: var(--color-text-secondary);
-    transition: all var(--transition-fast);
-  }
-
-  .ballot__action-btn:hover {
-    background: var(--color-surface-subtle);
-    color: var(--color-accent);
-  }
-
-  .ballot__action-btn:active {
-    background: var(--color-border-light);
-    transform: scale(0.95);
-  }
-
-  .ballot__action-btn.is-focus-restored:focus,
-  .ballot__candidate.is-focus-restored:focus {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-  }
-
-  .ballot__location {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-surface-subtle);
-    border-radius: var(--radius-md);
-    font-size: var(--text-sm);
-    color: var(--color-text-primary);
-    width: 100%;
-    text-align: left;
-    transition: all var(--transition-fast);
-    border: 1px solid transparent;
-    min-height: var(--tap-target-min);
-  }
-
-  .ballot__location:hover {
-    border-color: var(--color-border);
-  }
-
-  .ballot__location svg {
-    color: var(--color-accent);
-    flex-shrink: 0;
-  }
-
-  .ballot__location-copy {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .ballot__location-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .ballot__location-change {
-    font-weight: 600;
-    color: var(--color-accent);
-    font-size: var(--text-xs);
-  }
-
-  .ballot__deadline {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-    margin-top: var(--space-3);
-    padding: var(--space-4);
-    background: var(--color-warning-light);
-    border-radius: var(--radius-md);
-  }
-
-  .ballot__deadline svg {
-    color: var(--color-warning);
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-
-  .ballot__deadline-content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .ballot__deadline-label {
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--color-text-primary);
-  }
-
-  .ballot__deadline-date {
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-  }
-
-  .ballot__passed {
-    margin: var(--space-3) 0 0;
-    font-size: var(--text-sm);
-    line-height: var(--leading-snug);
-    color: var(--color-text-secondary);
-  }
-
-  .ballot__content {
-    max-width: 540px;
-    margin: 0 auto;
-    padding: var(--space-5);
-    padding-bottom: calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
-  }
-
-  .ballot__privacy {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-info-light);
-    border-radius: var(--radius-md);
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    margin-bottom: var(--space-5);
-  }
-
-  .ballot__privacy svg {
-    color: var(--color-info);
-    flex-shrink: 0;
-  }
-
-  .ballot__share {
-    margin: calc(-1 * var(--space-3)) 0 var(--space-5);
-  }
-
-  .ballot__section {
-    margin-bottom: var(--space-8);
-  }
-
-  .ballot__section-title {
-    font-size: var(--text-sm);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-text-tertiary);
-    margin: 0 0 var(--space-4);
-  }
-
-  .ballot__election-card {
-    padding: var(--space-5);
-    background: var(--color-accent-light);
-    border-radius: var(--radius-lg);
-  }
-
-  .ballot__election-name {
-    font-size: var(--text-lg);
-    font-weight: 600;
-    color: var(--color-text-primary);
-    margin: 0 0 var(--space-1);
-  }
-
-  .ballot__election-date {
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    margin: 0;
-  }
-
-  .ballot__race {
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border-light);
-    overflow: hidden;
-    margin-bottom: var(--space-3);
-  }
-
-  .ballot__office-block {
-    padding: var(--space-4) 0 var(--space-2);
-    background: var(--color-surface-subtle);
-    border-bottom: 1px solid var(--color-border-light);
-    scroll-margin-top: 8rem;
-  }
-
-  .ballot__office {
-    font-size: var(--text-base);
-    font-weight: 600;
-    color: var(--color-text-primary);
-    padding: 0 var(--space-5);
-    margin: 0;
-  }
-
-  .ballot__candidates {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .ballot__candidate {
-    display: flex;
-    align-items: center;
-    padding: var(--space-4) var(--space-5);
-    border-bottom: 1px solid var(--color-border-light);
-    transition: background-color var(--transition-fast), transform var(--transition-fast);
-    text-align: left;
-    min-height: 64px;
-    gap: var(--space-3);
-    cursor: pointer;
-  }
-
-  .ballot__candidate:last-child {
-    border-bottom: none;
-  }
-
-  .ballot__candidate:hover {
-    background-color: var(--color-surface-subtle);
-  }
-
-  .ballot__candidate:active {
-    background-color: var(--color-border-light);
-  }
-
-  .ballot__candidate--picked {
-    background-color: var(--color-accent-light);
-  }
-
-  .ballot__candidate--picked:hover {
-    background-color: var(--color-accent-light);
-  }
-
-  .ballot__candidate--picked:active {
-    background-color: #d5ebeb;
-  }
-
-  .ballot__candidate-info {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .ballot__candidate-name {
-    display: block;
-    font-size: var(--text-base);
-    font-weight: 500;
-    color: var(--color-text-primary);
-  }
-
-  .ballot__candidate-party {
-    display: block;
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    margin-top: var(--space-1);
-  }
-
-  .ballot__pick-badge {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 600;
-    flex-shrink: 0;
-  }
-
-  .ballot__pick-badge--likely {
-    background: var(--color-success-light);
-    color: var(--color-success);
-  }
-
-  .ballot__pick-badge--considering {
-    background: var(--color-warning-light);
-    color: var(--color-warning);
-  }
-
-  .ballot__pick-badge--unlikely {
-    background: var(--color-surface-subtle);
-    color: var(--color-text-tertiary);
-  }
-
-  .ballot__candidate svg {
-    color: var(--color-text-tertiary);
-    flex-shrink: 0;
-  }
-
-  .ballot__footer-links {
-    text-align: center;
-    font-size: var(--text-sm);
-    font-weight: 500;
-    margin: 0;
-  }
-
-  .ballot__sources {
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    text-align: center;
-  }
-
-  .ballot__sources summary {
-    cursor: pointer;
-    font-weight: 500;
-    color: var(--color-accent);
-    min-height: var(--tap-target-min);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .ballot__sources p {
-    margin: var(--space-3) 0 0;
-    line-height: var(--leading-relaxed);
-    text-align: left;
-  }
-
-  .ballot__footer {
-    text-align: center;
-    padding: var(--space-8) 0;
-  }
-
-  .ballot__footer p {
-    font-size: var(--text-sm);
-    color: var(--color-text-tertiary);
-    line-height: var(--leading-relaxed);
-    margin: 0;
-  }
-
-  .ballot__data-links {
-    display: flex;
-    gap: var(--space-4);
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-
-  /* Measure cards */
-  .measure {
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border-light);
-    padding: var(--space-5);
-    margin-bottom: var(--space-3);
-  }
-
-  .measure__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--space-4);
-    margin-bottom: var(--space-3);
-  }
-
-  .measure__title {
-    font-size: var(--text-base);
-    font-weight: 600;
-    color: var(--color-text-primary);
-    margin: 0;
-  }
-
-  .measure__title-source {
-    margin: 0 0 var(--space-3);
-    font-size: var(--text-xs);
-    color: var(--color-text-tertiary);
-  }
-
-  .measure__title-source a {
-    color: var(--color-accent);
-    font-weight: 500;
-  }
-
-  .measure__amount {
-    font-size: var(--text-base);
-    font-weight: 700;
-    color: var(--color-text-primary);
-    flex-shrink: 0;
-  }
-
-  .measure__lead,
-  .measure__effects dd,
-  .measure__explanation {
-    font-size: var(--text-base);
-    color: var(--color-text-secondary);
-    line-height: var(--leading-relaxed);
-    margin: 0 0 var(--space-3);
-    overflow-wrap: anywhere;
-  }
-
-  .measure__effects {
-    margin: 0 0 var(--space-3);
-  }
-
-  .measure__effects div + div {
-    margin-top: var(--space-3);
-  }
-
-  .measure__effects dt,
-  .measure__kicker,
-  .measure__side-label {
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--color-text-primary);
-    margin: 0 0 var(--space-1);
-  }
-
-  .measure__kicker {
-    margin-top: var(--space-2);
-  }
-
-  .measure__side-label {
-    margin-top: var(--space-2);
-    font-weight: 500;
-  }
-
-  .measure__impact {
-    margin: 0 0 var(--space-3);
-    padding-left: 1.15em;
-    font-size: var(--text-sm);
-    line-height: var(--leading-snug);
-    color: var(--color-text-secondary);
-  }
-
-  .measure__draft {
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    color: var(--color-text-tertiary);
-  }
-
-  .measure__cases {
-    display: grid;
-    gap: var(--space-3);
-    margin: 0 0 var(--space-3);
-  }
-
-  .measure__case {
-    margin: 0;
-    padding: var(--space-3);
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-  }
-
-  .measure__case-label {
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--color-text-primary);
-  }
-
-  .measure__claim {
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-sm);
-    line-height: var(--leading-snug);
-    color: var(--color-text-secondary);
-  }
-
-  .measure__claim:last-child {
-    margin-bottom: 0;
-  }
-
-  .measure__claim a,
-  .measure__source-line a {
-    color: var(--color-accent);
-    font-weight: 500;
-  }
-
-  .measure__source-line {
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-sm);
-  }
-
-  .measure__checked {
-    display: block;
-    margin-top: 2px;
-    color: var(--color-text-tertiary);
-    font-size: var(--text-xs);
-  }
-
-  .measure__official {
-    margin: var(--space-2) 0 var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-  }
-
-  .measure__official summary {
-    cursor: pointer;
-    color: var(--color-accent);
-    font-weight: 500;
-    min-height: var(--tap-target-min);
-    display: flex;
-    align-items: center;
-  }
-
-  .measure__official p {
-    margin: var(--space-2) 0 0;
-    line-height: var(--leading-relaxed);
-  }
-
-  .measure__tax {
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    margin: 0 0 var(--space-3);
-  }
-
-  .measure__picks {
-    border-top: 1px solid var(--color-border-light);
-    padding-top: var(--space-4);
-    margin-top: var(--space-3);
-  }
-
-  .measure__picks-label {
-    display: block;
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    margin-bottom: var(--space-3);
-  }
-
-  .measure__pick-buttons {
-    display: flex;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-  }
-
-  .measure__pick-btn {
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-surface-subtle);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-    font-size: var(--text-sm);
-    font-weight: var(--font-medium);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    transition: all var(--transition-fast);
-    min-height: var(--tap-target-min);
-  }
-
-  .measure__pick-btn:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-  }
-
-  .measure__pick-btn--selected {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    color: var(--color-text-inverse);
-  }
-
-  .measure__pick-btn--selected:hover {
-    background: var(--color-accent-dark);
-    border-color: var(--color-accent-dark);
-    color: var(--color-text-inverse);
-  }
-
-  .measure__pick-btn:active {
-    transform: scale(0.95);
-  }
-
-  /* Responsive: Desktop layout */
-  @media (min-width: 768px) {
-    .ballot__content {
-      max-width: var(--content-width-lg);
-      padding: var(--space-8);
-    }
-
-    .ballot__header {
-      padding: var(--space-5) var(--space-8);
-    }
-
-    .ballot__race {
-      margin-bottom: var(--space-4);
-    }
-
-    .ballot__candidates {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    }
-
-    .ballot__candidate {
-      border-bottom: none;
-      border-right: 1px solid var(--color-border-light);
-    }
-
-    .ballot__candidate:last-child {
-      border-right: none;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .ballot__content {
-      padding: var(--space-10) var(--space-8);
-    }
-  }
-`;
-
-const settingsStyles = `
-  .settings {
-    min-height: 100vh;
-    min-height: 100dvh;
-    background-color: var(--color-bg);
-  }
-
-  .settings__header {
-    background-color: var(--color-surface);
-    border-bottom: 1px solid var(--color-border-light);
-    padding: var(--space-4) var(--space-5);
-    padding-top: max(var(--space-4), env(safe-area-inset-top, 0px));
-  }
-
-  .settings__back {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--color-accent);
-    margin-bottom: var(--space-4);
-    padding: var(--space-2) 0;
-    min-height: var(--tap-target-min);
-  }
-
-  .settings__title {
-    font-size: var(--text-2xl);
-    font-weight: 700;
-    color: var(--color-text-primary);
-    margin: 0;
-  }
-
-  .settings__content {
-    max-width: 540px;
-    margin: 0 auto;
-    padding: var(--space-5);
-  }
-
-  .settings__section {
-    margin-bottom: var(--space-8);
-  }
-
-  .settings__section-title {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-text-tertiary);
-    margin: 0 0 var(--space-4);
-  }
-
-  .settings__card {
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border-light);
-    padding: var(--space-5);
-  }
-
-  .settings__privacy-icon {
-    width: 48px;
-    height: 48px;
-    background: var(--color-accent-light);
-    border-radius: var(--radius-lg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: var(--space-4);
-  }
-
-  .settings__privacy-icon svg {
-    width: 24px;
-    height: 24px;
-    color: var(--color-accent);
-  }
-
-  .settings__card-title {
-    font-size: var(--text-lg);
-    font-weight: 600;
-    color: var(--color-text-primary);
-    margin: 0 0 var(--space-3);
-  }
-
-  .settings__card-desc {
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    line-height: var(--leading-relaxed);
-    margin: 0 0 var(--space-4);
-  }
-
-  .settings__card-desc:last-child {
-    margin-bottom: 0;
-  }
-
-  .settings__card-desc--warning {
-    color: var(--color-warning);
-  }
-
-  .settings__confirm-buttons {
-    display: flex;
-    gap: var(--space-3);
-  }
-
-  .settings__confirm-buttons .btn {
-    flex: 1;
-  }
-
-  .btn--danger {
-    background: #dc2626;
-    color: white;
-  }
-
-  .btn--danger:hover {
-    background: #b91c1c;
-  }
-`;
-
-const datesStyles = `
-  .dates {
-    min-height: 100vh;
-    min-height: 100dvh;
-    background-color: var(--color-bg);
-  }
-
-  .dates__header {
-    background-color: var(--color-surface);
-    border-bottom: 1px solid var(--color-border-light);
-    padding: var(--space-4) var(--space-5);
-    padding-top: max(var(--space-4), env(safe-area-inset-top, 0px));
-  }
-
-  .dates__back {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--color-accent);
-    margin-bottom: var(--space-4);
-    padding: var(--space-2) 0;
-    min-height: var(--tap-target-min);
-  }
-
-  .dates__title {
-    font-size: var(--text-2xl);
-    font-weight: 700;
-    color: var(--color-text-primary);
-    margin: 0 0 var(--space-2);
-  }
-
-  .dates__subtitle {
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    margin: 0;
-  }
-
-  .dates__content {
-    max-width: 540px;
-    margin: 0 auto;
-    padding: var(--space-5);
-  }
-
-  .dates__item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-5);
-    padding: var(--space-5);
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border-light);
-    margin-bottom: var(--space-3);
-  }
-
-  .dates__item--past {
-    opacity: 0.5;
-  }
-
-  .dates__item--critical {
-    border-left: 3px solid var(--color-warning);
-  }
-
-  .dates__date {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 56px;
-  }
-
-  .dates__month {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    color: var(--color-text-tertiary);
-  }
-
-  .dates__day {
-    font-size: var(--text-2xl);
-    font-weight: 700;
-    color: var(--color-text-primary);
-    line-height: 1;
-  }
-
-  .dates__info {
-    flex: 1;
-  }
-
-  .dates__name {
-    display: block;
-    font-size: var(--text-base);
-    font-weight: 500;
-    color: var(--color-text-primary);
-  }
-
-  .dates__hours {
-    display: block;
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    margin-top: 2px;
-  }
-
-  .dates__countdown {
-    display: block;
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    margin-top: var(--space-1);
-  }
-
-  .dates__countdown--soon {
-    color: var(--color-warning);
-    font-weight: 600;
-  }
-`;

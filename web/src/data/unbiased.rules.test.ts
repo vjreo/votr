@@ -38,13 +38,17 @@ describe('unbiased presentation rules', () => {
   it('does not color-code parties red or blue in global CSS', () => {
     const css = readFileSync(resolve(import.meta.dirname, '../styles.css'), 'utf8');
     expect(css).toMatch(/politically neutral \(no red\/blue party coding\)/);
-    expect(css).toContain('--color-accent: #0a6163');
+    expect(css).toContain('--color-accent: #5b3bf0');
     expect(css).not.toMatch(PARTY_COLOR_RE);
     expect(css).not.toMatch(/--color-democrat|--color-republican/i);
   });
 
   it('does not attach party colors in ballot or detail styles', () => {
-    const ballot = readFileSync(resolve(import.meta.dirname, '../components/YourBallot.tsx'), 'utf8');
+    const ballot =
+      readFileSync(resolve(import.meta.dirname, '../components/YourBallot.tsx'), 'utf8') +
+      readFileSync(resolve(import.meta.dirname, '../components/YourBallot.css'), 'utf8') +
+      readFileSync(resolve(import.meta.dirname, '../components/CompareView.tsx'), 'utf8') +
+      readFileSync(resolve(import.meta.dirname, '../components/PlanView.tsx'), 'utf8');
     const detail = readFileSync(
       resolve(import.meta.dirname, '../components/CandidateDetail.tsx'),
       'utf8'

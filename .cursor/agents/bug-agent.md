@@ -22,7 +22,7 @@ A request for a new feature, or for a Later item in `docs/ROADMAP.md`, is not a 
 
 Branch from `main`. Change only what that bug needs.
 
-The live product is `web/`. `backend/` and `mobile/` stay frozen. Read `docs/ARCHITECTURE.md` and `docs/SECURITY.md` before you edit.
+The live product is `web/`. Read `docs/ARCHITECTURE.md` and `docs/SECURITY.md` before you edit.
 
 - Addresses, GPS coordinates, and picks stay on the device. No new request for a voter's address.
 - No third-party script, analytics, or secret in the client bundle.

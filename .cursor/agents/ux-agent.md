@@ -53,7 +53,6 @@ If none of the four show up, send the email below with `UX: none` and stop. Do n
 - Ballot facts, official question text, sources, and who is on the ballot. A confusing control name can change. A candidate's words cannot.
 - Party colors, match scores, rankings, "recommended", progress, or streaks. Candidates in a race share one layout and sort A–Z by surname. Yes and no use the same type styles.
 - Analytics, accounts, a chat box, or any request that sends an address, a coordinate, or a pick off the device.
-- `backend/` and `mobile/`. They are frozen.
 - Files an open pull request labeled `scale-building` already changes. If every real finding is in those files, send `UX: stopped scale work has those files` and stop.
 
 ## Fix

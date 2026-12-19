@@ -9,10 +9,12 @@ interface Props {
   pick?: CandidatePick;
   location?: UserLocation | null;
   onBack: () => void;
+  /** Where Back goes, e.g. "ballot" or the race being compared. */
+  backTo?: string;
   onPick: (leaning: CandidatePick['leaning'] | null) => void;
 }
 
-export default function CandidateDetail({ candidate, pick, location, onBack, onPick }: Props) {
+export default function CandidateDetail({ candidate, pick, location, onBack, onPick, backTo = 'ballot' }: Props) {
   const hasPositions = candidate.positions.length > 0;
   const hasSources = candidate.sources.length > 0;
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -39,10 +41,10 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         <button 
           className="detail__back" 
           onClick={onBack}
-          aria-label="Go back to ballot"
+          aria-label={`Go back to ${backTo}`}
         >
           <ChevronLeftIcon aria-hidden="true" />
-          <span>Back to ballot</span>
+          <span>Back to {backTo}</span>
         </button>
       </header>
 
@@ -63,7 +65,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
 
         {/* Pick buttons */}
         <fieldset className="detail__pick-section">
-          <legend className="detail__pick-label">I'm leaning:</legend>
+          <legend className="detail__pick-label">Your leaning, private to this device</legend>
           <div className="detail__pick-buttons" role="group" aria-label="Mark your preference for this candidate">
             <button
               className={`detail__pick-btn detail__pick-btn--likely ${pick?.leaning === 'likely' ? 'detail__pick-btn--selected' : ''}`}
@@ -86,7 +88,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
               onClick={() => handlePick('unlikely')}
               aria-pressed={pick?.leaning === 'unlikely'}
             >
-              <span className="detail__pick-icon" aria-hidden="true">✗</span>
+              <span className="detail__pick-icon" aria-hidden="true">–</span>
               <span>Probably not</span>
             </button>
           </div>
@@ -255,46 +257,47 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         }
 
         .detail__pick-section {
-          background: var(--color-surface);
-          border-radius: var(--radius-lg);
-          border: 1px solid var(--color-border-light);
-          padding: var(--space-5);
+          border: none;
+          padding: 0;
           margin-bottom: var(--space-8);
         }
 
         .detail__pick-label {
           font-size: var(--text-sm);
-          font-weight: var(--font-medium);
+          font-weight: 600;
           color: var(--color-text-secondary);
-          margin: 0 0 var(--space-4);
+          margin: 0 0 var(--space-2);
           padding: 0;
         }
 
         .detail__pick-buttons {
-          display: flex;
-          flex-direction: column;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: var(--space-2);
         }
 
         .detail__pick-btn {
           display: flex;
+          flex-direction: column;
           align-items: center;
-          gap: var(--space-3);
-          padding: var(--space-4);
-          background: var(--color-surface-subtle);
+          justify-content: center;
+          gap: var(--space-1);
+          padding: var(--space-3) var(--space-2);
+          background: var(--color-surface);
           border: 1.5px solid var(--color-border);
           border-radius: var(--radius-md);
           font-size: var(--text-sm);
-          font-weight: var(--font-medium);
-          color: var(--color-text-secondary);
+          font-weight: 600;
+          color: var(--color-text-primary);
           cursor: pointer;
           transition: all var(--transition-fast);
-          text-align: left;
-          min-height: var(--tap-target-min);
+          text-align: center;
+          line-height: 1.2;
+          min-height: 64px;
         }
 
         .detail__pick-btn:hover {
-          border-color: var(--color-text-tertiary);
+          border-color: var(--color-text-secondary);
         }
 
         .detail__pick-btn:active {
@@ -302,35 +305,52 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         }
 
         .detail__pick-icon {
-          width: 24px;
-          height: 24px;
+          width: 22px;
+          height: 22px;
           border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 12px;
+          font-size: 13px;
+          font-weight: 700;
           flex-shrink: 0;
         }
 
         .detail__pick-btn--likely .detail__pick-icon {
-          background: var(--color-success-light);
-          color: var(--color-success);
+          color: var(--color-accent);
         }
 
         .detail__pick-btn--considering .detail__pick-icon {
-          background: var(--color-warning-light);
-          color: var(--color-warning);
+          color: var(--color-text-primary);
         }
 
         .detail__pick-btn--unlikely .detail__pick-icon {
-          background: var(--color-surface-subtle);
-          color: var(--color-text-tertiary);
+          color: var(--color-text-secondary);
         }
 
         .detail__pick-btn--selected {
+          border-width: 2px;
+          border-color: var(--color-text-primary);
+          font-weight: 700;
+        }
+
+        .detail__pick-btn--likely.detail__pick-btn--selected {
+          background: var(--color-accent);
           border-color: var(--color-accent);
-          background: var(--color-accent-light);
+          color: var(--color-text-inverse);
+        }
+
+        .detail__pick-btn--likely.detail__pick-btn--selected .detail__pick-icon {
+          color: var(--color-text-inverse);
+        }
+
+        .detail__pick-btn--considering.detail__pick-btn--selected {
+          background: var(--color-gold);
           color: var(--color-text-primary);
+        }
+
+        .detail__pick-btn--unlikely.detail__pick-btn--selected {
+          background: var(--color-surface-subtle);
         }
 
         .detail__section {
@@ -502,13 +522,6 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
             gap: var(--space-5);
           }
 
-          .detail__pick-buttons {
-            flex-direction: row;
-          }
-
-          .detail__pick-btn {
-            flex: 1;
-          }
         }
 
         @media (min-width: 1024px) {

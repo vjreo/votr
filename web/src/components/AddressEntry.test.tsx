@@ -36,7 +36,7 @@ describe('AddressEntry', () => {
     render(<AddressEntry onSubmit={vi.fn()} />);
     expect(screen.getByRole('status')).toHaveTextContent(/Tuesday, November 3, 2026/);
     expect(screen.getByRole('status')).toHaveTextContent(/Official results are in a separate view/);
-    expect(document.querySelector('.entry__date')).toHaveTextContent('Tuesday, November 3, 2026');
+    expect(document.querySelector('.entry__election-date')).toHaveTextContent('Tuesday, November 3, 2026');
   });
 
   beforeEach(() => {
@@ -55,11 +55,10 @@ describe('AddressEntry', () => {
     await user.type(screen.getByLabelText(/Street address and ZIP/), '100 N Tryon St, 28202');
     await user.click(screen.getByRole('button', { name: 'Look up' }));
 
-    await screen.findByRole('heading', { name: 'Your districts' });
+    // Every district matched, so the lookup goes straight to the ballot.
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(charlotteLocation));
     expect(lookupFromAddress).toHaveBeenCalledWith('100 N Tryon St, 28202');
-    expect(screen.getByText(charlotteLocation.address)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'See my ballot' }));
-    expect(onSubmit).toHaveBeenCalledWith(charlotteLocation);
+    expect(screen.queryByRole('heading', { name: 'Your districts' })).not.toBeInTheDocument();
   });
 
   it('shows unmatched districts and GPS errors', async () => {
@@ -100,7 +99,7 @@ describe('AddressEntry', () => {
     suggestAddresses.mockResolvedValue([
       { label: '100 MAIN ST, 28202', query: '100 MAIN ST, 28202' },
     ]);
-    lookupFromAddress.mockResolvedValue({ location: charlotteLocation, unmatched: [] });
+    lookupFromAddress.mockResolvedValue({ location: charlotteLocation, unmatched: ['NC Senate'] });
     render(<AddressEntry onSubmit={vi.fn()} />);
 
     await user.type(screen.getByLabelText(/Street address and ZIP/), '100 MAIN');
@@ -118,7 +117,7 @@ describe('AddressEntry', () => {
       'https://vt.ncsbe.gov/reglkup/'
     );
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByRole('heading', { name: 'Find your ballot' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your ballot has more on it than you think.' })).toBeInTheDocument();
   });
 
   it('moves the active suggestion with the keyboard', async () => {
@@ -128,12 +127,13 @@ describe('AddressEntry', () => {
       { label: '101 MAIN ST, 28202', query: '101 MAIN ST, 28202' },
     ]);
     lookupFromAddress.mockResolvedValue({ location: charlotteLocation, unmatched: [] });
-    render(<AddressEntry onSubmit={vi.fn()} />);
+    const onSubmit = vi.fn();
+    render(<AddressEntry onSubmit={onSubmit} />);
     const input = screen.getByLabelText(/Street address and ZIP/);
     await user.type(input, '100 MAIN');
     await screen.findAllByRole('option');
     await user.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}{Enter}');
-    await screen.findByRole('heading', { name: 'Your districts' });
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(charlotteLocation));
     expect(lookupFromAddress).toHaveBeenCalledWith('100 MAIN ST, 28202');
   });
 
