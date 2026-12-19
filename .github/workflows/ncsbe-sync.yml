@@ -1,0 +1,55 @@
+name: Check ballot packs against NCSBE
+
+# Weekly, compare every NC ballot pack with the NC State Board of Elections
+# candidate list and keep one open issue with the differences. A person
+# reviews and edits the pack: candidate records need sourced positions.
+on:
+  schedule:
+    - cron: '0 13 * * 1' # Mondays, 8 a.m. Eastern (9 a.m. in summer)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ncsbe-sync
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - uses: actions/setup-node@v4.1.0
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - name: Compare packs with the NCSBE candidate list
+        id: sync
+        run: npx vite-node scripts/ncsbe-sync.ts "$RUNNER_TEMP/report.md"
+
+      - name: Open or update the sync issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIFFERENCES: ${{ steps.sync.outputs.differences }}
+        run: |
+          title="Ballot packs differ from the NCSBE candidate list"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --label ncsbe-sync --state open --json number --jq '.[0].number // empty')
+          if [ "$DIFFERENCES" = "true" ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/report.md"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label ncsbe-sync --body-file "$RUNNER_TEMP/report.md"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "The packs match the NCSBE candidate list as of $(date -u +%F)."
+          fi
