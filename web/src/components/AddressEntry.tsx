@@ -3,6 +3,7 @@ import type { UserLocation } from '../utils/storage';
 import { DATA_PROVENANCE, ELECTION, NC_VOTER_SEARCH_URL, OFFICIAL_SOURCES, electionPassedNote, formatDate } from '../data/ballot';
 import ShareVotr from './ShareVotr';
 import DistrictRows from './DistrictRows';
+import { PRIVACY_LINE } from '../pwa/pageCount';
 import {
   DISTRICTS_ATTRIBUTION,
   lookupFromAddress,
@@ -405,7 +406,7 @@ export default function AddressEntry({ onSubmit }: Props) {
               VOTR is nonpartisan. We show candidate positions from their own words. We never tell you who to vote for.
             </p>
             <p>
-              Your address and picks stay on this device. Nothing is sent to a server.
+              {PRIVACY_LINE}
             </p>
             <h2 className="entry__about-h">Maps and addresses</h2>
             <p>{DISTRICTS_ATTRIBUTION.summary}</p>

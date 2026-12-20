@@ -49,7 +49,7 @@ Browser (GitHub Pages)
     private picks in localStorage key votr_data
 ```
 
-Nothing in that path leaves the device. Content Security Policy is `connect-src 'self'`. Coordinates, typed addresses, and picks are not uploaded.
+Nothing in that path leaves the device. Content Security Policy is `connect-src 'self'`. Coordinates, typed addresses, and picks are not uploaded. A service worker caches the app and the packs a voter used so it opens offline. If `VITE_GOATCOUNTER_CODE` is set, a cookieless page count (path only) is the one request to another host; see SECURITY.md.
 
 Lookup details:
 
