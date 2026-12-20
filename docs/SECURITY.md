@@ -6,6 +6,11 @@ This document describes the security measures implemented for the VOTR web appli
 
 VOTR is a static web application designed for privacy and security. The core principle is that **user data never leaves the device**.
 
+Two additions (December 19, 2026):
+
+- **Offline service worker** (`web/public/sw.js`). It caches this site's own files (app shell, and the address pack and district maps a voter used) so the ballot opens with no signal. It never sends anything.
+- **Cookieless page counts** (`web/src/pwa/pageCount.ts`). When the repository variable `VITE_GOATCOUNTER_CODE` is set, each load sends one image request to GoatCounter with the page path only. No cookies, query string, hash, referrer, address or picks. Do Not Track and Global Privacy Control turn it off. The build adds that one GoatCounter host to `img-src`; `connect-src` stays `'self'`. With the variable unset, nothing is sent and the privacy copy says so.
+
 ## Security Measures
 
 ### 1. No Secrets in Client Bundle

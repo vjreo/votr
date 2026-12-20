@@ -33,7 +33,7 @@ The live product is a static site. Election Day was November 3, 2026. The app is
 | `web/` | Live | Vite 6 + React 18 + TypeScript. GitHub Pages at [vjreo.github.io/votr](https://vjreo.github.io/votr/). `base` is `/votr/`. No server. |
 | `backend/`, `mobile/` | Removed (December 2026) | An Express and Postgres API and an Expo app from before the election. The web app never called them. They remain in git history. |
 
-There is no user-facing AI in the live app. Hosting is GitHub Pages, not Vercel. Vercel, the Vercel AI SDK, and the Cursor SDK are the **target** tools below. They are not dependencies of this repo today.
+There is no user-facing AI in the live app. Hosting is GitHub Pages, and it stays there (decided December 15, 2026). There is no Netlify or Vercel project for VOTR. The Cursor SDK and an AI SDK are **target** tools below. They are not dependencies of this repo today.
 
 ### Data flow today
 
@@ -49,7 +49,7 @@ Browser (GitHub Pages)
     private picks in localStorage key votr_data
 ```
 
-Nothing in that path leaves the device. Content Security Policy is `connect-src 'self'`. Coordinates, typed addresses, and picks are not uploaded.
+Nothing in that path leaves the device. Content Security Policy is `connect-src 'self'`. Coordinates, typed addresses, and picks are not uploaded. A service worker caches the app and the packs a voter used so it opens offline. If `VITE_GOATCOUNTER_CODE` is set, a cookieless page count (path only) is the one request to another host; see SECURITY.md.
 
 Lookup details:
 
@@ -196,16 +196,16 @@ The client:
 
 Nationwide address points cannot ship in one bundle. Mecklenburg's ZIP packs are about 6 MB gzipped and are already lazy-loaded. Keep that pattern per county. A server geocoder is a fallback for a county with no pack: accept the query, return districts, do not log the address, and say so on the screen. Prefer the on-device pack.
 
-Uncommon styles can be generated on demand and then cached at the CDN. The common case stays prebuilt. Vercel's cache is the target once hosting moves. GitHub Pages is enough for one county.
+Prebuild every ballot style at publish time. Content-hashed files cache well on the GitHub Pages CDN, and prebuilding avoids a server for on-demand styles.
 
-`base: '/votr/'` exists so GitHub Pages project sites and local dev match. A Vercel project on its own domain would use `/`. That change waits for the hosting move.
+`base: '/votr/'` exists so GitHub Pages project sites and local dev match. A custom domain on Pages would use `/`.
 
 ### Hosting and AI tools
 
 | Need | Tool | When |
 |------|------|------|
-| Static site, preview deploys, CDN cache | **Vercel** | When a second jurisdiction or preview content review needs it. Not in this change. |
-| User-facing model calls | **Vercel AI SDK** | Only if a reader-facing assistant is built. It calls the published corpus, cites, and refuses a recommendation. |
+| Static site and CDN cache | **GitHub Pages** | Now. Pull-request previews, if needed, are a GitHub Actions build uploaded as an artifact. |
+| User-facing model calls | **An AI SDK** | Only if a reader-facing assistant is built. It calls the published corpus, cites, and refuses a recommendation. |
 | Background research and draft explainers | **Cursor SDK** | Agents open reviewable drafts. They do not talk to the voter. |
 
 Do not add the AI SDK to the web bundle to "be ready." Chat is a later idea. The neutrality gate has to exist in the corpus first, which is what `pairedArguments` and the copy tests start.
@@ -214,7 +214,7 @@ Do not add the AI SDK to the web bundle to "be ready." Chat is a later idea. The
 
 The expensive parts are licenses and review time, not hosting.
 
-- **One county, static files:** GitHub Pages or a Vercel hobby project. Hosting cost is negligible. The cost is checking sources.
+- **One county, static files:** GitHub Pages. Hosting cost is negligible. The cost is checking sources.
 - **More NC counties, still static:** Same hosting. Editor time grows with contests. Address packs stay per county.
 - **Commercial ballot data:** Ballotpedia and Democracy Works require a quote. Do not assume a price, and do not start a national build on an unpaid scrape of those sites.
 - **Address and boundary files:** Census TIGER places and districts are free and coarse. County address points are a county-by-county collection. Budget storage per county, not one national download into the browser.
@@ -230,7 +230,7 @@ The phases match [ROADMAP.md](ROADMAP.md). Mecklenburg stays served the whole ti
 
 1. **Now.** Keep the proving-ground site honest: past-election note, measure layout, neutrality gates, no platform rewrite.
 2. **Next.** One more jurisdiction as data, not as a new app. Add `state`, `county`, and `election` ids beside the current constants. Extract an election record from the hardcoded date. Still static, still on GitHub Pages, still no model in the request path.
-3. **Later.** Implement the model above. First adapter is NCSBE (or the next state's board) writing the same JSON the site already renders. Then the review queue and Cursor SDK drafts. Move hosting to Vercel when previews or the cache matter. Add counties, then other states, then the election types the proving ground does not contain (primaries, runoffs, specials, school boards, municipal-only cycles). User-facing AI via the Vercel AI SDK is last, and only against the published corpus.
+3. **Later.** Implement the model above. First adapter is NCSBE (or the next state's board) writing the same JSON the site already renders. Then the review queue and Cursor SDK drafts. Hosting stays on GitHub Pages. Add counties, then other states, then the election types the proving ground does not contain (primaries, runoffs, specials, school boards, municipal-only cycles). User-facing AI is last, and only against the published corpus.
 
 ## Directory today
 

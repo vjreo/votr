@@ -136,7 +136,7 @@ export function sanitizeLocation(value: unknown): UserLocation | null {
   return next;
 }
 
-function sanitizeCandidatePicks(value: unknown): CandidatePick[] {
+export function sanitizeCandidatePicks(value: unknown): CandidatePick[] {
   if (!Array.isArray(value)) return [];
   return value.filter((pick): pick is CandidatePick => {
     if (!pick || typeof pick !== 'object') return false;
@@ -145,7 +145,7 @@ function sanitizeCandidatePicks(value: unknown): CandidatePick[] {
   });
 }
 
-function sanitizeMeasurePicks(value: unknown): MeasurePick[] {
+export function sanitizeMeasurePicks(value: unknown): MeasurePick[] {
   if (!Array.isArray(value)) return [];
   return value.filter((pick): pick is MeasurePick => {
     if (!pick || typeof pick !== 'object') return false;
