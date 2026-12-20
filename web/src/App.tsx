@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import YourBallot from './components/YourBallot';
 import AddressEntry from './components/AddressEntry';
 import IssueSwipe from './components/IssueSwipe';
+import SharedPlanBanner from './components/SharedPlanBanner';
+import { decodePlan, type SharedPlan } from './utils/sharePlan';
 import {
   loadData,
   saveData,
@@ -73,6 +75,31 @@ export default function App() {
 
   const [editingIssues, setEditingIssues] = useState(false);
 
+  // A #plan= link someone shared. It loads only if the voter says so.
+  const [sharedPlan, setSharedPlan] = useState<SharedPlan | null>(() =>
+    typeof window === 'undefined' ? null : decodePlan(window.location.hash),
+  );
+  const closeSharedPlan = useCallback(() => {
+    setSharedPlan(null);
+    if (window.location.hash.startsWith('#plan=')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
+  const loadSharedPlan = useCallback(() => {
+    if (!sharedPlan) return;
+    setState(s => {
+      // Keep the voter's own address when it is the same ballot.
+      const location = s.location && ballotKey(s.location) === ballotKey(sharedPlan.location) ? s.location : sharedPlan.location;
+      return {
+        ...s,
+        location,
+        issues: s.issues ?? [],
+        ballots: { ...s.ballots, [ballotKey(location)]: sharedPlan.picks },
+      };
+    });
+    closeSharedPlan();
+  }, [sharedPlan, closeSharedPlan]);
+
   const setIssues = useCallback((issues: string[]) => {
     setState(s => ({ ...s, issues }));
     setEditingIssues(false);
@@ -87,18 +114,30 @@ export default function App() {
     });
   }, []);
 
+  const banner = sharedPlan && (
+    <SharedPlanBanner
+      plan={sharedPlan}
+      hasOwnPicks={(() => {
+        const own = picksFor(state.ballots, sharedPlan.location);
+        return own.candidatePicks.length + own.measurePicks.length > 0;
+      })()}
+      onLoad={loadSharedPlan}
+      onDismiss={closeSharedPlan}
+    />
+  );
+
   if (!state.location) {
-    return <AddressEntry onSubmit={setLocation} />;
+    return <>{banner}<AddressEntry onSubmit={setLocation} /></>;
   }
 
   if (state.issues === null || editingIssues) {
-    return <IssueSwipe initial={state.issues} onDone={setIssues} />;
+    return <>{banner}<IssueSwipe initial={state.issues} onDone={setIssues} /></>;
   }
 
   const picks = picksFor(state.ballots, state.location);
 
   return (
-    <YourBallot
+    <>{banner}<YourBallot
       location={state.location}
       candidatePicks={picks.candidatePicks}
       measurePicks={picks.measurePicks}
@@ -108,6 +147,6 @@ export default function App() {
       onCandidatePick={setCandidatePick}
       onMeasurePick={setMeasurePick}
       onClearAll={clearAll}
-    />
+    /></>
   );
 }

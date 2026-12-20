@@ -356,6 +356,7 @@ export default function YourBallot({
     return (
       <div className="with-nav">
         <PlanView
+          location={location}
           contests={contestGroups.flatMap((g) => g.contests)}
           measures={[...statewideMeasures, ...bonds]}
           candidatePicks={candidatePicks}
