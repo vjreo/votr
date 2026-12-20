@@ -41,3 +41,11 @@ The neutrality tests (loaded words, paired arguments, identical candidate fields
 2. Fill races from the state board's candidate list and the county's sample ballot. Every claim needs a source.
 3. Add the county's district maps and address pack (separate work, under `web/public/`).
 4. Run `npm test` in `web/`. The check names every problem with its path, for example `us-senate[0].positions[1]: needs issueName, issueId, stance, and an https source`.
+
+## Weekly check against the state board
+
+`.github/workflows/ncsbe-sync.yml` runs every Monday, and on demand from the Actions tab. It downloads the NC State Board of Elections candidate list (`Candidate_Listing_<year>.csv` on the board's public download bucket) and compares it with every NC pack. The differences go in one open issue labeled `ncsbe-sync`: candidates missing from VOTR, candidates VOTR shows who are not on the list, party differences, and contests on the official list that VOTR does not show. The issue closes itself when the packs match.
+
+The board's file also holds candidates' mailing addresses, phones and emails. The sync reads only the election date, county, contest, name on ballot and party (`web/src/sync/ncsbe.ts`), and it writes nothing to the repo.
+
+Run it locally from `web/` with `npx vite-node scripts/ncsbe-sync.ts`.
