@@ -61,7 +61,7 @@ Lookup details:
 
 Content:
 
-- Candidates and the official questions: `web/src/data/ballot.ts`.
+- Candidates, the official questions, deadlines, and the election record: one JSON pack per election and county, `web/src/data/ballots/<election>/<county>.json` (format in [BALLOT_DATA.md](BALLOT_DATA.md)). `web/src/data/ballot.ts` loads and checks the packs and holds the lookups.
 - Plain-language office and measure explainers: `web/src/data/offices.ts`. Measures show, in order, what a for/yes vote does, what an against/no vote does, each side's case only when both exist, then easy-to-miss facts, then the source. The official wording is one tap away. Office rows still open with a one-line summary and a More disclosure.
 - Picks stay on the device, kept per county and election under `ballots` in `votr_data`. Settings → Clear my picks wipes all of it.
 
@@ -238,7 +238,8 @@ The phases match [ROADMAP.md](ROADMAP.md). Mecklenburg stays served the whole ti
 votr/
 ├── web/                      # Live product
 │   ├── src/components/
-│   ├── src/data/ballot.ts    # 2026 Mecklenburg ballot
+│   ├── src/data/ballots/     # Ballot packs (JSON), one per election and county
+│   ├── src/data/ballot.ts    # Loads the packs; lookups and dates
 │   ├── src/data/offices.ts   # Explainers and pairedArguments
 │   └── public/districts|addresses/
 └── docs/

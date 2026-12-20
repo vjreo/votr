@@ -76,7 +76,7 @@ This phase is the north star. Mecklenburg remains the first corpus the new pipel
 
 ## Known tech debt
 
-- Ballot copy and explainers are duplicated (`ballot.ts` explanations and `offices.ts`). The screen prefers the explainer.
+- Ballot copy and explainers are duplicated (measure `explanation` in the ballot pack and `offices.ts`). The screen prefers the explainer.
 - `YourBallot.tsx` carries its layout in a large style string.
 - Unknown congressional polygons fall back to NC-12 (`lookup.ts`). Covered above as a Now fix.
 - Town names outside Charlotte are a five-ZIP table.
