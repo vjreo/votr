@@ -69,6 +69,13 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
+    rollupOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        // Card partners can put on their own pages. See docs/EMBED.md.
+        embed: resolve(import.meta.dirname, 'embed.html'),
+      },
+    },
   },
   server: {
     host: true,

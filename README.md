@@ -72,6 +72,8 @@ Product, business, and engineering prepare one scale increment. The UX agent and
 
 ## Deploy
 
+Partners can embed a small VOTR card on their own sites: see [docs/EMBED.md](docs/EMBED.md).
+
 Pushes to `main` that touch `web/**` run `.github/workflows/deploy-web.yml` and publish to GitHub Pages.
 
 The site works offline after the first visit (service worker in `web/public/sw.js`, production builds only). Cookieless page counts are off until a GoatCounter site code is saved as the repository variable `VITE_GOATCOUNTER_CODE` (Settings → Secrets and variables → Actions → Variables).
