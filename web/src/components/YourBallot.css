@@ -539,6 +539,40 @@
     font-size: var(--text-xs);
   }
 
+  .measure__correction {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-xs);
+  }
+
+  .measure__correction a {
+    color: var(--color-text-secondary);
+  }
+
+  .settings__changes-title {
+    margin-top: var(--space-4);
+  }
+
+  .settings__changes {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .settings__changes li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .settings__changes time {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-text-secondary);
+  }
+
   .measure__official {
     margin: var(--space-2) 0 var(--space-3);
     font-size: var(--text-sm);
