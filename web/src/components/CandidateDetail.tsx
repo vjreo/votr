@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { NO_PUBLIC_POSITIONS_NOTE, type Candidate } from '../data/ballot';
+import { DATA_PROVENANCE, NO_PUBLIC_POSITIONS_NOTE, type Candidate } from '../data/ballot';
+import { correctionUrl } from '../data/trust';
 import type { CandidatePick, UserLocation } from '../App';
 import RaceContext from './RaceContext';
 import JargonText from './Term';
@@ -161,8 +162,15 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
                 </a>
               ))}
             </div>
+            <p className="detail__checked">{t('sourcesChecked', { date: DATA_PROVENANCE.lastVerifiedLabel })}</p>
           </section>
         )}
+
+        <p className="detail__correction">
+          <a href={correctionUrl(candidate.name)} target="_blank" rel="noopener noreferrer">
+            {t('reportCorrectionLink')}
+          </a>
+        </p>
 
         {/* Data status notice — skip when the empty state already shows the same note */}
         {candidate.dataStatus === 'incomplete' && hasPositions && (
@@ -435,6 +443,16 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
           margin: 0;
         }
 
+        .detail__checked {
+          margin-top: var(--space-2);
+          font-size: var(--text-xs);
+          color: var(--color-text-tertiary);
+        }
+        .detail__correction {
+          font-size: var(--text-xs);
+          margin-bottom: var(--space-4);
+        }
+        .detail__correction a { color: var(--color-text-secondary); }
         .detail__sources {
           display: flex;
           flex-direction: column;

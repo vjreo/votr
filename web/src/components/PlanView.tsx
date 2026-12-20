@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   ELECTION,
   DEADLINES,
@@ -11,12 +12,14 @@ import {
   type BallotMeasure,
   type Candidate,
 } from '../data/ballot';
-import type { CandidatePick, MeasurePick } from '../utils/storage';
+import type { CandidatePick, MeasurePick, UserLocation } from '../utils/storage';
+import { planLink } from '../utils/sharePlan';
 import { buildIcs, contestStatus, measureStatus, STATUS_LABEL, type ReviewStatus } from '../utils/progress';
 import { t } from '../i18n';
 import { deadlineName, electionName } from '../i18n/content';
 
 interface Props {
+  location: UserLocation;
   contests: { office: string; candidates: Candidate[] }[];
   measures: BallotMeasure[];
   candidatePicks: CandidatePick[];
@@ -39,8 +42,44 @@ function deadline(name: string) {
   return DEADLINES.find((d) => d.name === name);
 }
 
-export default function PlanView({ contests, measures, candidatePicks, measurePicks }: Props) {
+export default function PlanView({ location, contests, measures, candidatePicks, measurePicks }: Props) {
   const [show, setShow] = useState(false);
+  const [shareNote, setShareNote] = useState('');
+
+  // A printed plan is for the voter's own hand, so it shows the leanings, then puts the screen back.
+  const showRef = useRef(show);
+  showRef.current = show;
+  useEffect(() => {
+    let before = false;
+    const onBefore = () => {
+      before = showRef.current;
+      flushSync(() => setShow(true));
+    };
+    const onAfter = () => setShow(before);
+    window.addEventListener('beforeprint', onBefore);
+    window.addEventListener('afterprint', onAfter);
+    return () => {
+      window.removeEventListener('beforeprint', onBefore);
+      window.removeEventListener('afterprint', onAfter);
+    };
+  }, []);
+
+  const sharePlan = async () => {
+    const url = planLink(location, { candidatePicks, measurePicks }, window.location.href);
+    const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
+    try {
+      if (nav.share) {
+        await nav.share({ title: t('sharePlanTitle'), url });
+        setShareNote('');
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setShareNote(t('shareCopied'));
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') return;
+      setShareNote(t('shareFailed'));
+    }
+  };
   const headingRef = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     headingRef.current?.focus();
@@ -179,9 +218,17 @@ export default function PlanView({ contests, measures, candidatePicks, measurePi
               </li>
             ))}
           </ul>
-          <button type="button" className="btn btn--secondary btn--full plan__print" onClick={() => window.print()}>
-            {t('printPdf')}
-          </button>
+          <div className="plan__actions">
+            <button type="button" className="btn btn--secondary btn--full plan__print" onClick={() => window.print()}>
+              {t('printPdf')}
+            </button>
+            {marked.length > 0 && (
+              <button type="button" className="btn btn--secondary btn--full plan__share" onClick={sharePlan}>
+                {t('sendPlan')}
+              </button>
+            )}
+          </div>
+          <p className="plan__share-note" role="status">{shareNote}</p>
         </section>
       </main>
 
@@ -266,8 +313,18 @@ export default function PlanView({ contests, measures, candidatePicks, measurePi
         .plan__row-label { font-weight: 600; }
         .plan__detail { text-align: right; color: var(--color-text-secondary); }
         .plan__print { margin-top: var(--space-3); }
+        .plan__actions { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); }
+        .plan__print { margin-top: 0; }
+        .plan__share-note { font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: var(--space-2); min-height: 1em; }
         @media print {
-          .bottom-nav, .plan__calendar, .plan__toggle, .plan__print { display: none !important; }
+          .bottom-nav, .plan__calendar, .plan__toggle, .plan__actions, .plan__share-note { display: none !important; }
+          .plan { padding: 0; }
+          .plan__election { background: none; color: #000; border: 1px solid #000; }
+          .plan__election-date, .plan__passed, .plan__dates dt { color: #000; }
+          .plan__dates div { background: none; border: 1px solid #999; }
+          .plan__link { border-color: #999; }
+          .plan__link::after { content: attr(href); font-size: 10px; color: #333; word-break: break-all; }
+          .plan__row { break-inside: avoid; }
         }
       `}</style>
     </div>

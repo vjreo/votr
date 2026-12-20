@@ -37,6 +37,8 @@ import { contestStatus, measureStatus, STATUS_LABEL, type ReviewStatus } from '.
 import './YourBallot.css';
 import { LANG, setLang, t } from '../i18n';
 import { deadlineName, electionName } from '../i18n/content';
+import { CHANGELOG, correctionUrl, formatChangelogDate } from '../data/trust';
+import { COUNTING_ON } from '../pwa/pageCount';
 
 interface Props {
   location: UserLocation;
@@ -358,6 +360,7 @@ export default function YourBallot({
     return (
       <div className="with-nav">
         <PlanView
+          location={location}
           contests={contestGroups.flatMap((g) => g.contests)}
           measures={[...statewideMeasures, ...bonds]}
           candidatePicks={candidatePicks}
@@ -763,11 +766,32 @@ function SettingsView({
             </div>
             <h3 className="settings__card-title">{t('everythingStays')}</h3>
             <p className="settings__card-desc">
-              {t('privacyDetail')}
+              {t(COUNTING_ON ? 'privacyDetailCounting' : 'privacyDetail')}
             </p>
             <p className="settings__card-desc">
               {t('shareIndependent')}
             </p>
+          </div>
+        </section>
+
+        <section className="settings__section" aria-labelledby="settings-trust">
+          <h2 id="settings-trust" className="settings__section-title">{t('trustTitle')}</h2>
+          <div className="settings__card">
+            <p className="settings__card-desc">
+              {t('trustDesc', { date: DATA_PROVENANCE.lastVerifiedLabel })}
+            </p>
+            <a className="btn btn--secondary btn--full" href={correctionUrl()} target="_blank" rel="noopener noreferrer">
+              {t('reportCorrection')}
+            </a>
+            <h3 className="settings__card-title settings__changes-title">{t('whatChanged')}</h3>
+            <ul className="settings__changes">
+              {CHANGELOG.map((e) => (
+                <li key={e.date + e.text}>
+                  <time dateTime={e.date}>{formatChangelogDate(e.date)}</time>
+                  <span>{e.text}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -1040,6 +1064,11 @@ function MeasureCard({
         <summary>{t('officialWording')}</summary>
         <p>{measure.ballotQuestion}</p>
       </details>
+      <p className="measure__correction">
+        <a href={correctionUrl(measure.shortTitle)} target="_blank" rel="noopener noreferrer">
+          {t('reportCorrectionLink')}
+        </a>
+      </p>
 
       <div className="measure__picks">
         <span className="measure__picks-label" id={`${titleId}-lean`}>{t('leaning')}</span>

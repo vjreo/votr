@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Check your voter registration or polling place
+    url: https://vt.ncsbe.gov/reglkup/
+    about: VOTR can't see your registration. The NC State Board of Elections can.

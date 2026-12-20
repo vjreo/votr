@@ -39,7 +39,6 @@ Prove the content shape on a second place before building a platform. Still stat
 - **Split the election (date, type, jurisdiction) out of the deadline list.** Done. `ELECTION` is an `Election` record with a type, the jurisdiction holding it, and poll hours. Each deadline names its election, and `deadlinesFor` builds the Election Day row from the election record. **S**
 - **Add Clerk of Superior Court if that contest belongs on the ballot.** Why: the office explainer exists and the race is absent. **S**
 - **Search more than the first ZIP pack when a street has no ZIP yet.** Why: suggestions can miss the address the voter meant. **M**
-- **Keep GitHub Pages until previews or a second county make a move worthwhile.** Why: hosting is not the constraint yet. **S**
 
 ## Later
 
@@ -62,7 +61,8 @@ This phase is the north star. Mecklenburg remains the first corpus the new pipel
 
 - **Static JSON per ballot style, content-hashed and cached.** Why: the site can stay a static read of a published corpus instead of a per-voter render. **L**
 - **Per-county address packs, loaded after the county is known, matched on the device.** A geocoder only when a county has no pack, and it must not log the address. Why: one national address file cannot be shipped to the browser, and the privacy promise is the product. **L**
-- **Move the site to Vercel** when preview deploys or the CDN cache matter. User-facing AI, if it is built, uses the Vercel AI SDK against the published corpus, cites sources, and refuses a recommendation. Why: that matches the hosting and AI split Vince uses, and it keeps generation off the live answer. **L**
+- **Stay on GitHub Pages.** Decided December 15, 2026: one host, no Netlify or Vercel project for VOTR. Content-hashed JSON caches well on the Pages CDN. If content review needs previews, build each pull request in GitHub Actions and upload the site as an artifact before reaching for a second host. Why: the site is static files, and hosting is not the constraint. **S**
+- **User-facing AI, if it is built,** reads only the published corpus, cites sources, and refuses a recommendation. Why: it keeps generation off the live answer. **L**
 
 ### Coverage order
 
@@ -76,7 +76,7 @@ This phase is the north star. Mecklenburg remains the first corpus the new pipel
 
 ## Known tech debt
 
-- Ballot copy and explainers are duplicated (`ballot.ts` explanations and `offices.ts`). The screen prefers the explainer.
+- Ballot copy and explainers are duplicated (measure `explanation` in the ballot pack and `offices.ts`). The screen prefers the explainer.
 - `YourBallot.tsx` carries its layout in a large style string.
 - Unknown congressional polygons fall back to NC-12 (`lookup.ts`). Covered above as a Now fix.
 - Town names outside Charlotte are a five-ZIP table.
@@ -90,7 +90,7 @@ This phase is the north star. Mecklenburg remains the first corpus the new pipel
 1. After certification, should VOTR show official results, or stay a ballot record with a link to NCSBE? Decided: show the board's file, with its status word, and no projection.
 2. Is the housing bond's public title "Affordable Housing," or should the card use the bond-order name? Decided: use the sample-ballot heading, "City of Charlotte Housing Bonds."
 3. Which county is second, and is it still in North Carolina? Decided: Wake County, NC.
-4. When is the move from GitHub Pages to Vercel actually worth doing?
+4. Should hosting move from GitHub Pages? Decided December 15, 2026: no. Stay on GitHub Pages with one host.
 5. Is there budget for Ballotpedia or Democracy Works, or do we stay on official files until there is?
 6. Is "nothing leaves this device" permanent, or are accounts in scope someday?
 7. Confirm chat stays later, and that it is not allowed to recommend a vote.

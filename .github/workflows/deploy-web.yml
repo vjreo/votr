@@ -44,6 +44,9 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Cookieless page counts. Empty means no counting. Set as a repository variable.
+          VITE_GOATCOUNTER_CODE: ${{ vars.VITE_GOATCOUNTER_CODE }}
 
       - name: Scan build for secrets
         run: |

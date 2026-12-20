@@ -3,6 +3,7 @@ import type { UserLocation } from '../utils/storage';
 import { DATA_PROVENANCE, ELECTION, NC_VOTER_SEARCH_URL, OFFICIAL_SOURCES, electionPassedNote, formatDate } from '../data/ballot';
 import ShareVotr from './ShareVotr';
 import DistrictRows from './DistrictRows';
+import { COUNTING_ON } from '../pwa/pageCount';
 import {
   DISTRICTS_ATTRIBUTION,
   lookupFromAddress,
@@ -417,7 +418,7 @@ export default function AddressEntry({ onSubmit }: Props) {
               {t('aboutNonpartisan')}
             </p>
             <p>
-              {t('privacyLine')}
+              {t(COUNTING_ON ? 'privacyLineCounting' : 'privacyLine')}
             </p>
             <h2 className="entry__about-h">{t('mapsAddresses')}</h2>
             <p>{DISTRICTS_ATTRIBUTION.summary}</p>
