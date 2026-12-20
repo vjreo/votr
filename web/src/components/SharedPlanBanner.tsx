@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { SharedPlan } from '../utils/sharePlan';
 
 interface Props {
@@ -11,18 +12,22 @@ interface Props {
 export default function SharedPlanBanner({ plan, hasOwnPicks, onLoad, onDismiss }: Props) {
   const count = plan.picks.candidatePicks.length + plan.picks.measurePicks.length;
   return (
-    <div className="shared-plan" role="region" aria-label="Shared voting plan">
-      <p className="shared-plan__title">Someone shared a voting plan with you</p>
+    <div className="shared-plan" role="region" aria-label={t('sharedPlanLabel')}>
+      <p className="shared-plan__title">{t('sharedPlanTitle')}</p>
       <p className="shared-plan__text">
-        It has {count} {count === 1 ? 'pick' : 'picks'} for a {plan.location.place ?? 'Mecklenburg'} ballot.
-        {hasOwnPicks ? ' Loading it replaces your picks for that ballot on this device.' : ''} It stays on this device.
+        {t('sharedPlanText', {
+          count: count === 1 ? t('sharedPlanPickOne') : t('sharedPlanPicks', { count }),
+          place: plan.location.place ?? 'Mecklenburg',
+        })}
+        {hasOwnPicks ? t('sharedPlanReplaces') : ''}
+        {t('sharedPlanStays')}
       </p>
       <div className="shared-plan__actions">
         <button type="button" className="btn btn--primary" onClick={onLoad}>
-          Load this plan
+          {t('sharedPlanLoad')}
         </button>
         <button type="button" className="btn btn--secondary" onClick={onDismiss}>
-          No thanks
+          {t('sharedPlanDismiss')}
         </button>
       </div>
       <style>{`

@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { clearAllData } from '../utils/storage';
+import { t } from '../i18n';
 
 interface Props {
   children: ReactNode;
@@ -35,16 +36,16 @@ export default class AppErrorBoundary extends Component<Props, State> {
 
     return (
       <main className="recover">
-        <h1>This screen could not be shown</h1>
+        <h1>{t('screenError')}</h1>
         <p>
-          Reload the page. If it keeps happening, clear the data saved on this device and start again.
+          {t('screenErrorHelp')}
         </p>
         <div className="recover__actions">
           <button type="button" className="btn btn--primary" onClick={this.reload}>
-            Reload
+            {t('reload')}
           </button>
           <button type="button" className="btn btn--secondary" onClick={this.clearAndReload}>
-            Clear saved data
+            {t('clearSaved')}
           </button>
         </div>
         <style>{`

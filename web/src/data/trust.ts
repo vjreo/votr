@@ -1,3 +1,5 @@
+import { LOCALE } from '../i18n';
+
 /**
  * Trust work a voter can see: where to report a mistake, and what changed.
  * A nonpartisan guide earns reach by being checkable.
@@ -32,5 +34,5 @@ export const CHANGELOG: ChangelogEntry[] = [
 ];
 
 export function formatChangelogDate(date: string): string {
-  return new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  return new Date(`${date}T12:00:00`).toLocaleDateString(LOCALE, { month: 'long', day: 'numeric', year: 'numeric' });
 }

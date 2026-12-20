@@ -39,6 +39,3 @@ export function countPageView(
 /** True when this build counts page views. Privacy copy reads this so it never overstates. */
 export const COUNTING_ON = countEndpoint(import.meta.env.VITE_GOATCOUNTER_CODE) !== null;
 
-export const PRIVACY_LINE = COUNTING_ON
-  ? 'Your address and picks stay on this device. We count page visits without cookies, and never send your address or picks.'
-  : 'Your address and picks stay on this device. Nothing is sent to a server.';

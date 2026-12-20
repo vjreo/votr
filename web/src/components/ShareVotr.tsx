@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SHARE_TEXT, SHARE_TITLE, SITE_URL } from '../site';
+import { t } from '../i18n';
 
 export default function ShareVotr({ className = '' }: { className?: string }) {
   const [status, setStatus] = useState('');
@@ -19,7 +20,7 @@ export default function ShareVotr({ className = '' }: { className?: string }) {
     }
     try {
       await navigator.clipboard.writeText(SITE_URL);
-      setStatus('Link copied.');
+      setStatus(t('linkCopied'));
     } catch {
       setStatus(SITE_URL);
     }
@@ -28,7 +29,7 @@ export default function ShareVotr({ className = '' }: { className?: string }) {
   return (
     <div className={`share ${className}`.trim()}>
       <button type="button" className="share__btn" onClick={share}>
-        Share VOTR with a friend.
+        {t('shareVotr')}
       </button>
       {status && (
         <p className="share__status" role="status">{status}</p>

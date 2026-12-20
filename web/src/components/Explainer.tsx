@@ -1,6 +1,7 @@
 import type { OfficeExplainer } from '../data/offices';
 import { currentHolderFor } from '../data/offices';
 import JargonText from './Term';
+import { t } from '../i18n';
 
 function asSentence(s: string) {
   return /[.!?]$/.test(s.trim()) ? s : `${s}.`;
@@ -27,7 +28,7 @@ export default function Explainer({ explainer, district }: Props) {
       <summary className="xpl__summary">
         <span>
           {explainer.oneLiner}{' '}
-          <span className="xpl__more-label">More</span>
+          <span className="xpl__more-label">{t('more')}</span>
         </span>
       </summary>
       <div className="xpl__more">

@@ -1,12 +1,13 @@
 import type { CandidatePick, MeasurePick } from './storage';
+import { t } from '../i18n';
 
 /** Where a voter is on one contest or question. */
 export type ReviewStatus = 'saved' | 'deciding' | 'not-started';
 
 export const STATUS_LABEL: Record<ReviewStatus, string> = {
-  saved: 'Decided',
-  deciding: 'Thinking it over',
-  'not-started': 'To decide',
+  saved: t('statusDecided'),
+  deciding: t('statusDeciding'),
+  'not-started': t('statusToDecide'),
 };
 
 /**

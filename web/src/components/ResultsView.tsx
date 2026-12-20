@@ -5,6 +5,7 @@ import { resultsWindowOpen } from '../results/availability';
 import { formatSourcePercent, formatVoteTotal } from '../results/ncsbeEnr';
 import { loadOfficialResults } from '../results/registry';
 import type { OfficialResults, ResultsQuery } from '../results/types';
+import { t } from '../i18n';
 
 const MECKLENBURG_QUERY: ResultsQuery = {
   state: 'NC',
@@ -59,30 +60,26 @@ export default function ResultsView({
   return (
     <div className="results">
       <header className="results__header">
-        <button className="results__back" onClick={onBack} aria-label="Go back to ballot">
+        <button className="results__back" onClick={onBack} aria-label={t('goBackToBallot')}>
           <span aria-hidden="true">←</span>
-          <span>Back to ballot</span>
+          <span>{t('backToBallot')}</span>
         </button>
         <h1 tabIndex={-1} ref={headingRef} className="results__title">
-          Official results
+          {t('officialResults')}
         </h1>
       </header>
       <main className="results__content">
         {phase !== 'ready' && (
           <p className="results__empty" role="status">
-            Results not yet available.
-            {phase === 'closed'
-              ? ' Totals appear here after the polls close, and only from the election board. This view does not project a winner.'
-              : phase === 'loading'
-                ? ' Reading the election board file.'
-                : ' No official results file is connected for this county.'}
+            {t('resultsNotYet')}
+            {phase === 'closed' ? t('resultsClosed') : phase === 'loading' ? t('resultsLoading') : t('resultsNone')}
           </p>
         )}
         {phase === 'ready' && data && (
           <>
             <p className="results__status">{data.statusLabel}</p>
             <p className="results__meta">
-              Last updated {data.lastUpdated}. {data.precinctsReported} of {data.precinctsTotal} precincts in the file.
+              {t('resultsUpdated', { when: data.lastUpdated, n: data.precinctsReported, total: data.precinctsTotal })}
             </p>
             <p className="results__meta">
               <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer">
@@ -99,7 +96,7 @@ export default function ResultsView({
                       <span className="results__choice-name">{choice.name}</span>
                       {choice.party && <span className="results__choice-party">{choice.party}</span>}
                       <span className="results__choice-tally">
-                        {formatVoteTotal(choice.votes)} votes, {formatSourcePercent(choice.percent)}
+                        {t('votesTally', { votes: formatVoteTotal(choice.votes), pct: formatSourcePercent(choice.percent) })}
                       </span>
                     </li>
                   ))}
@@ -111,7 +108,7 @@ export default function ResultsView({
         {phase !== 'ready' && (
           <p className="results__meta">
             <a href="https://er.ncsbe.gov/?election_dt=11/03/2026&county_id=60" target="_blank" rel="noopener noreferrer">
-              NC State Board of Elections results
+              {t('ncsbeResults')}
             </a>
           </p>
         )}

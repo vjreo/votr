@@ -7,6 +7,7 @@ import {
   NC_VOTER_SEARCH_URL,
   OFFICIAL_SOURCES,
   DATA_PROVENANCE,
+  dateParts,
   getCandidatesForLocation,
   sortCandidatesAlphabetically,
   electionPassedNote,
@@ -34,6 +35,8 @@ import PlanView from './PlanView';
 import { DistrictChips } from './DistrictRows';
 import { contestStatus, measureStatus, STATUS_LABEL, type ReviewStatus } from '../utils/progress';
 import './YourBallot.css';
+import { LANG, setLang, t } from '../i18n';
+import { deadlineName, electionName } from '../i18n/content';
 import { CHANGELOG, correctionUrl, formatChangelogDate } from '../data/trust';
 import { COUNTING_ON } from '../pwa/pageCount';
 
@@ -51,10 +54,10 @@ interface Props {
 }
 
 const LEVEL_CONFIG: Record<string, { label: string; short: string; order: number }> = {
-  federal: { label: 'Federal Offices', short: 'Federal', order: 1 },
-  state: { label: 'State Courts', short: 'Courts', order: 2 },
-  state_legislature: { label: 'State Legislature', short: 'State', order: 3 },
-  local: { label: 'County & Local', short: 'Local', order: 4 },
+  federal: { label: t('levelFederal'), short: t('levelFederalShort'), order: 1 },
+  state: { label: t('levelCourts'), short: t('levelCourtsShort'), order: 2 },
+  state_legislature: { label: t('levelState'), short: t('levelStateShort'), order: 3 },
+  local: { label: t('levelLocal'), short: t('levelLocalShort'), order: 4 },
 };
 
 export interface ContestGroup {
@@ -162,16 +165,16 @@ export default function YourBallot({
     })),
     {
       id: 'section-questions',
-      label: 'Statewide Questions',
-      short: 'Questions',
+      label: t('statewideQuestions'),
+      short: t('questionsShort'),
       total: statewideMeasures.length,
       reviewed: statewideMeasures.filter((m) => measureStatus(getMeasurePick(m.id)) === 'saved').length,
     },
     ...(bonds.length > 0
       ? [{
           id: 'section-bonds',
-          label: 'Charlotte Bond Votes',
-          short: 'Bonds',
+          label: t('charlotteBonds'),
+          short: t('bondsShort'),
           total: bonds.length,
           reviewed: bonds.filter((m) => measureStatus(getMeasurePick(m.id)) === 'saved').length,
         }]
@@ -204,7 +207,7 @@ export default function YourBallot({
       key: measureKey(measure.id),
       section: 'section-questions',
       label: MEASURE_SHORT_NAMES[measure.id] ?? measure.shortTitle,
-      meta: 'For or against',
+      meta: t('forOrAgainst'),
       status: measureStatus(getMeasurePick(measure.id)),
       measure,
     })),
@@ -212,7 +215,7 @@ export default function YourBallot({
       key: measureKey(measure.id),
       section: 'section-bonds',
       label: MEASURE_SHORT_NAMES[measure.id] ?? measure.shortTitle,
-      meta: measure.principal ? formatMoney(measure.principal) : 'Yes or no',
+      meta: measure.principal ? formatMoney(measure.principal) : t('yesOrNo'),
       status: measureStatus(getMeasurePick(measure.id)),
       measure,
       isBond: true,
@@ -292,10 +295,10 @@ export default function YourBallot({
       <div className="item with-nav">
         <header className="item__top">
           <button type="button" className="item__back" onClick={close}>
-            <ChevronLeftIcon /> Your ballot
+            <ChevronLeftIcon /> {t('yourBallot')}
           </button>
           <span className="item__count">
-            {queue ? 'Your issues' : 'Ballot'} · {at + 1} of {order.length}
+            {queue ? t('yourIssues') : t('ballotWord')} · {t('itemCount', { n: at + 1, total: order.length })}
           </span>
         </header>
         <main className="item__main" key={current.key}>
@@ -325,16 +328,16 @@ export default function YourBallot({
         <div className="item__steps">
           {prevKey && (
             <button type="button" className="item__step" onClick={() => setOpenKey(prevKey)}>
-              Previous
+              {t('previous')}
             </button>
           )}
           {nextKey ? (
             <button type="button" className="item__step item__step--next" onClick={() => setOpenKey(nextKey)}>
-              Next: {items.find((i) => i.key === nextKey)?.label}
+              {t('nextLabel')} {items.find((i) => i.key === nextKey)?.label}
             </button>
           ) : (
             <button type="button" className="item__step item__step--next" onClick={close}>
-              Back to your ballot
+              {t('backToYourBallot')}
             </button>
           )}
         </div>
@@ -384,9 +387,9 @@ export default function YourBallot({
   return (
     <div className="ballot with-nav">
       <header className="ballot__header">
-        <a href="#ballot-main" className="skip-link">Skip to ballot</a>
+        <a href="#ballot-main" className="skip-link">{t('skipToBallot')}</a>
         <div className="ballot__header-top">
-          <h1 className="ballot__title">Your ballot</h1>
+          <h1 className="ballot__title">{t('yourBallot')}</h1>
           <div className="ballot__header-actions">
             <button
               id="open-results"
@@ -395,7 +398,7 @@ export default function YourBallot({
                 returnFocusId.current = 'open-results';
                 setView('results');
               }}
-              aria-label="Official results"
+              aria-label={t('officialResults')}
             >
               <ResultsIcon />
             </button>
@@ -409,7 +412,7 @@ export default function YourBallot({
           <MapPinIcon />
           <span className="ballot__location-copy">
             <span className="ballot__location-text">{location.address}</span>
-            <span className="ballot__location-change">Change</span>
+            <span className="ballot__location-change">{t('change')}</span>
           </span>
         </button>
 
@@ -419,7 +422,7 @@ export default function YourBallot({
           <div className="ballot__deadline">
             <ClockIcon />
             <div className="ballot__deadline-content">
-              <span className="ballot__deadline-label">{nextDeadline.name}</span>
+              <span className="ballot__deadline-label">{deadlineName(nextDeadline.name)}</span>
               <span className="ballot__deadline-date">
                 {formatShortDate(nextDeadline.date)}
                 {nextDeadline.hours ? ` · ${nextDeadline.hours}` : ''}
@@ -436,11 +439,11 @@ export default function YourBallot({
         <div className="ballot__progress">
           <div className="ballot__progress-row">
             <span className="ballot__progress-count">
-              {totalReviewed} of {totalContests} decided
+              {t('decidedCount', { n: totalReviewed, total: totalContests })}
             </span>
             <span className="ballot__progress-private">
               <LockIcon />
-              Saved on this device
+              {t('savedOnDevice')}
             </span>
           </div>
           <div
@@ -460,7 +463,7 @@ export default function YourBallot({
         </div>
       </header>
 
-      <nav className="ballot__tabs" aria-label="Ballot sections">
+      <nav className="ballot__tabs" aria-label={t('ballotSections')}>
         {sections.map((s) => (
           <a key={s.id} href={`#${s.id}`} className="ballot__tab">
             {s.short}
@@ -471,7 +474,7 @@ export default function YourBallot({
       <main id="ballot-main" className="ballot__content">
         <section className="ballot__section">
           <div className="ballot__election-card">
-            <h2 className="ballot__election-name">{ELECTION.name}</h2>
+            <h2 className="ballot__election-name">{electionName(ELECTION)}</h2>
             <p className="ballot__election-date">{formatDate(ELECTION.date)}</p>
           </div>
         </section>
@@ -479,26 +482,26 @@ export default function YourBallot({
         <section className="ballot__section matters" aria-labelledby="matters-title">
           <div className="matters__head">
             <h2 id="matters-title" className="matters__title">
-              {keptIssues.length ? 'Start with what matters to you' : 'Want a shortcut?'}
+              {keptIssues.length ? t('startWithMatters') : t('wantShortcut')}
             </h2>
             {onEditIssues && keptIssues.length > 0 && (
               <button type="button" className="matters__edit" onClick={onEditIssues}>
-                Edit<span className="visually-hidden"> my issues</span>
+                <span aria-hidden="true">{t('edit')}</span><span className="visually-hidden">{t('editMyIssues')}</span>
               </button>
             )}
           </div>
           {keptIssues.length === 0 ? (
             <div className="matters__empty">
-              <p>Pick the issues you care about and we’ll put the races that touch them up top.</p>
+              <p>{t('pickIssuesHelp')}</p>
               {onEditIssues && (
                 <button type="button" className="matters__start" onClick={onEditIssues}>
-                  Pick my issues
+                  {t('pickMyIssues')}
                 </button>
               )}
             </div>
           ) : (
             <>
-              <ul className="matters__chips" aria-label="Your issues">
+              <ul className="matters__chips" aria-label={t('yourIssues')}>
                 {keptIssues.map((issue) => (
                   <li key={issue.id} className="matters__chip">{issue.name}</li>
                 ))}
@@ -509,14 +512,14 @@ export default function YourBallot({
                   className="matters__go"
                   onClick={() => openItem(sortedKeys[0], sortedKeys)}
                 >
-                  Go through the {sortedKeys.length} that touch these
+                  {t('goThrough', { n: sortedKeys.length })}
                 </button>
               )}
               {sortedByIssue.length === 0 && (
-                <p className="matters__none">None of your issues map to a race on this ballot.</p>
+                <p className="matters__none">{t('noIssueRaces')}</p>
               )}
               <p className="matters__note">
-                Picked by what each office handles, not by who is running. Every race is still below, in ballot order.
+                {t('issuesMethod')}
               </p>
             </>
           )}
@@ -569,25 +572,25 @@ export default function YourBallot({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Confirm with the state
+              {t('confirmWithState')}
             </a>
           </p>
         </section>
 
         <section className="ballot__section">
           <details className="ballot__sources">
-            <summary>Sources</summary>
+            <summary>{t('sources')}</summary>
             <p>
-              Ballot data: {DATA_PROVENANCE.sources.join('; ')}. Last verified{' '}
-              {DATA_PROVENANCE.lastVerifiedLabel}.
+              {t('ballotDataColon', { sources: DATA_PROVENANCE.sources.join('; ') })}{' '}
+              {t('lastVerified', { date: DATA_PROVENANCE.lastVerifiedLabel })}
             </p>
-            <p>{DISTRICTS_ATTRIBUTION.summary} Last checked {DISTRICTS_ATTRIBUTION.lastCheckedLabel}.</p>
+            <p>{DISTRICTS_ATTRIBUTION.summary} {t('lastChecked', { date: DISTRICTS_ATTRIBUTION.lastCheckedLabel })}</p>
             <p className="ballot__data-links">
               <a href={OFFICIAL_SOURCES.ncVoterSearch} target="_blank" rel="noopener noreferrer">
-                NCSBE Voter Search
+                {t('ncsbeVoterSearch')}
               </a>
               <a href={OFFICIAL_SOURCES.meckBoe} target="_blank" rel="noopener noreferrer">
-                Mecklenburg BOE
+                {t('meckBoe')}
               </a>
             </p>
           </details>
@@ -598,7 +601,7 @@ export default function YourBallot({
         </div>
 
         <footer className="ballot__footer">
-          <p>Nonpartisan. We never tell you who to vote for.</p>
+          <p>{t('neverTellYou')}</p>
         </footer>
       </main>
 
@@ -655,12 +658,12 @@ function RaceScreen({
         <RaceContext office={contest.office} location={location} />
         {canCompare(contest.candidates) && (
           <button type="button" className="ballot__compare" onClick={onCompare}>
-            Compare side by side
-            <span className="visually-hidden"> for {contest.office}</span>
+            {t('compareSideBySide')}
+            <span className="visually-hidden">{t('compareFor', { office: contest.office })}</span>
             <ChevronRightIcon />
           </button>
         )}
-        <p className="item__hint">Tap a candidate to mark your leaning. Only you can see it.</p>
+        <p className="item__hint">{t('tapToMark')}</p>
       </div>
       <div className="ballot__candidates">
         {contest.candidates.map((candidate) => {
@@ -675,7 +678,7 @@ function RaceScreen({
               <div className="ballot__candidate-info">
                 <span className="ballot__candidate-name">{candidate.name}</span>
                 <span className="ballot__candidate-party">{candidate.party}</span>
-                {pick && <span className="visually-hidden">marked as {pick.leaning}</span>}
+                {pick && <span className="visually-hidden">{t('markedAs', { leaning: pick.leaning })}</span>}
               </div>
               {pick && (
                 <span className={`ballot__pick-badge ballot__pick-badge--${pick.leaning}`} aria-hidden="true">
@@ -695,13 +698,13 @@ type View = 'ballot' | 'plan' | 'dates' | 'settings' | 'results';
 
 function BottomNav({ view, onSelect }: { view: View; onSelect: (view: View) => void }) {
   const items: { id: View; label: string; icon: JSX.Element }[] = [
-    { id: 'ballot', label: 'Ballot', icon: <BallotIcon /> },
-    { id: 'plan', label: 'My plan', icon: <PlanIcon /> },
-    { id: 'dates', label: 'Dates', icon: <CalendarIcon /> },
-    { id: 'settings', label: 'Settings', icon: <SettingsIcon /> },
+    { id: 'ballot', label: t('navBallot'), icon: <BallotIcon /> },
+    { id: 'plan', label: t('navPlan'), icon: <PlanIcon /> },
+    { id: 'dates', label: t('navDates'), icon: <CalendarIcon /> },
+    { id: 'settings', label: t('navSettings'), icon: <SettingsIcon /> },
   ];
   return (
-    <nav className="bottom-nav" aria-label="Main">
+    <nav className="bottom-nav" aria-label={t('navMain')}>
       {items.map((item) => (
         <button
           key={item.id}
@@ -747,40 +750,40 @@ function SettingsView({
   return (
     <div className="settings">
       <header className="settings__header">
-        <button className="settings__back" onClick={onBack} aria-label="Go back to ballot">
+        <button className="settings__back" onClick={onBack} aria-label={t('goBackToBallot')}>
           <ChevronLeftIcon />
-          <span>Back to ballot</span>
+          <span>{t('backToBallot')}</span>
         </button>
-        <h1 ref={headingRef} tabIndex={-1} className="settings__title">Settings</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="settings__title">{t('settings')}</h1>
       </header>
 
       <main className="settings__content">
         <section className="settings__section">
-          <h2 className="settings__section-title">Your Privacy</h2>
+          <h2 className="settings__section-title">{t('yourPrivacy')}</h2>
           <div className="settings__card">
             <div className="settings__privacy-icon">
               <LockIcon />
             </div>
-            <h3 className="settings__card-title">Everything stays on your device</h3>
+            <h3 className="settings__card-title">{t('everythingStays')}</h3>
             <p className="settings__card-desc">
-              Your address, your picks, and how you're leaning — all stored only on this phone or computer. No account, no sign-up, no tracking cookies.{COUNTING_ON ? ' We count page visits, and that count never includes your address or picks.' : ' Nothing is sent to any server.'}
+              {t(COUNTING_ON ? 'privacyDetailCounting' : 'privacyDetail')}
             </p>
             <p className="settings__card-desc">
-              Share this link with friends — each device is completely independent.
+              {t('shareIndependent')}
             </p>
           </div>
         </section>
 
         <section className="settings__section" aria-labelledby="settings-trust">
-          <h2 id="settings-trust" className="settings__section-title">Corrections and changes</h2>
+          <h2 id="settings-trust" className="settings__section-title">{t('trustTitle')}</h2>
           <div className="settings__card">
             <p className="settings__card-desc">
-              Ballot data last verified {DATA_PROVENANCE.lastVerifiedLabel}. If something is wrong, missing, or reads as one-sided, tell us with a source and we will fix it.
+              {t('trustDesc', { date: DATA_PROVENANCE.lastVerifiedLabel })}
             </p>
             <a className="btn btn--secondary btn--full" href={correctionUrl()} target="_blank" rel="noopener noreferrer">
-              Report a correction
+              {t('reportCorrection')}
             </a>
-            <h3 className="settings__card-title settings__changes-title">What changed</h3>
+            <h3 className="settings__card-title settings__changes-title">{t('whatChanged')}</h3>
             <ul className="settings__changes">
               {CHANGELOG.map((e) => (
                 <li key={e.date + e.text}>
@@ -793,38 +796,65 @@ function SettingsView({
         </section>
 
         <section className="settings__section">
-          <h2 className="settings__section-title">Your Data</h2>
+          <h2 className="settings__section-title">{t('language')}</h2>
+          <div className="settings__card">
+            <div className="settings__confirm-buttons" role="group" aria-label={t('language')}>
+              <button
+                type="button"
+                lang="en"
+                className={`btn ${LANG === 'en' ? 'btn--primary' : 'btn--secondary'}`}
+                aria-pressed={LANG === 'en'}
+                onClick={() => LANG !== 'en' && setLang('en')}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                lang="es"
+                className={`btn ${LANG === 'es' ? 'btn--primary' : 'btn--secondary'}`}
+                aria-pressed={LANG === 'es'}
+                onClick={() => LANG !== 'es' && setLang('es')}
+              >
+                Español
+              </button>
+            </div>
+            {LANG === 'es' && <p className="settings__card-desc">{t('contentInEnglish')}</p>}
+          </div>
+        </section>
+
+        <section className="settings__section">
+          <h2 className="settings__section-title">{t('yourData')}</h2>
           {hasAnyPicks ? (
             <div className="settings__card">
               {!showConfirm ? (
                 <>
                   <p className="settings__card-desc">
-                    Want to start fresh? This will clear your saved address and all your picks.
+                    {t('startFresh')}
                   </p>
                   <button
                     className="btn btn--secondary btn--full"
                     onClick={() => setShowConfirm(true)}
                   >
-                    Clear my picks
+                    {t('clearMyPicks')}
                   </button>
                 </>
               ) : (
                 <>
                   <p className="settings__card-desc settings__card-desc--warning">
-                    Are you sure? This will remove your address and all the candidates and measures you've marked.
+                    {t('areYouSure')}
                   </p>
                   <div className="settings__confirm-buttons">
                     <button
                       className="btn btn--secondary"
                       onClick={() => setShowConfirm(false)}
                     >
-                      Cancel
+                      {t('cancel')}
                     </button>
                     <button
                       className="btn btn--danger"
                       onClick={handleClear}
                     >
-                      Yes, clear everything
+                      {t('yesClear')}
                     </button>
                   </div>
                 </>
@@ -833,7 +863,7 @@ function SettingsView({
           ) : (
             <div className="settings__card">
               <p className="settings__card-desc">
-                You haven't saved any picks yet. When you mark candidates or measures, they'll be stored here on your device.
+                {t('noPicksYet')}
               </p>
             </div>
           )}
@@ -849,12 +879,12 @@ function DatesView({ onBack }: { onBack: () => void }) {
   return (
     <div className="dates">
       <header className="dates__header">
-        <button className="dates__back" onClick={onBack} aria-label="Go back to ballot">
+        <button className="dates__back" onClick={onBack} aria-label={t('goBackToBallot')}>
           <ChevronLeftIcon />
-          <span>Back to ballot</span>
+          <span>{t('backToBallot')}</span>
         </button>
-        <h1 ref={headingRef} tabIndex={-1} className="dates__title">Key Dates</h1>
-        <p className="dates__subtitle">From the NC State Board of Elections</p>
+        <h1 ref={headingRef} tabIndex={-1} className="dates__title">{t('keyDates')}</h1>
+        <p className="dates__subtitle">{t('fromNcsbe')}</p>
       </header>
 
       <main className="dates__content">
@@ -869,18 +899,18 @@ function DatesView({ onBack }: { onBack: () => void }) {
               className={`dates__item ${isPast ? 'dates__item--past' : ''} ${d.critical ? 'dates__item--critical' : ''}`}
             >
               <div className="dates__date">
-                <span className="dates__month">{formatShortDate(d.date).split(' ')[0]}</span>
-                <span className="dates__day">{formatShortDate(d.date).split(' ')[1]}</span>
+                <span className="dates__month">{dateParts(d.date).month}</span>
+                <span className="dates__day">{dateParts(d.date).day}</span>
               </div>
               <div className="dates__info">
-                <span className="dates__name">{d.name}</span>
+                <span className="dates__name">{deadlineName(d.name)}</span>
                 {d.hours && <span className="dates__hours">{d.hours}</span>}
                 {!isPast && (
                   <span className={`dates__countdown ${isSoon ? 'dates__countdown--soon' : ''}`}>
                     {formatDaysShort(days)}
                   </span>
                 )}
-                {isPast && <span className="dates__countdown">Passed</span>}
+                {isPast && <span className="dates__countdown">{t('passed')}</span>}
               </div>
             </div>
           );
@@ -909,8 +939,8 @@ function MeasureCard({
   const isBond = measure.type === 'bond';
   const civic = explainerForMeasure(measure.id);
   const cases = pairedArguments(civic);
-  const yesLabel = isBond ? 'A yes vote' : 'A for vote';
-  const noLabel = isBond ? 'A no vote' : 'An against vote';
+  const yesLabel = isBond ? t('yesVote') : t('forVote');
+  const noLabel = isBond ? t('noVote') : t('againstVote');
   const titleId = `measure-${measure.id}`;
 
   const handlePick = (leaning: MeasurePick['leaning']) => {
@@ -939,7 +969,7 @@ function MeasureCard({
         )}
       </div>
       <p className="measure__title-source">
-        Title as printed on the{' '}
+        {t('titleAsPrinted')}{' '}
         <a href={MECKLENBURG_SAMPLE_BALLOT.url} target="_blank" rel="noopener noreferrer">
           {MECKLENBURG_SAMPLE_BALLOT.title}
         </a>
@@ -967,10 +997,10 @@ function MeasureCard({
 
       {cases && (
         <div className="measure__cases">
-          {cases.draft && <p className="measure__draft">Draft for review</p>}
-          <h5 className="measure__kicker">Each side&apos;s case</h5>
+          {cases.draft && <p className="measure__draft">{t('draftForReview')}</p>}
+          <h5 className="measure__kicker">{t('eachSidesCase')}</h5>
           <section className="measure__case">
-            <h5 className="measure__case-label">Case for</h5>
+            <h5 className="measure__case-label">{t('caseFor')}</h5>
             {cases.for.map((claim) => (
               <p key={claim.text} className="measure__claim">
                 {claim.text}{' '}
@@ -981,7 +1011,7 @@ function MeasureCard({
             ))}
           </section>
           <section className="measure__case">
-            <h5 className="measure__case-label">Case against</h5>
+            <h5 className="measure__case-label">{t('caseAgainst')}</h5>
             {cases.against.map((claim) => (
               <p key={claim.text} className="measure__claim">
                 {claim.text}{' '}
@@ -996,7 +1026,7 @@ function MeasureCard({
 
       {civic && civic.localImpact.length > 0 && (
         <>
-          <h5 className="measure__kicker">Easy to miss</h5>
+          <h5 className="measure__kicker">{t('easyToMiss')}</h5>
           <ul className="measure__impact">
             {civic.localImpact.map((item) => (
               <li key={item}>{item}</li>
@@ -1010,13 +1040,13 @@ function MeasureCard({
       )}
 
       {measure.estimatedTaxImpact && (
-        <p className="measure__tax">Estimated tax impact: {measure.estimatedTaxImpact}</p>
+        <p className="measure__tax">{t('estimatedTax')} {measure.estimatedTaxImpact}</p>
       )}
 
       {civic?.projectListUrl && (
         <p className="measure__source-line">
           <a href={civic.projectListUrl} target="_blank" rel="noopener noreferrer">
-            City project list
+            {t('cityProjectList')}
           </a>
         </p>
       )}
@@ -1026,28 +1056,28 @@ function MeasureCard({
           <a href={civic.source.url} target="_blank" rel="noopener noreferrer">
             {civic.source.title}
           </a>
-          <span className="measure__checked">Checked {civic.lastChecked}</span>
+          <span className="measure__checked">{t('checkedOn', { date: civic.lastChecked })}</span>
         </p>
       )}
 
       <details className="measure__official">
-        <summary>Official ballot wording</summary>
+        <summary>{t('officialWording')}</summary>
         <p>{measure.ballotQuestion}</p>
       </details>
       <p className="measure__correction">
         <a href={correctionUrl(measure.shortTitle)} target="_blank" rel="noopener noreferrer">
-          See a mistake? Report a correction
+          {t('reportCorrectionLink')}
         </a>
       </p>
 
       <div className="measure__picks">
-        <span className="measure__picks-label" id={`${titleId}-lean`}>I&apos;m leaning:</span>
+        <span className="measure__picks-label" id={`${titleId}-lean`}>{t('leaning')}</span>
         <div className="measure__pick-buttons" role="group" aria-labelledby={`${titleId}-lean`}>
           {(['for', 'against'] as const).map((option) => {
             const isSelected = pick?.leaning === option;
             const label = isBond
-              ? (option === 'for' ? 'Yes' : 'No')
-              : (option === 'for' ? 'For' : 'Against');
+              ? (option === 'for' ? t('yes') : t('no'))
+              : (option === 'for' ? t('for') : t('against'));
             return (
               <button
                 key={option}
@@ -1066,7 +1096,7 @@ function MeasureCard({
             aria-pressed={pick?.leaning === 'undecided'}
             onClick={() => handlePick('undecided')}
           >
-            Not sure
+            {t('notSureShort')}
           </button>
         </div>
       </div>

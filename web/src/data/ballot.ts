@@ -15,6 +15,7 @@
 
 import { COUNTY_MECKLENBURG, inScope, scoped } from './jurisdiction';
 import type { BallotScope, Election } from './jurisdiction';
+import { LOCALE, t } from '../i18n';
 import { assertBallotFile, type BallotFile, type CandidateRecord, type DeadlineRecord, type MeasureRecord } from './ballotFile';
 
 export type { Position, Source } from './ballotFile';
@@ -246,28 +247,28 @@ export function getDaysUntil(dateString: string, now = new Date()): number {
 
 /** Deadline banner: "Passed", "Last day", "1 day left", "12 days left". */
 export function formatDaysLeft(days: number): string {
-  if (days < 0) return 'Passed';
-  if (days === 0) return 'Last day';
-  if (days === 1) return '1 day left';
-  return `${days} days left`;
+  if (days < 0) return t('passed');
+  if (days === 0) return t('lastDay');
+  if (days === 1) return t('oneDayLeft');
+  return t('daysLeft', { n: days });
 }
 
 /** Dates list: "Passed", "Today", "1 day", "12 days". */
 export function formatDaysShort(days: number): string {
-  if (days < 0) return 'Passed';
-  if (days === 0) return 'Today';
-  if (days === 1) return '1 day';
-  return `${days} days`;
+  if (days < 0) return t('passed');
+  if (days === 0) return t('today');
+  if (days === 1) return t('oneDay');
+  return t('nDays', { n: days });
 }
 
 /** Shown once Election Day is in the past. Factual; no results and no advice. */
 export function electionPassedNote(now = new Date()): string | null {
   if (getDaysUntil(ELECTION.date, now) >= 0) return null;
-  return `Election Day was ${formatDate(ELECTION.date)}. Official results are in a separate view. They are the board's totals, with no projection.`;
+  return t('electionPassed', { date: formatDate(ELECTION.date) });
 }
 
 export function formatDate(dateString: string): string {
-  return localDay(dateString).toLocaleDateString('en-US', {
+  return localDay(dateString).toLocaleDateString(LOCALE, {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -276,7 +277,16 @@ export function formatDate(dateString: string): string {
 }
 
 export function formatShortDate(dateString: string): string {
-  return localDay(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return localDay(dateString).toLocaleDateString(LOCALE, { month: 'short', day: 'numeric' });
+}
+
+/** Month and day as separate pieces, in the voter's language: { month: 'Oct', day: '9' }. */
+export function dateParts(dateString: string): { month: string; day: string } {
+  const d = localDay(dateString);
+  return {
+    month: d.toLocaleDateString(LOCALE, { month: 'short' }).replace('.', ''),
+    day: String(d.getDate()),
+  };
 }
 
 export function formatMoney(amount: number): string {
