@@ -15,7 +15,7 @@ export default function EmbedCard({ now = new Date() }: { now?: Date }) {
       <p className="embed__brand">votr · nonpartisan</p>
       <h1 id="embed-title" className="embed__title">See what&apos;s on your Mecklenburg ballot</h1>
       <p className="embed__text">
-        Every race and question, explained in plain words, with sources. VOTR never tells you how to vote.
+        Races and questions explained in plain words, with sources. VOTR never tells you how to vote.
       </p>
       <p className="embed__date" data-testid="embed-date">
         {next ? (

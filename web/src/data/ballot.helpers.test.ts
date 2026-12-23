@@ -141,7 +141,7 @@ describe('deadline and money formatting', () => {
     vi.setSystemTime(new Date(2026, 10, 15));
     expect(getDaysUntil('2026-11-03')).toBe(-12);
     expect(electionPassedNote()).toMatch(/Election Day was/);
-    expect(electionPassedNote()).toMatch(/Official results are in a separate view/);
+    expect(electionPassedNote()).toMatch(/the election board's totals/);
     expect(electionPassedNote()).not.toMatch(/winner|leading|projected/i);
     expect(getNextCriticalDeadline()).toBeNull();
   });

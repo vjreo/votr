@@ -109,7 +109,15 @@ export const en = {
   pickIssuesHelp: 'Pick the issues you care about and we’ll put the races that touch them up top.',
   pickMyIssues: 'Pick my issues',
   noIssueRaces: 'None of your issues map to a race on this ballot.',
-  issuesMethod: 'Picked by what each office handles, not by who is running. Every race is still below, in ballot order.',
+  issuesMethod: 'Picked by what each office handles, not by who is running. Every race VOTR covers is still below, in ballot order.',
+  oneRunning: '1 running',
+  manyRunning: '{n} running',
+  missingTitle: 'Your official ballot has more on it than this',
+  missingText: 'VOTR does not have at least {n} contests from your ballot yet.',
+  missingList: 'See what is missing',
+  missingSeats: '{n} seats',
+  missingSomeAreas: 'in some areas',
+  missingSample: 'Check your sample ballot with the state',
   compareSideBySide: 'Compare side by side',
   tapToMark: 'Tap a candidate to mark your leaning. Only you can see it.',
   forOrAgainst: 'For or against',
@@ -176,7 +184,10 @@ export const en = {
   today: 'Today',
   oneDay: '1 day',
   nDays: '{n} days',
-  electionPassed: "Election Day was {date}. Official results are in a separate view. They are the board's totals, with no projection.",
+  electionPassed: "Election Day was {date}. The results here are the election board's totals, with no projection.",
+  lookUpForResults: 'Look up your address to see the official results for your races.',
+  seeResults: 'See official results',
+  resultsShort: 'Results',
 
   // Measures
   officialWording: 'Official ballot wording',
@@ -232,6 +243,7 @@ export const en = {
 
   // Candidate
   backTo: 'Back to {office}',
+  comparisonOf: '{office} comparison',
   goBackTo: 'Go back to {office}',
   yourLeaningPrivate: 'Your leaning, private to this device',
   markPreference: 'Mark your preference for this candidate',
@@ -268,6 +280,7 @@ export const en = {
   // Share
   shareVotr: 'Share VOTR with a friend.',
   linkCopied: 'Link copied.',
+  shared: 'Shared.',
 
   // Errors
   screenError: 'This screen could not be shown',
@@ -382,7 +395,15 @@ export const es: Record<StringKey, string> = {
   pickMyIssues: 'Elegir mis temas',
   noIssueRaces: 'Ninguno de tus temas corresponde a una contienda de esta boleta.',
   issuesMethod:
-    'Elegidas según lo que hace cada cargo, no según quién se postula. Todas las contiendas siguen abajo, en el orden de la boleta.',
+    'Elegidas según lo que hace cada cargo, no según quién se postula. Todas las contiendas que cubre VOTR siguen abajo, en el orden de la boleta.',
+  oneRunning: '1 candidato',
+  manyRunning: '{n} candidatos',
+  missingTitle: 'Tu boleta oficial tiene más que esto',
+  missingText: 'A VOTR todavía le faltan al menos {n} contiendas de tu boleta.',
+  missingList: 'Ver lo que falta',
+  missingSeats: '{n} puestos',
+  missingSomeAreas: 'en algunas zonas',
+  missingSample: 'Consulta tu boleta de muestra con el estado',
   compareSideBySide: 'Comparar lado a lado',
   tapToMark: 'Toca un candidato para marcar tu inclinación. Solo tú puedes verla.',
   forOrAgainst: 'A favor o en contra',
@@ -446,7 +467,10 @@ export const es: Record<StringKey, string> = {
   today: 'Hoy',
   oneDay: '1 día',
   nDays: '{n} días',
-  electionPassed: 'El día de la elección fue el {date}. Los resultados oficiales están en otra vista. Son los totales de la junta, sin proyecciones.',
+  electionPassed: 'El día de la elección fue el {date}. Los resultados que mostramos son los totales de la junta electoral, sin proyecciones.',
+  lookUpForResults: 'Busca tu dirección para ver los resultados oficiales de tus contiendas.',
+  seeResults: 'Ver resultados oficiales',
+  resultsShort: 'Resultados',
 
   officialWording: 'Texto oficial de la boleta',
   leaning: 'Me inclino por:',
@@ -499,6 +523,7 @@ export const es: Record<StringKey, string> = {
   leanProbablyNot: 'Probablemente no',
 
   backTo: 'Volver a {office}',
+  comparisonOf: 'la comparación de {office}',
   goBackTo: 'Volver a {office}',
   yourLeaningPrivate: 'Tu inclinación, privada en este dispositivo',
   markPreference: 'Marca tu preferencia por este candidato',
@@ -534,6 +559,7 @@ export const es: Record<StringKey, string> = {
 
   shareVotr: 'Comparte VOTR con un amigo.',
   linkCopied: 'Enlace copiado.',
+  shared: 'Compartido.',
 
   screenError: 'No se pudo mostrar esta pantalla',
   screenErrorHelp: 'Vuelve a cargar la página. Si sigue pasando, borra los datos guardados en este dispositivo y empieza de nuevo.',
