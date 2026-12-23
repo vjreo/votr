@@ -23,15 +23,15 @@ export default function Explainer({ explainer, district }: Props) {
 
   return (
     <>
-    {explainer.hook && <p className="xpl__hook">{explainer.hook}</p>}
+    {explainer.hook && <p className="xpl__hook" lang="en">{explainer.hook}</p>}
     <details className="xpl">
       <summary className="xpl__summary">
         <span>
-          {explainer.oneLiner}{' '}
+          <span lang="en">{explainer.oneLiner}</span>{' '}
           <span className="xpl__more-label">{t('more')}</span>
         </span>
       </summary>
-      <div className="xpl__more">
+      <div className="xpl__more" lang="en">
         <ul>
           {explainer.localImpact.map((item) => (
             <li key={item}>{item}</li>

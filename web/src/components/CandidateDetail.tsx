@@ -57,8 +57,8 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
             {candidate.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
           </div>
           <h1 ref={headingRef} tabIndex={-1} className="detail__name">{candidate.name}</h1>
-          <p className="detail__party">{candidate.party}</p>
-          <p className="detail__office">
+          <p className="detail__party" lang="en">{candidate.party}</p>
+          <p className="detail__office" lang="en">
             <JargonText text={candidate.office} />
           </p>
         </div>
@@ -100,7 +100,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         {candidate.bio && (
           <section className="detail__section">
             <h2 className="detail__section-title">{t('about')}</h2>
-            <p className="detail__bio">
+            <p className="detail__bio" lang="en">
               <JargonText text={candidate.bio} />
             </p>
           </section>
@@ -113,8 +113,8 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
             <div className="detail__positions">
               {candidate.positions.map((pos, idx) => (
                 <div key={idx} className="detail__position">
-                  <h3 className="detail__position-issue">{pos.issueName}</h3>
-                  <p className="detail__position-stance">{pos.stance}</p>
+                  <h3 className="detail__position-issue" lang="en">{pos.issueName}</h3>
+                  <p className="detail__position-stance" lang="en">{pos.stance}</p>
                   {pos.source && (
                     <a
                       href={pos.source}
@@ -137,7 +137,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
             <div className="detail__empty">
               <div className="detail__empty-icon">📋</div>
               <h3 className="detail__empty-title">{t('noSourcedPositions')}</h3>
-              <p className="detail__empty-desc">
+              <p className="detail__empty-desc" lang="en">
                 {candidate.dataStatusNote || NO_PUBLIC_POSITIONS_NOTE}
               </p>
             </div>
@@ -157,7 +157,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
                   rel="noopener noreferrer"
                   className="detail__source"
                 >
-                  <span className="detail__source-title">{src.title}</span>
+                  <span className="detail__source-title" lang="en">{src.title}</span>
                   <ExternalLinkIcon />
                 </a>
               ))}
@@ -176,7 +176,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         {candidate.dataStatus === 'incomplete' && hasPositions && (
           <div className="detail__notice">
             <InfoIcon />
-            <p>
+            <p lang="en">
               {candidate.dataStatusNote || NO_PUBLIC_POSITIONS_NOTE}
             </p>
           </div>

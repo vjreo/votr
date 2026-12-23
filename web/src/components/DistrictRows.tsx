@@ -194,6 +194,7 @@ export function DistrictChips({ location }: { location: UserLocation }) {
               {hasExplainer ? (
                 <button
                   type="button"
+                  lang={unmatched ? undefined : 'en'}
                   className={`dchips__chip${unmatched ? ' dchips__chip--unmatched' : ''}`}
                   aria-expanded={open === row.key}
                   onClick={() => setOpen(open === row.key ? null : row.key)}

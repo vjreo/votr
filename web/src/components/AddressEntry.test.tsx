@@ -35,7 +35,7 @@ describe('AddressEntry', () => {
     vi.setSystemTime(new Date(2026, 10, 15));
     render(<AddressEntry onSubmit={vi.fn()} />);
     expect(screen.getByRole('status')).toHaveTextContent(/Tuesday, November 3, 2026/);
-    expect(screen.getByRole('status')).toHaveTextContent(/Official results are in a separate view/);
+    expect(screen.getByRole('status')).toHaveTextContent(/Look up your address to see the official results/);
     expect(document.querySelector('.entry__election-date')).toHaveTextContent('Tuesday, November 3, 2026');
   });
 
@@ -72,10 +72,25 @@ describe('AddressEntry', () => {
 
     await user.click(screen.getByRole('button', { name: 'Use my location' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Location is blocked/);
+    expect(screen.getByRole('button', { name: 'Use my location' })).toHaveFocus();
 
     await user.type(screen.getByLabelText(/Street address and ZIP/), '100 Main');
     await user.click(screen.getByRole('button', { name: 'Look up' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Unmatched: NC Senate');
+  });
+
+  it('returns to the address field, tied to the error, when a lookup fails', async () => {
+    const user = userEvent.setup();
+    lookupFromAddress.mockRejectedValue(new Error('No such address'));
+    render(<AddressEntry onSubmit={vi.fn()} />);
+    const input = screen.getByLabelText(/Street address and ZIP/);
+    await user.type(input, '1 Nowhere Rd');
+    await user.click(screen.getByRole('button', { name: 'Look up' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No such address');
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue('1 Nowhere Rd');
+    expect(input).toBeInvalid();
+    expect(input).toHaveAccessibleDescription('No such address');
   });
 
   it('lets the voter pick a district by hand', async () => {
@@ -83,6 +98,7 @@ describe('AddressEntry', () => {
     const onSubmit = vi.fn();
     render(<AddressEntry onSubmit={onSubmit} />);
     await user.click(screen.getByRole('button', { name: 'Pick my area by hand' }));
+    expect(screen.getByRole('heading', { name: 'Pick your area' })).toHaveFocus();
     await user.click(screen.getByLabelText('No'));
     await user.click(screen.getByRole('button', { name: /NC-8/ }));
     expect(onSubmit).toHaveBeenCalledWith(

@@ -2,7 +2,7 @@ import { getCandidatesForLocation, measuresForLocation } from '../data/ballot';
 
 type BallotLocation = Parameters<typeof getCandidatesForLocation>[0] & Parameters<typeof measuresForLocation>[0];
 
-const MEASURE_CONTEST: Record<string, string> = {
+export const MEASURE_CONTEST: Record<string, string> = {
   'nc-amend-photo-id-2026': 'CONSTITUTIONAL AMENDMENT - REQUIRE PHOTO ID FOR VOTING',
   'nc-amend-income-tax-2026': 'CONSTITUTIONAL AMENDMENT - MAXIMUM INCOME TAX RATE OF 3.5%',
   'nc-amend-property-tax-2026': 'CONSTITUTIONAL AMENDMENT - PROPERTY TAX LEVY LIMIT',

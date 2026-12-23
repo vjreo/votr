@@ -53,6 +53,19 @@ export interface MeasureRecord {
   sources: Source[];
 }
 
+/** A contest that is on voters' ballots but not in this pack yet. The ballot says so. */
+export interface NotCoveredRecord {
+  office: string;
+  /** Contests under this heading, e.g. 10 judge seats. */
+  seats: number;
+  /** Contest names as the state board prints them. */
+  contests: string[];
+  /** Only voters in this district have it. */
+  district?: { field: 'ncHouse' | 'commission'; id: string };
+  /** Only some areas have it, and the lookup cannot tell which. */
+  someAreas?: boolean;
+}
+
 export interface DeadlineRecord {
   electionId: string;
   name: string;
@@ -78,6 +91,7 @@ export interface BallotFile {
   deadlines: DeadlineRecord[];
   candidateGroups: { id: string; candidates: CandidateRecord[] }[];
   measures: MeasureRecord[];
+  notCovered?: NotCoveredRecord[];
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -205,6 +219,21 @@ export function validateBallotFile(raw: unknown): string[] {
       sources(m.sources, at);
       if (Array.isArray(m.sources) && m.sources.length === 0) fail(at, 'needs at least one source');
     });
+
+  if (raw.notCovered !== undefined) {
+    if (!Array.isArray(raw.notCovered)) fail('notCovered', 'must be a list');
+    else
+      raw.notCovered.forEach((n, i) => {
+        const at = `notCovered[${i}]`;
+        if (!isObj(n)) return fail(at, 'not an object');
+        if (!str(n.office)) fail(at, 'missing office');
+        if (!Number.isInteger(n.seats) || (n.seats as number) < 1) fail(at, 'seats must be a whole number of at least 1');
+        if (!Array.isArray(n.contests) || n.contests.length === 0 || !n.contests.every(str)) fail(at, 'needs the board contest names');
+        if (n.district !== undefined && (!isObj(n.district) || !['ncHouse', 'commission'].includes(n.district.field as string) || !str(n.district.id))) {
+          fail(at, 'district needs a field (ncHouse or commission) and an id');
+        }
+      });
+  }
 
   return errors;
 }

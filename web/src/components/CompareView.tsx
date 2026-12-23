@@ -74,9 +74,9 @@ export default function CompareView({ office, candidates, picks, onBack, onOpenC
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <polyline points="15 18 9 12 15 6" />
           </svg>
-          {t('yourBallot')}
+          {t('backTo', { office })}
         </button>
-        <h1 ref={headingRef} tabIndex={-1} className="compare__title">{office}</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="compare__title" lang="en">{office}</h1>
         <p className="compare__sub">
           {t('alphabetical')}
         </p>
@@ -93,6 +93,7 @@ export default function CompareView({ office, candidates, picks, onBack, onOpenC
                   ref={(el) => { tabRefs.current[i] = el; }}
                   type="button"
                   role="tab"
+                  lang="en"
                   id={`compare-tab-${issue.id}`}
                   aria-selected={selected}
                   aria-controls="compare-panel"
@@ -115,7 +116,7 @@ export default function CompareView({ office, candidates, picks, onBack, onOpenC
             ? { role: 'tabpanel', 'aria-labelledby': `compare-tab-${active?.id}` }
             : { 'aria-label': active?.name })}
         >
-          {issues.length === 1 && <h2 className="compare__issue">{active?.name}</h2>}
+          {issues.length === 1 && <h2 className="compare__issue" lang="en">{active?.name}</h2>}
           {candidates.map((c) => {
             const position = c.positions.find((p) => p.issueId === active?.id);
             const pick = picks.find((p) => p.candidateId === c.id);
@@ -125,15 +126,15 @@ export default function CompareView({ office, candidates, picks, onBack, onOpenC
                   <button type="button" className="compare__name" onClick={() => onOpenCandidate(c)}>
                     {c.name}
                   </button>
-                  <span className="compare__party">{c.party}</span>
+                  <span className="compare__party" lang="en">{c.party}</span>
                 </div>
                 {position ? (
                   <>
-                    <p className="compare__stance">{position.stance}</p>
+                    <p className="compare__stance" lang="en">{position.stance}</p>
                     {position.source && (
                       <p className="compare__source">
                         {t('sourceColon')}{' '}
-                        <a href={position.source} target="_blank" rel="noopener noreferrer">
+                        <a lang="en" href={position.source} target="_blank" rel="noopener noreferrer">
                           {sourceTitle(c, position.source)}
                         </a>
                       </p>

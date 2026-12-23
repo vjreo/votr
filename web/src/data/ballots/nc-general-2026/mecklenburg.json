@@ -58,6 +58,202 @@
       "critical": false
     }
   ],
+  "notCovered": [
+    {
+      "office": "NC District Court Judge, District 26",
+      "seats": 10,
+      "contests": [
+        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 06 (UNEXPIRED) (VOTE FOR 1)",
+        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 13 (VOTE FOR 1)",
+        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 14 (VOTE FOR 1)",
+        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 15 (VOTE FOR 1)",
+        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 16 (VOTE FOR 1)",
+        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 17 (VOTE FOR 1)",
+        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 18 (VOTE FOR 1)",
+        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 19 (VOTE FOR 1)",
+        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 20 (VOTE FOR 1)",
+        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 21 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "NC Superior Court Judge",
+      "seats": 1,
+      "someAreas": true,
+      "contests": [
+        "NC SUPERIOR COURT JUDGE DISTRICT 26C SEAT 01 (VOTE FOR 1)",
+        "NC SUPERIOR COURT JUDGE DISTRICT 26F SEAT 01 (VOTE FOR 1)",
+        "NC SUPERIOR COURT JUDGE DISTRICT 26H SEAT 01 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "NC House District 92",
+      "seats": 1,
+      "district": {
+        "field": "ncHouse",
+        "id": "92"
+      },
+      "contests": [
+        "NC HOUSE OF REPRESENTATIVES DISTRICT 092 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "NC House District 99",
+      "seats": 1,
+      "district": {
+        "field": "ncHouse",
+        "id": "99"
+      },
+      "contests": [
+        "NC HOUSE OF REPRESENTATIVES DISTRICT 099 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "NC House District 100",
+      "seats": 1,
+      "district": {
+        "field": "ncHouse",
+        "id": "100"
+      },
+      "contests": [
+        "NC HOUSE OF REPRESENTATIVES DISTRICT 100 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "NC House District 101",
+      "seats": 1,
+      "district": {
+        "field": "ncHouse",
+        "id": "101"
+      },
+      "contests": [
+        "NC HOUSE OF REPRESENTATIVES DISTRICT 101 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "NC House District 102",
+      "seats": 1,
+      "district": {
+        "field": "ncHouse",
+        "id": "102"
+      },
+      "contests": [
+        "NC HOUSE OF REPRESENTATIVES DISTRICT 102 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "NC House District 103",
+      "seats": 1,
+      "district": {
+        "field": "ncHouse",
+        "id": "103"
+      },
+      "contests": [
+        "NC HOUSE OF REPRESENTATIVES DISTRICT 103 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "NC House District 106",
+      "seats": 1,
+      "district": {
+        "field": "ncHouse",
+        "id": "106"
+      },
+      "contests": [
+        "NC HOUSE OF REPRESENTATIVES DISTRICT 106 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "NC House District 107",
+      "seats": 1,
+      "district": {
+        "field": "ncHouse",
+        "id": "107"
+      },
+      "contests": [
+        "NC HOUSE OF REPRESENTATIVES DISTRICT 107 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "NC House District 112",
+      "seats": 1,
+      "district": {
+        "field": "ncHouse",
+        "id": "112"
+      },
+      "contests": [
+        "NC HOUSE OF REPRESENTATIVES DISTRICT 112 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "Mecklenburg Commission District 1",
+      "seats": 1,
+      "district": {
+        "field": "commission",
+        "id": "1"
+      },
+      "contests": [
+        "MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 01 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "Mecklenburg Commission District 3",
+      "seats": 1,
+      "district": {
+        "field": "commission",
+        "id": "3"
+      },
+      "contests": [
+        "MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 03 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "Mecklenburg Commission District 4",
+      "seats": 1,
+      "district": {
+        "field": "commission",
+        "id": "4"
+      },
+      "contests": [
+        "MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 04 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "Mecklenburg Commission District 5",
+      "seats": 1,
+      "district": {
+        "field": "commission",
+        "id": "5"
+      },
+      "contests": [
+        "MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 05 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "Mecklenburg Commission District 6",
+      "seats": 1,
+      "district": {
+        "field": "commission",
+        "id": "6"
+      },
+      "contests": [
+        "MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 06 (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "Mecklenburg Clerk of Superior Court",
+      "seats": 1,
+      "contests": [
+        "MECKLENBURG COUNTY CLERK OF SUPERIOR COURT (VOTE FOR 1)"
+      ]
+    },
+    {
+      "office": "Mecklenburg Soil and Water Conservation District Supervisor",
+      "seats": 1,
+      "contests": [
+        "MECKLENBURG SOIL AND WATER CONSERVATION DISTRICT SUPERVISOR (VOTE FOR 2)"
+      ]
+    }
+  ],
   "candidateGroups": [
     {
       "id": "us-senate",

@@ -201,6 +201,41 @@ export function measuresForLocation(location: {
   };
 }
 
+export interface MissingContest {
+  office: string;
+  seats: number;
+  /** True when only some voters have it and we cannot tell if this one does. */
+  someAreas: boolean;
+}
+
+/**
+ * Contests on this voter's official ballot that VOTR does not have yet.
+ * `atLeast` counts only the ones we know are on it.
+ */
+export function notCoveredForLocation(location: {
+  countyId?: string;
+  ncHouse?: string;
+  commission?: string;
+}): { contests: MissingContest[]; atLeast: number } {
+  const contests: MissingContest[] = [];
+  const unknown = { ncHouse: 'NC House', commission: 'Mecklenburg County Commission' };
+  const listed = new Set<string>();
+  for (const n of packFor(location.countyId)?.file.notCovered ?? []) {
+    if (n.district) {
+      const mine = location[n.district.field];
+      if (!mine) {
+        const office = unknown[n.district.field];
+        if (!listed.has(office)) contests.push({ office, seats: 1, someAreas: true });
+        listed.add(office);
+        continue;
+      }
+      if (mine !== n.district.id) continue;
+    }
+    contests.push({ office: n.office, seats: n.seats, someAreas: !!n.someAreas });
+  }
+  return { contests, atLeast: contests.reduce((sum, c) => sum + (c.someAreas ? 0 : c.seats), 0) };
+}
+
 const NAME_SUFFIXES = new Set(['JR', 'SR', 'II', 'III', 'IV', 'V']);
 
 /** Surname for neutral A–Z order. Ignores Jr., Sr., and roman-numeral suffixes. */

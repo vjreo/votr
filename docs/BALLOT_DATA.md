@@ -21,6 +21,7 @@ The build bundles every pack. `web/src/data/ballot.ts` loads the packs, checks e
 | `deadlines` | Dates before Election Day: `electionId`, `name`, `date`, optional `hours`, `critical`. Don't list Election Day. It comes from `election`. |
 | `candidateGroups` | Races grouped by role. Group ids are the same in every county: `us-senate`, `state-supreme-court`, `state-court-of-appeals`, `us-house-<state>-<n>`, `state-legislature`, `local`. |
 | `measures` | Amendments and bonds. `ballotQuestion` is the board's wording, word for word. `jurisdictionId` is whoever put the measure on the ballot (the state, county or city). |
+| `notCovered` | Optional. Contests on the official ballot that this pack does not have yet: `office`, `seats`, `contests` (the board's names), and `district` or `someAreas` when only some voters have it. The ballot and the plan list them for the voter. Remove an entry when you add its race. |
 
 Candidates carry `id`, `name`, `party`, `office`, `officeLevel`, `district`, `positions` (each with an https `source`), `sources` and `dataStatus`. The lookup filters by `office`. A U.S. House race is `U.S. House NC-12`, a state senate race starts with `NC Senate` and a county commission race contains `Commission District`. Those strings must match what the district maps return.
 
