@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { UserLocation } from '../utils/storage';
 import { DATA_PROVENANCE, ELECTION, NC_VOTER_SEARCH_URL, OFFICIAL_SOURCES, electionPassedNote, formatDate } from '../data/ballot';
 import ShareVotr from './ShareVotr';
 import DistrictRows from './DistrictRows';
+import { go, up, useRoute } from '../utils/route';
 import { COUNTING_ON } from '../pwa/pageCount';
 import {
   DISTRICTS_ATTRIBUTION,
@@ -18,6 +19,8 @@ import { electionName } from '../i18n/content';
 
 interface Props {
   onSubmit: (location: UserLocation) => void;
+  /** Focus the heading on arrival, when the voter came from another step. */
+  takeFocus?: boolean;
 }
 
 type Step = 'home' | 'result' | 'manual' | 'about';
@@ -42,12 +45,14 @@ export function geoErrorMessage(err: unknown): string {
   return t('geoFailed');
 }
 
-export default function AddressEntry({ onSubmit }: Props) {
-  const [step, setStep] = useState<Step>('home');
+export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
+  const { screen } = useRoute();
   const [address, setAddress] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<LookupResult | null>(null);
+  const step: Step =
+    screen === '#/area' ? 'manual' : screen === '#/sources' ? 'about' : screen === '#/districts' && result ? 'result' : 'home';
   const [isCharlotte, setIsCharlotte] = useState(true);
   const [status, setStatus] = useState('');
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
@@ -55,6 +60,11 @@ export default function AddressEntry({ onSubmit }: Props) {
   const [activeIndex, setActiveIndex] = useState(-1);
   const listId = useId();
   const suggestGen = useRef(0);
+  const busyRef = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const shownStep = useRef<Step | null>(null);
+  const errorId = useId();
   const searchWrapRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -74,6 +84,14 @@ export default function AddressEntry({ onSubmit }: Props) {
     };
   }, []);
 
+  // Each step after the first screen starts on its own heading.
+  useLayoutEffect(() => {
+    if (shownStep.current === step) return;
+    const first = shownStep.current === null;
+    shownStep.current = step;
+    if (!first || takeFocus) headingRef.current?.focus();
+  }, [step, takeFocus]);
+
   const showResult = (next: LookupResult) => {
     // Every district matched: go straight to the ballot, where the
     // districts show as chips. Only a partial match stops here to say so.
@@ -86,11 +104,14 @@ export default function AddressEntry({ onSubmit }: Props) {
     setError(null);
     setSuggestions([]);
     setOpenSuggest(false);
-    setStep('result');
+    go('#/districts');
     setStatus(t('districtsFound'));
   };
 
-  const runLookup = async (fn: () => Promise<LookupResult>, pending: string) => {
+  const runLookup = async (fn: () => Promise<LookupResult>, pending: string, onFail?: () => void) => {
+    // The controls stay enabled so focus is not lost; a second press does nothing.
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
     setStatus(pending);
@@ -99,7 +120,12 @@ export default function AddressEntry({ onSubmit }: Props) {
     } catch (err) {
       setError(geoErrorMessage(err));
       setStatus('');
+      suggestGen.current++;
+      setSuggestions([]);
+      setOpenSuggest(false);
+      onFail?.();
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   };
@@ -108,7 +134,7 @@ export default function AddressEntry({ onSubmit }: Props) {
 
   const lookupTyped = (value: string) => {
     if (!value.trim()) return;
-    return runLookup(() => lookupFromAddress(value.trim()), t('lookingUpAddress'));
+    return runLookup(() => lookupFromAddress(value.trim()), t('lookingUpAddress'), () => inputRef.current?.focus());
   };
 
   const handleAddress = (e: React.FormEvent) => {
@@ -154,7 +180,7 @@ export default function AddressEntry({ onSubmit }: Props) {
 
   const goHome = () => {
     setError(null);
-    setStep('home');
+    up('');
   };
 
   const compactFooter = step !== 'about';
@@ -187,7 +213,7 @@ export default function AddressEntry({ onSubmit }: Props) {
                   {t('langSwitch')}
                 </button>
               </div>
-              <h1 className="entry__title entry__title--hero">{t('heroTitle')}</h1>
+              <h1 ref={headingRef} tabIndex={-1} className="entry__title entry__title--hero">{t('heroTitle')}</h1>
               <p className="entry__aside">{t('heroAside')}</p>
               <p className="entry__lede">
                 {t('heroLede')}
@@ -207,7 +233,7 @@ export default function AddressEntry({ onSubmit }: Props) {
                     type="button"
                     className="entry__icon-btn"
                     onClick={handleLocation}
-                    disabled={busy}
+                    aria-disabled={busy}
                     aria-label={t('useMyLocation')}
                   >
                     <PinIcon />
@@ -217,6 +243,7 @@ export default function AddressEntry({ onSubmit }: Props) {
                   </label>
                   <input
                     id="address"
+                    ref={inputRef}
                     type="text"
                     role="combobox"
                     value={address}
@@ -247,7 +274,9 @@ export default function AddressEntry({ onSubmit }: Props) {
                     autoCorrect="off"
                     autoCapitalize="off"
                     spellCheck={false}
-                    disabled={busy}
+                    readOnly={busy}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? errorId : undefined}
                     aria-autocomplete="list"
                     aria-expanded={openSuggest && suggestions.length > 0}
                     aria-haspopup="listbox"
@@ -259,7 +288,8 @@ export default function AddressEntry({ onSubmit }: Props) {
                   <button
                     type="submit"
                     className="entry__icon-btn entry__icon-btn--go"
-                    disabled={busy || !address.trim()}
+                    disabled={!address.trim()}
+                    aria-disabled={busy || !address.trim()}
                     aria-label={t('lookUp')}
                   >
                     <ArrowIcon />
@@ -298,7 +328,7 @@ export default function AddressEntry({ onSubmit }: Props) {
               </p>
 
               {error && (
-                <p className="entry__error" role="alert">{error}</p>
+                <p id={errorId} className="entry__error" role="alert">{error}</p>
               )}
               <p className="visually-hidden" aria-live="polite">{status}</p>
 
@@ -307,9 +337,8 @@ export default function AddressEntry({ onSubmit }: Props) {
                 className="entry__text-link"
                 onClick={() => {
                   setError(null);
-                  setStep('manual');
+                  go('#/area');
                 }}
-                disabled={busy}
               >
                 {t('pickByHand')}
               </button>
@@ -320,7 +349,7 @@ export default function AddressEntry({ onSubmit }: Props) {
                   <span className="entry__election-name">{electionName(ELECTION)}</span>
                   <span className="entry__election-date">{formatDate(ELECTION.date)}</span>
                   {passedNote && (
-                    <p className="entry__passed" role="status">{passedNote}</p>
+                    <p className="entry__passed" role="status">{passedNote} {t('lookUpForResults')}</p>
                   )}
                 </div>
               </section>
@@ -330,7 +359,7 @@ export default function AddressEntry({ onSubmit }: Props) {
 
         {step === 'result' && result && (
           <main id="main-content" className="entry__result">
-            <h1 className="entry__title">{t('yourDistricts')}</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="entry__title">{t('yourDistricts')}</h1>
             <p className="entry__result-address">{result.location.address}</p>
             <DistrictRows location={result.location} />
             {result.unmatched.length > 0 && (
@@ -350,7 +379,7 @@ export default function AddressEntry({ onSubmit }: Props) {
               className="entry__text-link"
               onClick={() => {
                 setResult(null);
-                setStep('manual');
+                go('#/area', { replace: true });
               }}
             >
               {t('change')}
@@ -361,7 +390,7 @@ export default function AddressEntry({ onSubmit }: Props) {
 
         {step === 'manual' && (
           <main id="main-content" className="entry__districts">
-            <h1 className="entry__title">{t('pickYourArea')}</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="entry__title">{t('pickYourArea')}</h1>
             <p className="entry__district-help">
               {t('notSure')}{' '}
               <a href={NC_VOTER_SEARCH_URL} target="_blank" rel="noopener noreferrer">
@@ -413,7 +442,7 @@ export default function AddressEntry({ onSubmit }: Props) {
 
         {step === 'about' && (
           <main id="main-content" className="entry__about">
-            <h1 className="entry__title">{t('aboutSources')}</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="entry__title">{t('aboutSources')}</h1>
             <p>
               {t('aboutNonpartisan')}
             </p>
@@ -421,7 +450,7 @@ export default function AddressEntry({ onSubmit }: Props) {
               {t(COUNTING_ON ? 'privacyLineCounting' : 'privacyLine')}
             </p>
             <h2 className="entry__about-h">{t('mapsAddresses')}</h2>
-            <p>{DISTRICTS_ATTRIBUTION.summary}</p>
+            <p lang="en">{DISTRICTS_ATTRIBUTION.summary}</p>
             <p>{t('lastChecked', { date: DISTRICTS_ATTRIBUTION.lastCheckedLabel })}</p>
             <h2 className="entry__about-h">{t('ballotData')}</h2>
             <p>
@@ -446,7 +475,7 @@ export default function AddressEntry({ onSubmit }: Props) {
           <footer className="entry__footer">
             <p className="entry__tagline">{t('neverTellYou')}</p>
             <p className="entry__footer-links">
-              <button type="button" className="entry__footer-link" onClick={() => setStep('about')}>
+              <button type="button" className="entry__footer-link" onClick={() => go('#/sources')}>
                 {t('sources')}
               </button>
               <a
@@ -668,7 +697,8 @@ export default function AddressEntry({ onSubmit }: Props) {
           color: var(--color-text-inverse);
         }
 
-        .entry__icon-btn:disabled {
+        .entry__icon-btn:disabled,
+        .entry__icon-btn[aria-disabled='true'] {
           opacity: 0.45;
         }
 

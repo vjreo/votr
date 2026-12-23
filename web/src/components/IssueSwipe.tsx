@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { ISSUES } from '../data/issues';
 import './IssueSwipe.css';
 import { t } from '../i18n';
@@ -7,6 +7,8 @@ interface Props {
   /** Issues kept last time, shown as already chosen when editing. */
   initial: string[] | null;
   onDone: (issues: string[]) => void;
+  /** Focus the heading on arrival, when the voter came from another step. */
+  takeFocus?: boolean;
 }
 
 const SWIPE_PX = 90;
@@ -16,7 +18,7 @@ const TONES = ['brand', 'midnight', 'mint', 'paper', 'peach'] as const;
  * Issues-first start: one topic at a time, keep it or skip it.
  * Topics only, never positions. Picks stay on this device.
  */
-export default function IssueSwipe({ initial, onDone }: Props) {
+export default function IssueSwipe({ initial, onDone, takeFocus = false }: Props) {
   const [index, setIndex] = useState(0);
   const [kept, setKept] = useState<string[]>([]);
   const [dragX, setDragX] = useState(0);
@@ -25,6 +27,18 @@ export default function IssueSwipe({ initial, onDone }: Props) {
   const done = index >= ISSUES.length;
   const issue = ISSUES[Math.min(index, ISSUES.length - 1)];
   const tone = TONES[index % TONES.length];
+
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const wasDone = useRef(done);
+  useLayoutEffect(() => {
+    if (takeFocus) headingRef.current?.focus({ preventScroll: true });
+  }, [takeFocus]);
+  // The answer buttons go away with the last card, and come back on Start over.
+  useLayoutEffect(() => {
+    if (wasDone.current === done) return;
+    wasDone.current = done;
+    headingRef.current?.focus({ preventScroll: true });
+  }, [done]);
 
   const answer = (keep: boolean) => {
     if (done) return;
@@ -63,7 +77,7 @@ export default function IssueSwipe({ initial, onDone }: Props) {
 
         {!done && (
           <main className="issues__main">
-            <h1 className="issues__title">{t('issuesTitle')}</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="issues__title">{t('issuesTitle')}</h1>
             <p className="issues__lede">
               {t('issuesLede')}
             </p>
@@ -114,8 +128,8 @@ export default function IssueSwipe({ initial, onDone }: Props) {
 
         {done && (
           <main className="issues__main">
-            <div className="issues__summary" role="status">
-              <h1 className="issues__summary-title">
+            <div className="issues__summary">
+              <h1 ref={headingRef} tabIndex={-1} className="issues__summary-title">
                 {keptNames.length === 0
                   ? t('nothingKept')
                   : keptNames.length === 1

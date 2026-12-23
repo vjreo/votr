@@ -38,6 +38,8 @@ import './YourBallot.css';
 import { LANG, setLang, t } from '../i18n';
 import { deadlineName, electionName } from '../i18n/content';
 import { CHANGELOG, correctionUrl, formatChangelogDate } from '../data/trust';
+import { go, routeParts, up, useRoute } from '../utils/route';
+import MissingContests from './MissingContests';
 import { COUNTING_ON } from '../pwa/pageCount';
 
 interface Props {
@@ -51,6 +53,8 @@ interface Props {
   onCandidatePick: (candidateId: string, leaning: CandidatePick['leaning'] | null) => void;
   onMeasurePick: (measureId: string, leaning: MeasurePick['leaning'] | null) => void;
   onClearAll: () => void;
+  /** Focus the heading on arrival, when the voter came from another step. */
+  takeFocus?: boolean;
 }
 
 const LEVEL_CONFIG: Record<string, { label: string; short: string; order: number }> = {
@@ -107,23 +111,28 @@ export default function YourBallot({
   onCandidatePick,
   onMeasurePick,
   onClearAll,
+  takeFocus = false,
 }: Props) {
-  const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
-  const [compareOffice, setCompareOffice] = useState<string | null>(null);
-  const [view, setView] = useState<View>('ballot');
-  /** The race or question shown on its own screen, and the order Next follows. */
-  const [openKey, setOpenKey] = useState<string | null>(null);
-  const [queue, setQueue] = useState<string[] | null>(null);
+  const { screen, queued } = useRoute();
   const returnFocusId = useRef<string | null>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const focusedScreen = useRef<string | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [view, selectedCandidate, compareOffice, openKey]);
+  }, [screen]);
 
   useLayoutEffect(() => {
-    if (selectedCandidate || compareOffice || openKey || view !== 'ballot') return;
+    const first = focusedScreen.current === null;
+    if (focusedScreen.current === screen) return;
+    focusedScreen.current = screen;
+    // The list. Every other screen focuses its own heading.
+    if (!titleRef.current) return;
     const id = returnFocusId.current;
-    if (!id) return;
+    if (!id) {
+      if (!first || takeFocus) titleRef.current.focus({ preventScroll: true });
+      return;
+    }
     returnFocusId.current = null;
     const focusTarget = () => {
       const node = document.getElementById(id);
@@ -139,7 +148,7 @@ export default function YourBallot({
     // after this layout effect, so restore the trigger once more.
     const timer = window.setTimeout(focusTarget, 0);
     return () => window.clearTimeout(timer);
-  }, [view, selectedCandidate, compareOffice, openKey]);
+  }, [screen, takeFocus]);
 
   const candidates = getCandidatesForLocation(location);
   const contestGroups = groupCandidates(candidates);
@@ -198,7 +207,7 @@ export default function YourBallot({
         key: raceKey(contest.office),
         section: `section-${g.level}`,
         label: contest.office,
-        meta: contest.candidates.length === 1 ? '1 running' : `${contest.candidates.length} running`,
+        meta: contest.candidates.length === 1 ? t('oneRunning') : t('manyRunning', { n: contest.candidates.length }),
         status: statusOf(contest),
         contest,
       }))
@@ -224,73 +233,75 @@ export default function YourBallot({
   const sortedKeys = sortedByIssue.map((item) =>
     item.kind === 'office' ? raceKey(item.key) : measureKey(item.key)
   );
-  const openItem = (key: string, order: string[] | null = null) => {
-    returnFocusId.current = rowId(key);
-    setQueue(order);
-    setOpenKey(key);
-  };
+  // Which screen the URL names. A race that is not on this ballot falls back to the list.
+  const [area, slug, ...rest] = routeParts(screen);
+  const view: View = VIEWS.find((v) => v === area) ?? 'ballot';
+  const current = area === 'race' ? items.find((i) => rowId(i.key) === `row-${slug}`) : undefined;
+  const contest = current?.contest;
+  const comparing = !!contest && rest[0] === 'compare' && canCompare(contest.candidates);
+  const candidateId = rest[rest.length - 2] === 'candidate' ? rest[rest.length - 1] : null;
+  const selectedCandidate = contest?.candidates.find((c) => c.id === candidateId);
 
-  const openCandidate = (candidate: Candidate, focusId?: string) => {
-    if (focusId) returnFocusId.current = focusId;
-    setSelectedCandidate(candidate);
+  const raceScreen = current ? itemScreen(current.key) : '';
+  const candidateParent = comparing ? `${raceScreen}/compare` : raceScreen;
+  const openItem = (key: string, inQueue = false) => {
+    returnFocusId.current = rowId(key);
+    go(itemScreen(key), { queued: inQueue });
   };
+  const openCandidate = (candidate: Candidate) =>
+    go(`${candidateParent}/candidate/${encodeURIComponent(candidate.id)}`, { queued });
 
   if (selectedCandidate) {
-    const pick = getCandidatePick(selectedCandidate.id);
     return (
       <CandidateDetail
         candidate={selectedCandidate}
-        pick={pick}
+        pick={getCandidatePick(selectedCandidate.id)}
         location={location}
-        onBack={() => setSelectedCandidate(null)}
+        onBack={() => up(candidateParent)}
         onPick={(leaning) => onCandidatePick(selectedCandidate.id, leaning)}
-        backTo={compareOffice ? `${compareOffice} comparison` : 'ballot'}
+        backTo={comparing ? t('comparisonOf', { office: contest!.office }) : contest!.office}
       />
     );
   }
 
-  if (compareOffice) {
-    const contest = contestGroups.flatMap((g) => g.contests).find((c) => c.office === compareOffice);
-    if (contest) {
-      return (
-        <CompareView
-          office={contest.office}
-          candidates={contest.candidates}
-          picks={candidatePicks}
-          onBack={() => setCompareOffice(null)}
-          onOpenCandidate={(c) => openCandidate(c)}
-        />
-      );
-    }
+  if (comparing) {
+    return (
+      <CompareView
+        office={contest.office}
+        candidates={contest.candidates}
+        picks={candidatePicks}
+        onBack={() => up(raceScreen)}
+        onOpenCandidate={openCandidate}
+      />
+    );
   }
 
   if (view === 'results') {
-    return <ResultsView location={location} onBack={() => setView('ballot')} />;
+    return <ResultsView location={location} onBack={() => up('')} />;
   }
 
   const nav = (
     <BottomNav
       view={view}
       onSelect={(next) => {
-        setOpenKey(null);
-        setQueue(null);
         returnFocusId.current = next === 'ballot' ? null : `nav-${next}`;
-        setView(next);
+        if (next === 'ballot') up('');
+        else if (next !== view) go(`#/${next}`);
       }}
     />
   );
 
-  const current = openKey && view === 'ballot' ? items.find((i) => i.key === openKey) : undefined;
   if (current) {
-    const order = queue ?? items.map((i) => i.key);
+    const inQueue = queued && sortedKeys.includes(current.key);
+    const order = inQueue ? sortedKeys : items.map((i) => i.key);
     const at = order.indexOf(current.key);
     const nextKey = at >= 0 && at < order.length - 1 ? order[at + 1] : null;
     const prevKey = at > 0 ? order[at - 1] : null;
     const close = () => {
       returnFocusId.current = rowId(current.key);
-      setOpenKey(null);
-      setQueue(null);
+      up('');
     };
+    const step = (key: string) => go(itemScreen(key), { replace: true, queued: inQueue });
     return (
       <div className="item with-nav">
         <header className="item__top">
@@ -298,7 +309,7 @@ export default function YourBallot({
             <ChevronLeftIcon /> {t('yourBallot')}
           </button>
           <span className="item__count">
-            {queue ? t('yourIssues') : t('ballotWord')} · {t('itemCount', { n: at + 1, total: order.length })}
+            {inQueue ? t('yourIssues') : t('ballotWord')} · {t('itemCount', { n: at + 1, total: order.length })}
           </span>
         </header>
         <main className="item__main" key={current.key}>
@@ -308,11 +319,8 @@ export default function YourBallot({
               status={current.status}
               location={location}
               getPick={getCandidatePick}
-              onCompare={() => {
-                returnFocusId.current = null;
-                setCompareOffice(current.contest!.office);
-              }}
-              onOpenCandidate={(c) => openCandidate(c)}
+              onCompare={() => go(`${raceScreen}/compare`, { queued })}
+              onOpenCandidate={openCandidate}
             />
           )}
           {current.measure && (
@@ -327,13 +335,13 @@ export default function YourBallot({
         </main>
         <div className="item__steps">
           {prevKey && (
-            <button type="button" className="item__step" onClick={() => setOpenKey(prevKey)}>
+            <button type="button" className="item__step" onClick={() => step(prevKey)}>
               {t('previous')}
             </button>
           )}
           {nextKey ? (
-            <button type="button" className="item__step item__step--next" onClick={() => setOpenKey(nextKey)}>
-              {t('nextLabel')} {items.find((i) => i.key === nextKey)?.label}
+            <button type="button" className="item__step item__step--next" onClick={() => step(nextKey)}>
+              {t('nextLabel')} <span lang={current.contest && 'en'}>{items.find((i) => i.key === nextKey)?.label}</span>
             </button>
           ) : (
             <button type="button" className="item__step item__step--next" onClick={close}>
@@ -350,7 +358,7 @@ export default function YourBallot({
   if (view === 'dates') {
     return (
       <div className="with-nav">
-        <DatesView onBack={() => setView('ballot')} />
+        <DatesView onBack={() => up('')} />
         {nav}
       </div>
     );
@@ -375,7 +383,7 @@ export default function YourBallot({
     return (
       <div className="with-nav">
         <SettingsView
-          onBack={() => setView('ballot')}
+          onBack={() => up('')}
           onClearAll={onClearAll}
           hasAnyPicks={hasAnyPicks}
         />
@@ -384,23 +392,26 @@ export default function YourBallot({
     );
   }
 
+  const openResults = (from: string) => {
+    returnFocusId.current = from;
+    go('#/results');
+  };
+
   return (
     <div className="ballot with-nav">
       <header className="ballot__header">
         <a href="#ballot-main" className="skip-link">{t('skipToBallot')}</a>
         <div className="ballot__header-top">
-          <h1 className="ballot__title">{t('yourBallot')}</h1>
+          <h1 ref={titleRef} tabIndex={-1} className="ballot__title">{t('yourBallot')}</h1>
           <div className="ballot__header-actions">
             <button
               id="open-results"
-              className="ballot__action-btn"
-              onClick={() => {
-                returnFocusId.current = 'open-results';
-                setView('results');
-              }}
+              className="ballot__results-link"
+              onClick={() => openResults('open-results')}
               aria-label={t('officialResults')}
             >
               <ResultsIcon />
+              {t('resultsShort')}
             </button>
           </div>
         </div>
@@ -433,7 +444,17 @@ export default function YourBallot({
           </div>
         )}
         {!nextDeadline && passedNote && (
-          <p className="ballot__passed" role="status">{passedNote}</p>
+          <>
+            <p className="ballot__passed" role="status">{passedNote}</p>
+            <button
+              id="see-results"
+              type="button"
+              className="btn btn--primary ballot__results-btn"
+              onClick={() => openResults('see-results')}
+            >
+              {t('seeResults')}
+            </button>
+          </>
         )}
 
         <div className="ballot__progress">
@@ -479,6 +500,8 @@ export default function YourBallot({
           </div>
         </section>
 
+        <MissingContests location={location} className="ballot__section" />
+
         <section className="ballot__section matters" aria-labelledby="matters-title">
           <div className="matters__head">
             <h2 id="matters-title" className="matters__title">
@@ -510,7 +533,7 @@ export default function YourBallot({
                 <button
                   type="button"
                   className="matters__go"
-                  onClick={() => openItem(sortedKeys[0], sortedKeys)}
+                  onClick={() => openItem(sortedKeys[0], true)}
                 >
                   {t('goThrough', { n: sortedKeys.length })}
                 </button>
@@ -550,7 +573,7 @@ export default function YourBallot({
                         {item.status === 'saved' && <CheckIcon />}
                       </span>
                       <span className="row__text">
-                        <span className="row__name">{item.label}</span>
+                        <span className="row__name" lang={item.contest && 'en'}>{item.label}</span>
                         <span className="row__meta">
                           {item.meta}
                           <span className="visually-hidden">, {STATUS_LABEL[item.status]}</span>
@@ -584,7 +607,7 @@ export default function YourBallot({
               {t('ballotDataColon', { sources: DATA_PROVENANCE.sources.join('; ') })}{' '}
               {t('lastVerified', { date: DATA_PROVENANCE.lastVerifiedLabel })}
             </p>
-            <p>{DISTRICTS_ATTRIBUTION.summary} {t('lastChecked', { date: DISTRICTS_ATTRIBUTION.lastCheckedLabel })}</p>
+            <p><span lang="en">{DISTRICTS_ATTRIBUTION.summary}</span> {t('lastChecked', { date: DISTRICTS_ATTRIBUTION.lastCheckedLabel })}</p>
             <p className="ballot__data-links">
               <a href={OFFICIAL_SOURCES.ncVoterSearch} target="_blank" rel="noopener noreferrer">
                 {t('ncsbeVoterSearch')}
@@ -626,6 +649,8 @@ const measureKey = (id: string) => `measure:${id}`;
 const rowId = (key: string) =>
   `row-${key.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()}`;
 
+const itemScreen = (key: string) => `#/race/${rowId(key).slice(4)}`;
+
 /** One race on its own screen: what the office does, who is running, compare. */
 function RaceScreen({
   contest,
@@ -648,7 +673,7 @@ function RaceScreen({
       <div className="ballot__office-block">
         <div className="ballot__office-top">
           <h1 ref={headingRef} tabIndex={-1} className="ballot__office item__title">
-            <JargonText text={contest.office} />
+            <span lang="en"><JargonText text={contest.office} /></span>
           </h1>
           <span className={`status-pill status-pill--${status}`}>
             {status === 'saved' && <CheckIcon />}
@@ -677,7 +702,7 @@ function RaceScreen({
             >
               <div className="ballot__candidate-info">
                 <span className="ballot__candidate-name">{candidate.name}</span>
-                <span className="ballot__candidate-party">{candidate.party}</span>
+                <span className="ballot__candidate-party" lang="en">{candidate.party}</span>
                 {pick && <span className="visually-hidden">{t('markedAs', { leaning: pick.leaning })}</span>}
               </div>
               {pick && (
@@ -694,7 +719,8 @@ function RaceScreen({
   );
 }
 
-type View = 'ballot' | 'plan' | 'dates' | 'settings' | 'results';
+const VIEWS = ['ballot', 'plan', 'dates', 'settings', 'results'] as const;
+type View = (typeof VIEWS)[number];
 
 function BottomNav({ view, onSelect }: { view: View; onSelect: (view: View) => void }) {
   const items: { id: View; label: string; icon: JSX.Element }[] = [
@@ -742,10 +768,18 @@ function SettingsView({
   const [showConfirm, setShowConfirm] = useState(false);
   const headingRef = useFocusHeading();
 
-  const handleClear = () => {
-    onClearAll();
-    onBack();
-  };
+  // Asking and cancelling swap the buttons, so focus follows the swap.
+  const confirmRef = useRef<HTMLParagraphElement>(null);
+  const clearRef = useRef<HTMLButtonElement>(null);
+  const asked = useRef(false);
+  useLayoutEffect(() => {
+    if (showConfirm) {
+      asked.current = true;
+      confirmRef.current?.focus();
+    } else if (asked.current) {
+      clearRef.current?.focus();
+    }
+  }, [showConfirm]);
 
   return (
     <div className="settings">
@@ -788,7 +822,7 @@ function SettingsView({
               {CHANGELOG.map((e) => (
                 <li key={e.date + e.text}>
                   <time dateTime={e.date}>{formatChangelogDate(e.date)}</time>
-                  <span>{e.text}</span>
+                  <span lang="en">{e.text}</span>
                 </li>
               ))}
             </ul>
@@ -832,6 +866,7 @@ function SettingsView({
                     {t('startFresh')}
                   </p>
                   <button
+                    ref={clearRef}
                     className="btn btn--secondary btn--full"
                     onClick={() => setShowConfirm(true)}
                   >
@@ -840,7 +875,7 @@ function SettingsView({
                 </>
               ) : (
                 <>
-                  <p className="settings__card-desc settings__card-desc--warning">
+                  <p ref={confirmRef} tabIndex={-1} className="settings__card-desc settings__card-desc--warning">
                     {t('areYouSure')}
                   </p>
                   <div className="settings__confirm-buttons">
@@ -852,7 +887,7 @@ function SettingsView({
                     </button>
                     <button
                       className="btn btn--danger"
-                      onClick={handleClear}
+                      onClick={onClearAll}
                     >
                       {t('yesClear')}
                     </button>
@@ -959,10 +994,10 @@ function MeasureCard({
             <h1 id={titleId} ref={headingRef} tabIndex={-1} className="item__title">
               {MEASURE_SHORT_NAMES[measure.id] ?? measure.shortTitle}
             </h1>
-            <p className="measure__title measure__title--sub">{measure.shortTitle}</p>
+            <p className="measure__title measure__title--sub" lang="en">{measure.shortTitle}</p>
           </div>
         ) : (
-          <h4 id={titleId} className="measure__title">{measure.shortTitle}</h4>
+          <h4 id={titleId} className="measure__title" lang="en">{measure.shortTitle}</h4>
         )}
         {showAmount && measure.principal && (
           <span className="measure__amount">{formatMoney(measure.principal)}</span>
@@ -970,26 +1005,26 @@ function MeasureCard({
       </div>
       <p className="measure__title-source">
         {t('titleAsPrinted')}{' '}
-        <a href={MECKLENBURG_SAMPLE_BALLOT.url} target="_blank" rel="noopener noreferrer">
+        <a lang="en" href={MECKLENBURG_SAMPLE_BALLOT.url} target="_blank" rel="noopener noreferrer">
           {MECKLENBURG_SAMPLE_BALLOT.title}
         </a>
         .
       </p>
 
-      <p className="measure__lead">{civic?.oneLiner || measure.ballotQuestion}</p>
+      <p className="measure__lead" lang="en">{civic?.oneLiner || measure.ballotQuestion}</p>
 
       {civic && (civic.yesMeans || civic.noMeans) && (
         <dl className="measure__effects">
           {civic.yesMeans && (
             <div>
               <dt>{yesLabel}</dt>
-              <dd>{civic.yesMeans}</dd>
+              <dd lang="en">{civic.yesMeans}</dd>
             </div>
           )}
           {civic.noMeans && (
             <div>
               <dt>{noLabel}</dt>
-              <dd>{civic.noMeans}</dd>
+              <dd lang="en">{civic.noMeans}</dd>
             </div>
           )}
         </dl>
@@ -1002,7 +1037,7 @@ function MeasureCard({
           <section className="measure__case">
             <h5 className="measure__case-label">{t('caseFor')}</h5>
             {cases.for.map((claim) => (
-              <p key={claim.text} className="measure__claim">
+              <p key={claim.text} className="measure__claim" lang="en">
                 {claim.text}{' '}
                 <a href={claim.source.url} target="_blank" rel="noopener noreferrer">
                   {claim.source.title}
@@ -1013,7 +1048,7 @@ function MeasureCard({
           <section className="measure__case">
             <h5 className="measure__case-label">{t('caseAgainst')}</h5>
             {cases.against.map((claim) => (
-              <p key={claim.text} className="measure__claim">
+              <p key={claim.text} className="measure__claim" lang="en">
                 {claim.text}{' '}
                 <a href={claim.source.url} target="_blank" rel="noopener noreferrer">
                   {claim.source.title}
@@ -1027,7 +1062,7 @@ function MeasureCard({
       {civic && civic.localImpact.length > 0 && (
         <>
           <h5 className="measure__kicker">{t('easyToMiss')}</h5>
-          <ul className="measure__impact">
+          <ul className="measure__impact" lang="en">
             {civic.localImpact.map((item) => (
               <li key={item}>{item}</li>
             ))}
@@ -1036,11 +1071,11 @@ function MeasureCard({
       )}
 
       {!civic && measure.explanation && (
-        <p className="measure__explanation">{measure.explanation}</p>
+        <p className="measure__explanation" lang="en">{measure.explanation}</p>
       )}
 
       {measure.estimatedTaxImpact && (
-        <p className="measure__tax">{t('estimatedTax')} {measure.estimatedTaxImpact}</p>
+        <p className="measure__tax">{t('estimatedTax')} <span lang="en">{measure.estimatedTaxImpact}</span></p>
       )}
 
       {civic?.projectListUrl && (
@@ -1053,7 +1088,7 @@ function MeasureCard({
 
       {civic && (
         <p className="measure__source-line">
-          <a href={civic.source.url} target="_blank" rel="noopener noreferrer">
+          <a lang="en" href={civic.source.url} target="_blank" rel="noopener noreferrer">
             {civic.source.title}
           </a>
           <span className="measure__checked">{t('checkedOn', { date: civic.lastChecked })}</span>
@@ -1062,7 +1097,7 @@ function MeasureCard({
 
       <details className="measure__official">
         <summary>{t('officialWording')}</summary>
-        <p>{measure.ballotQuestion}</p>
+        <p lang="en">{measure.ballotQuestion}</p>
       </details>
       <p className="measure__correction">
         <a href={correctionUrl(measure.shortTitle)} target="_blank" rel="noopener noreferrer">

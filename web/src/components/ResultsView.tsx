@@ -77,7 +77,7 @@ export default function ResultsView({
         )}
         {phase === 'ready' && data && (
           <>
-            <p className="results__status">{data.statusLabel}</p>
+            <p className="results__status" lang="en">{data.statusLabel}</p>
             <p className="results__meta">
               {t('resultsUpdated', { when: data.lastUpdated, n: data.precinctsReported, total: data.precinctsTotal })}
             </p>
@@ -86,15 +86,15 @@ export default function ResultsView({
                 {data.sourceTitle}
               </a>
             </p>
-            <p className="results__meta">{data.statusTitle}</p>
+            <p className="results__meta" lang="en">{data.statusTitle}</p>
             {contests.map((contest) => (
               <section key={contest.name} className="results__contest" aria-label={contest.name}>
-                <h2 className="results__contest-name">{contest.name}</h2>
+                <h2 className="results__contest-name" lang="en">{contest.name}</h2>
                 <ul className="results__choices">
                   {contest.choices.map((choice) => (
                     <li key={`${contest.name}-${choice.name}`} className="results__choice">
                       <span className="results__choice-name">{choice.name}</span>
-                      {choice.party && <span className="results__choice-party">{choice.party}</span>}
+                      {choice.party && <span className="results__choice-party" lang="en">{choice.party}</span>}
                       <span className="results__choice-tally">
                         {t('votesTally', { votes: formatVoteTotal(choice.votes), pct: formatSourcePercent(choice.percent) })}
                       </span>

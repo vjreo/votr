@@ -13,6 +13,7 @@ import {
   type Candidate,
 } from '../data/ballot';
 import type { CandidatePick, MeasurePick, UserLocation } from '../utils/storage';
+import MissingContests from './MissingContests';
 import { planLink } from '../utils/sharePlan';
 import { buildIcs, contestStatus, measureStatus, STATUS_LABEL, type ReviewStatus } from '../utils/progress';
 import { t } from '../i18n';
@@ -205,7 +206,7 @@ export default function PlanView({ location, contests, measures, candidatePicks,
           <ul className="plan__list">
             {rows.map((r) => (
               <li key={r.key} className="plan__row">
-                <span className="plan__row-label">{r.label}</span>
+                <span className="plan__row-label" lang="en">{r.label}</span>
                 {r.status === 'not-started' ? (
                   <span className="status-pill status-pill--not-started">{STATUS_LABEL['not-started']}</span>
                 ) : show ? (
@@ -218,6 +219,7 @@ export default function PlanView({ location, contests, measures, candidatePicks,
               </li>
             ))}
           </ul>
+          <MissingContests location={location} className="plan__missing" open />
           <div className="plan__actions">
             <button type="button" className="btn btn--secondary btn--full plan__print" onClick={() => window.print()}>
               {t('printPdf')}
@@ -247,6 +249,7 @@ export default function PlanView({ location, contests, measures, candidatePicks,
         .plan__sub { color: var(--color-text-secondary); font-size: var(--text-sm); margin-top: var(--space-1); }
         .plan__content { display: flex; flex-direction: column; gap: var(--space-6); margin-top: var(--space-5); }
         .plan__election {
+          --color-focus: #fff;
           background: var(--color-text-primary);
           color: var(--color-text-inverse);
           border-radius: var(--radius-xl);
@@ -312,6 +315,7 @@ export default function PlanView({ location, contests, measures, candidatePicks,
         .plan__row + .plan__row { border-top: 1px solid var(--color-border-light); }
         .plan__row-label { font-weight: 600; }
         .plan__detail { text-align: right; color: var(--color-text-secondary); }
+        .plan__missing { margin-top: var(--space-3); break-inside: avoid; }
         .plan__print { margin-top: var(--space-3); }
         .plan__actions { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); }
         .plan__print { margin-top: 0; }

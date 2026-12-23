@@ -143,6 +143,58 @@
     color: var(--color-text-secondary);
   }
 
+  .ballot__results-btn {
+    width: 100%;
+  }
+  .ballot__results-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap-target-min);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+  .ballot__results-link:hover {
+    background: var(--color-surface-subtle);
+    color: var(--color-accent);
+  }
+  .missing {
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-warning-light);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+  .missing__title {
+    font-family: inherit;
+    font-size: var(--text-base);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .missing p {
+    margin-top: var(--space-1);
+  }
+  .missing summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap-target-min);
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .missing ul {
+    padding-left: 1.15em;
+    margin-bottom: var(--space-2);
+  }
+  .missing a {
+    color: var(--color-text-primary);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
   .ballot__passed {
     margin: var(--space-3) 0 0;
     font-size: var(--text-sm);
@@ -861,7 +913,11 @@
   }
 
   .dates__item--past {
-    opacity: 0.5;
+    background: transparent;
+  }
+  .dates__item--past .dates__day,
+  .dates__item--past .dates__name {
+    color: var(--color-text-secondary);
   }
 
   .dates__item--critical {
@@ -991,11 +1047,9 @@
   .ballot__tab:hover {
     background: var(--color-surface-subtle);
   }
-  .ballot__section[id] {
-    scroll-margin-top: 64px;
-  }
 
   .ballot__office-top {
+    flex-wrap: wrap;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -1067,12 +1121,20 @@
   .ballot__office-top .status-pill {
     margin-right: var(--space-5);
   }
+  .ballot__office-top .status-pill:last-child:not(:first-child) {
+    margin-left: auto;
+  }
+  .ballot__office-top .ballot__office {
+    min-width: 0;
+  }
   .ballot__compare {
     margin-left: var(--space-5);
+    margin-right: var(--space-5);
   }
 
 /* Sorted by what matters to you */
 .matters {
+  --color-focus: #fff;
   background: var(--color-text-primary);
   color: #fff;
   border-radius: var(--radius-2xl);
@@ -1174,9 +1236,6 @@
   color: #e4dcff;
 }
 
-.ballot__race {
-  scroll-margin-top: 72px;
-}
 
 .matters__more {
   margin-top: var(--space-2);

@@ -10,7 +10,7 @@ export default function ShareVotr({ className = '' }: { className?: string }) {
     try {
       if (typeof navigator.share === 'function') {
         await navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SITE_URL });
-        setStatus('Shared.');
+        setStatus(t('shared'));
         return;
       }
     } catch (err) {

@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import YourBallot from './components/YourBallot';
 import AddressEntry from './components/AddressEntry';
 import IssueSwipe from './components/IssueSwipe';
 import SharedPlanBanner from './components/SharedPlanBanner';
+import { go, up, useRoute } from './utils/route';
 import { decodePlan, type SharedPlan } from './utils/sharePlan';
 import {
   loadData,
@@ -43,6 +44,7 @@ export default function App() {
 
   const setLocation = useCallback((location: UserLocation | null) => {
     setState(s => ({ ...s, location }));
+    go('', { replace: true });
   }, []);
 
   /** Change the picks for the ballot at the current location only. */
@@ -73,7 +75,8 @@ export default function App() {
     });
   }, [updatePicks]);
 
-  const [editingIssues, setEditingIssues] = useState(false);
+  const { screen } = useRoute();
+  const editingIssues = screen === '#/issues';
 
   // A #plan= link someone shared. It loads only if the voter says so.
   const [sharedPlan, setSharedPlan] = useState<SharedPlan | null>(() =>
@@ -82,7 +85,7 @@ export default function App() {
   const closeSharedPlan = useCallback(() => {
     setSharedPlan(null);
     if (window.location.hash.startsWith('#plan=')) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      go('', { replace: true });
     }
   }, []);
   const loadSharedPlan = useCallback(() => {
@@ -102,7 +105,7 @@ export default function App() {
 
   const setIssues = useCallback((issues: string[]) => {
     setState(s => ({ ...s, issues }));
-    setEditingIssues(false);
+    up('');
   }, []);
 
   const clearAll = useCallback(() => {
@@ -112,6 +115,7 @@ export default function App() {
       ballots: {},
       issues: null,
     });
+    go('', { replace: true });
   }, []);
 
   const banner = sharedPlan && (
@@ -126,12 +130,19 @@ export default function App() {
     />
   );
 
+  // Once the voter has moved between steps, each new step takes focus on its
+  // heading. The first screen after a page load does not.
+  const stage = !state.location ? 'address' : state.issues === null || editingIssues ? 'issues' : 'ballot';
+  const [firstStage] = useState(stage);
+  const moved = useRef(false);
+  if (stage !== firstStage) moved.current = true;
+
   if (!state.location) {
-    return <>{banner}<AddressEntry onSubmit={setLocation} /></>;
+    return <>{banner}<AddressEntry onSubmit={setLocation} takeFocus={moved.current} /></>;
   }
 
-  if (state.issues === null || editingIssues) {
-    return <>{banner}<IssueSwipe initial={state.issues} onDone={setIssues} /></>;
+  if (stage === 'issues') {
+    return <>{banner}<IssueSwipe takeFocus={moved.current} initial={state.issues} onDone={setIssues} /></>;
   }
 
   const picks = picksFor(state.ballots, state.location);
@@ -141,8 +152,9 @@ export default function App() {
       location={state.location}
       candidatePicks={picks.candidatePicks}
       measurePicks={picks.measurePicks}
-      issues={state.issues}
-      onEditIssues={() => setEditingIssues(true)}
+      issues={state.issues ?? []}
+      takeFocus={moved.current}
+      onEditIssues={() => go('#/issues')}
       onChangeAddress={() => setLocation(null)}
       onCandidatePick={setCandidatePick}
       onMeasurePick={setMeasurePick}

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -106,7 +106,8 @@ describe('YourBallot', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 10, 15));
     renderBallot();
-    expect(screen.getByRole('status')).toHaveTextContent(/Official results are in a separate view/);
+    expect(screen.getByRole('status')).toHaveTextContent(/Election Day was/);
+    expect(screen.getByRole('button', { name: 'See official results' })).toBeInTheDocument();
     expect(screen.queryByText(/days left/)).not.toBeInTheDocument();
     vi.useRealTimers();
   });
@@ -167,7 +168,7 @@ describe('YourBallot', () => {
     await openRow(user, 'U.S. House NC-14');
     await user.click(screen.getByText('Tim Moore'));
     expect(screen.getByRole('heading', { name: 'Tim Moore' })).toHaveFocus();
-    await user.click(screen.getByRole('button', { name: 'Go back to ballot' }));
+    await user.click(screen.getByRole('button', { name: 'Go back to U.S. House NC-14' }));
     expect(screen.getByRole('heading', { level: 1, name: 'U.S. House NC-14' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Your ballot' }));
     expect(screen.getByRole('heading', { name: 'Your ballot' })).toBeInTheDocument();
@@ -218,10 +219,51 @@ describe('YourBallot', () => {
 
     await user.click(screen.getByRole('button', { name: 'Settings' }));
     await user.click(screen.getByRole('button', { name: 'Clear my picks' }));
+    expect(screen.getByText(/^Are you sure/)).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'Clear my picks' })).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Clear my picks' }));
     await user.click(screen.getByRole('button', { name: 'Yes, clear everything' }));
     expect(onClearAll).toHaveBeenCalled();
+  });
+
+  it('names the contests on the official ballot that VOTR does not have', async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderBallot({ location: { ...charlotteLocation, ncHouse: '102', commission: '4' } });
+    const notice = screen.getByRole('region', { name: 'Your official ballot has more on it than this' });
+    expect(notice).toHaveTextContent('at least 14 contests');
+    await user.click(within(notice).getByText('See what is missing'));
+    expect(notice).toHaveTextContent('Mecklenburg Clerk of Superior Court');
+    expect(notice).toHaveTextContent('NC House District 102');
+    expect(notice).not.toHaveTextContent('NC House District 99');
+    await user.click(screen.getByRole('button', { name: 'My plan' }));
+    expect(screen.getByText('Mecklenburg Commission District 4')).toBeInTheDocument();
+    unmount();
+  });
+
+  it('stays in the app on browser Back, and reopens the same screen after a refresh', async () => {
+    const user = userEvent.setup();
+    const first = renderBallot();
+    await openRow(user, 'U.S. House NC-14');
+    await user.click(screen.getByText('Tim Moore'));
+    expect(window.location.hash).toMatch(/^#\/race\/race-u-s-house-nc-14\/candidate\//);
+
+    // A refresh mounts the app again at the same URL.
+    first.unmount();
+    renderBallot();
+    expect(screen.getByRole('heading', { level: 1, name: 'Tim Moore' })).toBeInTheDocument();
+
+    act(() => window.history.back());
+    expect(await screen.findByRole('heading', { level: 1, name: 'U.S. House NC-14' })).toHaveFocus();
+    act(() => window.history.back());
+    expect(await screen.findByRole('heading', { level: 1, name: 'Your ballot' })).toBeInTheDocument();
+  });
+
+  it('shows the list when the URL names a race that is not on this ballot', () => {
+    window.location.hash = '#/race/race-u-s-house-nc-8';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    renderBallot();
+    expect(screen.getByRole('heading', { level: 1, name: 'Your ballot' })).toBeInTheDocument();
   });
 
   it('links official sources with rel=noopener', async () => {
@@ -269,7 +311,7 @@ describe('YourBallot redesign', () => {
     expect(screen.getByRole('button', { name: 'Go back to U.S. Senate comparison' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Go back to U.S. Senate comparison' }));
     expect(screen.getByRole('heading', { name: 'U.S. Senate' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Your ballot' }));
+    await user.click(screen.getByRole('button', { name: 'Back to U.S. Senate' }));
     expect(screen.getByRole('heading', { level: 1, name: 'U.S. Senate' })).toBeInTheDocument();
   });
 

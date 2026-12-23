@@ -67,6 +67,8 @@
   --shadow-sm: 0 1px 2px rgba(26, 18, 56, 0.06);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
   --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.1);
+  /* Focus ring. Dark cards set this to white. */
+  --color-focus: var(--color-accent);
   --shadow-focus: 0 0 0 3px var(--color-accent-light);
   
   /* ============================================
@@ -177,6 +179,17 @@ html {
   overflow-x: hidden;
 }
 
+/* Keep a focused control clear of the bars that stay on screen. */
+html:has(.bottom-nav) {
+  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+html:has(.ballot__tabs) {
+  scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+}
+html:has(.detail__header) {
+  scroll-padding-top: calc(6rem + env(safe-area-inset-top, 0px));
+}
+
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -230,7 +243,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -241,7 +254,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
   box-shadow: var(--shadow-focus);
 }
