@@ -35,6 +35,8 @@ export interface CandidateRecord {
   dataStatus: 'complete' | 'incomplete';
   dataStatusNote?: string;
   unopposed?: boolean;
+  /** YYYY-MM-DD. When this record's sources were checked, if not on the pack's `lastVerified` date. */
+  lastChecked?: string;
 }
 
 export interface MeasureRecord {
@@ -78,7 +80,7 @@ export interface DeadlineRecord {
  * Candidate groups by role. The ids are the same in every county so the
  * lookup can filter by district: `us-house-<state>-<n>` per House district.
  */
-export const GROUP_ID = /^(us-senate|state-supreme-court|state-court-of-appeals|us-house-[a-z]{2}-\d{1,2}|state-legislature|local)$/;
+export const GROUP_ID = /^(us-senate|state-supreme-court|state-court-of-appeals|state-superior-court|state-district-court|us-house-[a-z]{2}-\d{1,2}|state-legislature|local)$/;
 
 export interface BallotFile {
   $comment?: string;
@@ -193,6 +195,7 @@ export function validateBallotFile(raw: unknown): string[] {
         if (!OFFICE_LEVELS.includes(c.officeLevel as string)) fail(at, `officeLevel must be one of ${OFFICE_LEVELS.join(', ')}`);
         if (!(c.district === null || str(c.district))) fail(at, 'district must be a string or null');
         if (c.dataStatus !== 'complete' && c.dataStatus !== 'incomplete') fail(at, 'dataStatus must be complete or incomplete');
+        if (c.lastChecked !== undefined && (!str(c.lastChecked) || !DATE.test(c.lastChecked))) fail(at, 'lastChecked must be YYYY-MM-DD');
         if (!Array.isArray(c.positions)) fail(at, 'positions must be a list');
         else
           c.positions.forEach((pos, pi) => {

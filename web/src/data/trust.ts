@@ -24,6 +24,7 @@ export interface ChangelogEntry {
 
 /** Voter-facing changes, newest first. Add a line with every release that changes content or behavior. */
 export const CHANGELOG: ChangelogEntry[] = [
+  { date: '2026-12-23', text: 'Added the 29 Mecklenburg races that were missing: 13 judge seats, 9 NC House districts, 5 county commission districts, clerk of court, and soil and water supervisor.' },
   { date: '2026-12-19', text: 'Picks are saved per county and election, so a second county can be added without mixing ballots.' },
   { date: '2026-12-16', text: 'The ballot is a checklist with one race or question per screen.' },
   { date: '2026-12-15', text: 'New look. Start with the issues you care about, compare candidates side by side, and build My plan.' },

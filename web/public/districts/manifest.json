@@ -30,6 +30,13 @@
       "date": "2026-10-07"
     },
     {
+      "id": "superiorCourt",
+      "file": "superior-court.json",
+      "source": "NCSBE precinct shapes (August 24, 2026) joined to each precinct's Superior Court district in the NCSBE voter file. Built by scripts/build-superior-court.py.",
+      "sourceUrl": "https://dl.ncsbe.gov/?prefix=ShapeFiles/Precinct/",
+      "date": "2026-12-23"
+    },
+    {
       "id": "charlotte",
       "file": "charlotte.json",
       "source": "U.S. Census TIGER/Line 2024 places (Charlotte city)",

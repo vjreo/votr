@@ -48,6 +48,10 @@ describe('NCSBE sync', () => {
     expect(officeFor('MECKLENBURG COUNTY BOARD OF COMMISSIONERS AT-LARGE', 'Mecklenburg')).toBe('Mecklenburg Commissioners At-Large');
     expect(officeFor('MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 02', 'Mecklenburg')).toBe('Mecklenburg Commission District 2');
     expect(officeFor('MECKLENBURG COUNTY SHERIFF', 'Mecklenburg')).toBe('Mecklenburg Sheriff');
+    expect(officeFor('NC SUPERIOR COURT JUDGE DISTRICT 26C SEAT 01', 'Mecklenburg')).toBe('NC Superior Court Judge District 26C Seat 01');
+    expect(officeFor('NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 06 (UNEXPIRED)', 'Mecklenburg')).toBe('NC District Court Judge District 26 Seat 06 (Unexpired)');
+    expect(officeFor('MECKLENBURG COUNTY CLERK OF SUPERIOR COURT', 'Mecklenburg')).toBe('Mecklenburg Clerk of Superior Court');
+    expect(officeFor('MECKLENBURG SOIL AND WATER CONSERVATION DISTRICT SUPERVISOR', 'Mecklenburg')).toBe('Mecklenburg Soil and Water Conservation District Supervisor');
     expect(officeFor('SOIL AND WATER', 'Mecklenburg')).toBeNull();
     expect(partyName('GRE')).toBe('Green');
     expect(partyName('')).toBe('Nonpartisan');

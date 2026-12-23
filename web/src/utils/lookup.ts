@@ -19,7 +19,7 @@ export const DISTRICTS_ATTRIBUTION = {
   lastChecked: '2026-10-07',
   lastCheckedLabel: 'October 7, 2026',
   summary:
-    'District maps: NCSBE / NCGA U.S. House plan SL 2025-95 (2026), NC Senate SL 2023-146, and NC House SL 2023-149; Mecklenburg County GIS commissioner districts; Charlotte city limits from U.S. Census TIGER/Line 2024. Addresses: Mecklenburg County GIS Master Address Points. Clipped to Mecklenburg County and simplified for on-device lookup.',
+    'District maps: NCSBE / NCGA U.S. House plan SL 2025-95 (2026), NC Senate SL 2023-146, and NC House SL 2023-149; Mecklenburg County GIS commissioner districts; Superior Court districts from NCSBE precinct shapes (August 24, 2026) and voter file; Charlotte city limits from U.S. Census TIGER/Line 2024. Addresses: Mecklenburg County GIS Master Address Points. Clipped to Mecklenburg County and simplified for on-device lookup.',
 };
 
 const STREET_SUFFIX: Record<string, string> = {
@@ -96,6 +96,7 @@ let cache: {
   ncSenate: DistrictCollection | null;
   ncHouse: DistrictCollection | null;
   commission: DistrictCollection | null;
+  superiorCourt: DistrictCollection | null;
   charlotte: DistrictCollection | null;
 } | null = null;
 
@@ -127,14 +128,15 @@ async function loadPackedJson<T>(url: string): Promise<T> {
 
 export async function loadBoundaries(): Promise<void> {
   if (cache) return;
-  const [congress, ncSenate, ncHouse, commission, charlotte] = await Promise.all([
+  const [congress, ncSenate, ncHouse, commission, superiorCourt, charlotte] = await Promise.all([
     loadJson<DistrictCollection>(DISTRICTS_BASE, 'congress.json'),
     loadJson<DistrictCollection>(DISTRICTS_BASE, 'nc-senate.json'),
     loadJson<DistrictCollection>(DISTRICTS_BASE, 'nc-house.json'),
     loadJson<DistrictCollection>(DISTRICTS_BASE, 'commission.json'),
+    loadJson<DistrictCollection>(DISTRICTS_BASE, 'superior-court.json'),
     loadJson<DistrictCollection>(DISTRICTS_BASE, 'charlotte.json'),
   ]);
-  cache = { congress, ncSenate, ncHouse, commission, charlotte };
+  cache = { congress, ncSenate, ncHouse, commission, superiorCourt, charlotte };
 }
 
 export function normalizeStreetTokens(raw: string): string {
@@ -209,6 +211,7 @@ export function lookupPoint(lng: number, lat: number, address: string, source: U
   const senate = findFeature(lng, lat, cache.ncSenate);
   const house = findFeature(lng, lat, cache.ncHouse);
   const commission = findFeature(lng, lat, cache.commission);
+  const superior = findFeature(lng, lat, cache.superiorCourt);
   const city = findFeature(lng, lat, cache.charlotte);
 
   if (!congress) unmatched.push('U.S. House');
@@ -233,6 +236,7 @@ export function lookupPoint(lng: number, lat: number, address: string, source: U
     ncSenate: senate?.properties.id,
     ncHouse: house?.properties.id,
     commission: commission?.properties.id,
+    superiorCourt: superior?.properties.id,
     zip,
     place: placeName({ municipalityId: isCharlotte ? PLACE_CHARLOTTE : null, zip, address }),
     lookupSource: source,

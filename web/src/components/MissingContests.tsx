@@ -2,7 +2,7 @@ import { NC_VOTER_SEARCH_URL, notCoveredForLocation } from '../data/ballot';
 import type { UserLocation } from '../utils/storage';
 import { t } from '../i18n';
 
-/** Says which contests on the voter's official ballot VOTR does not have yet. Nothing when it has them all. */
+/** Says which contests on the voter's official ballot VOTR does not have yet. Or, when it has them all, which ones it could not place. */
 export default function MissingContests({
   location,
   className = '',
@@ -30,13 +30,13 @@ export default function MissingContests({
   );
   return (
     <section className={`missing ${className}`.trim()} aria-labelledby="missing-title">
-      <h2 id="missing-title" className="missing__title">{t('missingTitle')}</h2>
-      <p>{t('missingText', { n: atLeast })}</p>
+      <h2 id="missing-title" className="missing__title">{t(atLeast ? 'missingTitle' : 'unplacedTitle')}</h2>
+      <p>{atLeast ? t('missingText', { n: atLeast }) : t('unplacedText')}</p>
       {open ? (
         list
       ) : (
         <details>
-          <summary>{t('missingList')}</summary>
+          <summary>{t(atLeast ? 'missingList' : 'unplacedList')}</summary>
           {list}
         </details>
       )}

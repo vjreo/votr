@@ -217,6 +217,65 @@ export const OFFICES: Record<string, OfficeExplainer> = {
     },
     lastChecked: OFFICES_LAST_CHECKED,
   },
+  'nc-superior': {
+    id: 'nc-superior',
+    hook: 'the courtroom with the jury, the one you know from TV',
+    name: 'Superior Court Judge',
+    oneLiner: 'Presides over the trial court for felonies and for civil cases over $25,000.',
+    controls:
+      'Superior courts hear all felony criminal cases, civil cases involving more than $25,000, and misdemeanor and infraction appeals from district court. Voters in each Superior Court district elect the judges.',
+    term: '8 years',
+    seats: 'Mecklenburg has eight Superior Court districts, 26A to 26H. Three had a seat up in 2026: 26C, 26F, and 26H',
+    localImpact: [
+      'Felony trials in Mecklenburg happen in this court.',
+      'Hears appeals of misdemeanors and infractions first decided in district court.',
+      'Does not set county taxes or write state law.',
+    ],
+    source: {
+      title: 'N.C. Judicial Branch — Superior Court',
+      url: 'https://www.nccourts.gov/courts/superior-court',
+    },
+    lastChecked: '2026-12-23',
+  },
+  'nc-district-court': {
+    id: 'nc-district-court',
+    hook: 'traffic tickets, custody, small claims. everyday court.',
+    name: 'District Court Judge',
+    oneLiner: 'Decides misdemeanors, divorce and child custody, juvenile cases, and civil cases under $25,000.',
+    controls:
+      'District courts hear civil, criminal, juvenile, and magistrate matters. Criminal cases there are misdemeanors and infractions, heard without a jury. Voters in the district elect the judges.',
+    term: '4 years',
+    seats: '10 of the District 26 (Mecklenburg) seats were up in 2026. Each seat is its own race',
+    localImpact: [
+      'Handles divorce, child custody, and child support for Mecklenburg families.',
+      'Hears juvenile cases, including abuse and neglect.',
+      'Most small claims, $10,000 or less, start with a magistrate in this court.',
+    ],
+    source: {
+      title: 'N.C. Judicial Branch — District Court',
+      url: 'https://www.nccourts.gov/courts/district-court',
+    },
+    lastChecked: '2026-12-23',
+  },
+  'meck-soil-water': {
+    id: 'meck-soil-water',
+    hook: 'dirt and creeks have an elected board. really.',
+    name: 'Soil and Water Conservation District Supervisor',
+    oneLiner: 'Sits on the five-person board that runs the county’s soil and water conservation district.',
+    controls:
+      'The district is a governmental subdivision of the state. Five supervisors run it: three are elected on a nonpartisan ballot, and two are appointed by the N.C. Soil and Water Conservation Commission.',
+    term: '4 years',
+    seats: '5 supervisors (3 elected, 2 appointed). Voters could pick two in 2026',
+    localImpact: [
+      'Sets local soil and water conservation priorities at monthly public meetings.',
+      'Approves contracts for the district’s conservation programs.',
+    ],
+    source: {
+      title: 'Mecklenburg Soil and Water Conservation District — Board',
+      url: 'https://conserve.mecknc.gov/Board',
+    },
+    lastChecked: '2026-12-23',
+  },
   'meck-commission-atlarge': {
     id: 'meck-commission-atlarge',
     hook: 'they set your county property tax rate. yes, that one.',
@@ -252,18 +311,18 @@ export const OFFICES: Record<string, OfficeExplainer> = {
       'The whole board, not one district, adopts the budget and tax rate.',
     ],
     currentByDistrict: {
-      '1': 'Elaine Powell',
-      '2': 'Vilma D. Leake',
+      '1': 'Morris (Mac) McAdoo',
+      '2': 'Monifa (Mo) Drayton',
       '3': 'George Dunlap',
       '4': 'Mark Jerrell',
-      '5': 'Laura Meier',
+      '5': 'Charles DeLoach',
       '6': 'Susan Rodriguez-McDowell',
     },
     source: {
       title: 'Mecklenburg Board of County Commissioners',
       url: 'https://bocc.mecknc.gov/',
     },
-    lastChecked: OFFICES_LAST_CHECKED,
+    lastChecked: '2026-12-23',
   },
   'meck-sheriff': {
     id: 'meck-sheriff',
@@ -593,10 +652,13 @@ const PREFIX_TO_ID: { prefix: string; id: string }[] = [
   { prefix: 'NC House', id: 'nc-house' },
   { prefix: 'NC Supreme Court', id: 'nc-supreme' },
   { prefix: 'NC Court of Appeals', id: 'nc-appeals' },
+  { prefix: 'NC Superior Court Judge', id: 'nc-superior' },
+  { prefix: 'NC District Court Judge', id: 'nc-district-court' },
   { prefix: 'Mecklenburg Commissioners At-Large', id: 'meck-commission-atlarge' },
   { prefix: 'Mecklenburg Commission District', id: 'meck-commission-district' },
   { prefix: 'Mecklenburg Sheriff', id: 'meck-sheriff' },
-  { prefix: 'Clerk of Superior Court', id: 'meck-clerk' },
+  { prefix: 'Mecklenburg Clerk of Superior Court', id: 'meck-clerk' },
+  { prefix: 'Mecklenburg Soil and Water Conservation District Supervisor', id: 'meck-soil-water' },
   { prefix: 'District Attorney', id: 'meck-da' },
 ];
 

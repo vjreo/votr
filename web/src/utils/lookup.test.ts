@@ -79,6 +79,9 @@ const maps = {
     collection([squareFeature('41', 'senate', 'Senate 41')])
   ),
   'districts/nc-house.json': jsonRes(collection([squareFeature('104', 'house', 'House 104')])),
+  'districts/superior-court.json': jsonRes(
+    collection([squareFeature('26C', 'superiorCourt', 'Superior Court District 26C')])
+  ),
   'districts/commission.json': jsonRes(
     collection([squareFeature('2', 'commission', 'Commission 2')])
   ),
@@ -146,13 +149,14 @@ describe('on-device geocode and district lookup', () => {
     installFetch(maps);
     await loadBoundaries();
     await loadBoundaries();
-    expect(fetch).toHaveBeenCalledTimes(5);
+    expect(fetch).toHaveBeenCalledTimes(6);
 
     const result = lookupPoint(INSIDE.lng, INSIDE.lat, '100 MAIN ST, 28202', 'address');
     expect(result.location.district).toBe('NC-12');
     expect(result.location.ncSenate).toBe('41');
     expect(result.location.ncHouse).toBe('104');
     expect(result.location.commission).toBe('2');
+    expect(result.location.superiorCourt).toBe('26C');
     expect(result.location.municipalityId).toBe(PLACE_CHARLOTTE);
     expect(result.location.place).toBe('Charlotte');
     expect(result.unmatched).toEqual([]);
@@ -167,6 +171,7 @@ describe('on-device geocode and district lookup', () => {
       'districts/nc-senate.json': jsonRes(collection([])),
       'districts/nc-house.json': jsonRes(collection([])),
       'districts/commission.json': jsonRes(collection([])),
+      'districts/superior-court.json': jsonRes(collection([])),
       'districts/charlotte.json': jsonRes(collection([])),
     });
     await loadBoundaries();
@@ -333,6 +338,7 @@ describe('on-device geocode and district lookup', () => {
       'districts/nc-senate.json': jsonRes(collection([])),
       'districts/nc-house.json': jsonRes(collection([])),
       'districts/commission.json': jsonRes(collection([])),
+      'districts/superior-court.json': jsonRes(collection([])),
       'districts/charlotte.json': jsonRes(collection([])),
     });
     await expect(loadBoundaries()).rejects.toThrow('Could not load congress.json');

@@ -21,6 +21,6 @@ describe('RaceContext', () => {
         candidate={candidate({ office: 'Mecklenburg Commission District 2', district: '2' })}
       />
     );
-    expect(screen.getByText(/Now: Vilma D. Leake/)).toBeInTheDocument();
+    expect(screen.getByText(/Now: Monifa \(Mo\) Drayton/)).toBeInTheDocument();
   });
 });

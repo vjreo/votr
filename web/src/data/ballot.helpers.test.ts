@@ -68,6 +68,20 @@ describe('getCandidatesForLocation', () => {
     expect(offices).toContain('Mecklenburg Sheriff');
   });
 
+  it('shows a Superior Court race only in the district that votes on it', () => {
+    const offices = (superiorCourt?: string) =>
+      new Set(getCandidatesForLocation({ district: 'NC-12', superiorCourt }).map((c) => c.office).filter((o) => o.startsWith('NC Superior')));
+    expect([...offices('26C')]).toEqual(['NC Superior Court Judge District 26C Seat 01']);
+    expect(offices('26A').size).toBe(0);
+    expect(offices().size).toBe(0);
+  });
+
+  it('puts all ten district court seats and the clerk on every ballot', () => {
+    const offices = new Set(getCandidatesForLocation({ district: 'NC-12' }).map((c) => c.office));
+    expect([...offices].filter((o) => o.startsWith('NC District Court Judge')).length).toBe(10);
+    expect(offices).toContain('Mecklenburg Clerk of Superior Court');
+  });
+
   it('includes every state legislature and local race when districts are unknown', () => {
     const list = getCandidatesForLocation({ district: 'NC-12' });
     expect(list.some((c) => c.office === 'NC Senate District 37')).toBe(true);

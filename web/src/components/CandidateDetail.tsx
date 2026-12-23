@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { DATA_PROVENANCE, NO_PUBLIC_POSITIONS_NOTE, type Candidate } from '../data/ballot';
-import { correctionUrl } from '../data/trust';
+import { correctionUrl, formatChangelogDate } from '../data/trust';
 import type { CandidatePick, UserLocation } from '../App';
 import RaceContext from './RaceContext';
 import JargonText from './Term';
@@ -162,7 +162,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
                 </a>
               ))}
             </div>
-            <p className="detail__checked">{t('sourcesChecked', { date: DATA_PROVENANCE.lastVerifiedLabel })}</p>
+            <p className="detail__checked">{t('sourcesChecked', { date: formatChangelogDate(candidate.lastChecked ?? DATA_PROVENANCE.lastVerified) })}</p>
           </section>
         )}
 
