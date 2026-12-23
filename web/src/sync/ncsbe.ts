@@ -97,11 +97,18 @@ export function officeFor(contest: string, countyName: string): string | null {
   if ((m = c.match(/^NC STATE SENATE DISTRICT (\d+)$/))) return `NC Senate District ${n(m[1])}`;
   if ((m = c.match(/^NC HOUSE OF REPRESENTATIVES DISTRICT (\d+)$/))) return `NC House District ${n(m[1])}`;
   if ((m = c.match(/^(?:NC )?DISTRICT ATTORNEY DISTRICT (\d+)$/))) return `District Attorney (District ${n(m[1])})`;
+  if ((m = c.match(/^NC (SUPERIOR|DISTRICT) COURT JUDGE DISTRICT (\w+) SEAT (\d+)( \(UNEXPIRED\))?$/))) {
+    return `NC ${titleCase(m[1])} Court Judge District ${m[2]} Seat ${m[3].padStart(2, '0')}${m[4] ? ' (Unexpired)' : ''}`;
+  }
+  if (c === `${countyName.trim().toUpperCase()} SOIL AND WATER CONSERVATION DISTRICT SUPERVISOR`) {
+    return `${county} Soil and Water Conservation District Supervisor`;
+  }
   const prefix = `${countyName.trim().toUpperCase()} COUNTY `;
   if (c.startsWith(prefix)) {
     const rest = c.slice(prefix.length);
     if (rest === 'BOARD OF COMMISSIONERS AT-LARGE') return `${county} Commissioners At-Large`;
     if ((m = rest.match(/^BOARD OF COMMISSIONERS DISTRICT (\d+)$/))) return `${county} Commission District ${n(m[1])}`;
+    if (rest === 'CLERK OF SUPERIOR COURT') return `${county} Clerk of Superior Court`;
     if (rest === 'SHERIFF') return `${county} Sheriff`;
   }
   return null;

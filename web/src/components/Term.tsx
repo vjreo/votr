@@ -4,9 +4,10 @@ export const JARGON: Record<string, string> = {
   incumbent: 'currently holds this seat',
   'at-large': 'elected by the whole county',
   'at large': 'elected by the whole county',
+  unexpired: 'the rest of a term someone else started',
 };
 
-const TERM_RE = /(incumbent|at-large|at large)/gi;
+const TERM_RE = /(incumbent|at-large|at large|unexpired)/gi;
 
 export function Term({
   term,

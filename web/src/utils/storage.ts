@@ -23,6 +23,8 @@ export interface UserLocation {
   ncSenate?: string;
   ncHouse?: string;
   commission?: string;
+  /** Superior Court district, e.g. 26C. Missing on locations saved before December 23, 2026. */
+  superiorCourt?: string;
   /** City or town label, e.g. Charlotte, Huntersville, Unincorporated Mecklenburg. */
   place?: string;
   zip?: string;
@@ -123,11 +125,13 @@ export function sanitizeLocation(value: unknown): UserLocation | null {
   const ncSenate = optionalString(loc.ncSenate);
   const ncHouse = optionalString(loc.ncHouse);
   const commission = optionalString(loc.commission);
+  const superiorCourt = optionalString(loc.superiorCourt);
   const place = optionalString(loc.place);
   const zip = optionalString(loc.zip);
   if (ncSenate) next.ncSenate = ncSenate;
   if (ncHouse) next.ncHouse = ncHouse;
   if (commission) next.commission = commission;
+  if (superiorCourt) next.superiorCourt = superiorCourt;
   if (place) next.place = place;
   if (zip) next.zip = zip;
   if (typeof loc.lookupSource === 'string' && LOOKUP_SOURCES.has(loc.lookupSource)) {

@@ -61,7 +61,7 @@ const ISSUES_EN: Issue[] = [
     id: 'courts',
     name: 'Courts & justice',
     blurb: 'Judges, prosecutors and how cases are handled.',
-    officeIds: ['nc-supreme', 'nc-appeals', 'meck-da', 'meck-clerk'],
+    officeIds: ['nc-supreme', 'nc-appeals', 'nc-superior', 'nc-district-court', 'meck-da', 'meck-clerk'],
     measureIds: [],
   },
   {

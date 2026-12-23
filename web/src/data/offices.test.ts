@@ -68,7 +68,11 @@ describe('office explainers', () => {
     expect(officeIdFromBallotOffice('U.S. Senate')).toBe('us-senate');
   });
 
-  it('keeps clerk data even when that race is not in ballot.ts', () => {
+  it('explains the clerk, trial judges, and soil and water board', () => {
+    expect(officeIdFromBallotOffice('Mecklenburg Clerk of Superior Court')).toBe('meck-clerk');
+    expect(officeIdFromBallotOffice('NC Superior Court Judge District 26C Seat 01')).toBe('nc-superior');
+    expect(officeIdFromBallotOffice('NC District Court Judge District 26 Seat 06 (Unexpired)')).toBe('nc-district-court');
+    expect(officeIdFromBallotOffice('Mecklenburg Soil and Water Conservation District Supervisor')).toBe('meck-soil-water');
     expect(OFFICES['meck-clerk'].source.url).toContain('nccourts.gov');
     expect(Object.keys(MEASURES).length).toBe(6);
   });

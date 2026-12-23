@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   DATA_PROVENANCE,
-  NO_PUBLIC_POSITIONS_NOTE,
   POSITIONS_PER_CANDIDATE,
   allCandidates,
+  noPublicPositionsNote,
 } from './ballot';
+
+const checkedOn = (date = DATA_PROVENANCE.lastVerified) =>
+  new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
 describe('candidate coverage', () => {
   it('records a last-verified date of October 24, 2026', () => {
@@ -58,7 +61,7 @@ describe('candidate coverage', () => {
         if (candidate.dataStatus !== 'incomplete') {
           missingNote.push(`${candidate.name}: expected incomplete`);
         }
-        if (candidate.dataStatusNote !== NO_PUBLIC_POSITIONS_NOTE) {
+        if (candidate.dataStatusNote !== noPublicPositionsNote(checkedOn(candidate.lastChecked))) {
           missingNote.push(`${candidate.name}: missing uniform note`);
         }
       }

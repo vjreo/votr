@@ -37,7 +37,7 @@ Prove the content shape on a second place before building a platform. Still stat
 - **Add one more NC county as a second data pack behind the same screens.** Why: that is the cheapest test of whether Mecklenburg was a one-off. **M**
 - **Put `state`, `county`, and `election` ids on the ballot records without changing the layout.** Done. Every candidate and measure carries `electionId`, `stateId`, and `countyId` (OCD-ID shaped, in `web/src/data/jurisdiction.ts`). Measures also carry the `jurisdictionId` that put them on the ballot. `getCandidatesForLocation` returns only the bundled election's records for the voter's county pack. The saved location now stores `countyId` and `municipalityId` instead of the Charlotte yes/no, House districts are any district with a bundled race, and picks are kept per county and election (decided December 19, 2026). Still Mecklenburg-only: the manual area picker, the town table, and the address packs. **M**
 - **Split the election (date, type, jurisdiction) out of the deadline list.** Done. `ELECTION` is an `Election` record with a type, the jurisdiction holding it, and poll hours. Each deadline names its election, and `deadlinesFor` builds the Election Day row from the election record. **S**
-- **Add Clerk of Superior Court if that contest belongs on the ballot.** Why: the office explainer exists and the race is absent. **S**
+- **Add Clerk of Superior Court if that contest belongs on the ballot.** Done, along with every other Mecklenburg contest that was missing. **S**
 - **Search more than the first ZIP pack when a street has no ZIP yet.** Why: suggestions can miss the address the voter meant. **M**
 
 ## Later

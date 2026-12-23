@@ -35,6 +35,14 @@ export function ncsbeContestNameForOffice(office: string): string | null {
   if (commission) {
     return `MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT ${commission[1].padStart(2, '0')} (VOTE FOR 1)`;
   }
+  const trial = office.match(/^NC (Superior|District) Court Judge District (\w+) Seat (\d+)( \(Unexpired\))?$/);
+  if (trial) {
+    return `NC ${trial[1].toUpperCase()} COURT JUDGE DISTRICT ${trial[2]} SEAT ${trial[3]}${trial[4] ? ' (UNEXPIRED)' : ''} (VOTE FOR 1)`;
+  }
+  if (office === 'Mecklenburg Clerk of Superior Court') return 'MECKLENBURG COUNTY CLERK OF SUPERIOR COURT (VOTE FOR 1)';
+  if (office === 'Mecklenburg Soil and Water Conservation District Supervisor') {
+    return 'MECKLENBURG SOIL AND WATER CONSERVATION DISTRICT SUPERVISOR (VOTE FOR 2)';
+  }
   if (office === 'Mecklenburg Sheriff') return 'MECKLENBURG COUNTY SHERIFF (VOTE FOR 1)';
   if (office.startsWith('District Attorney')) return 'DISTRICT ATTORNEY DISTRICT 26 (VOTE FOR 1)';
   return null;

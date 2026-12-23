@@ -39,6 +39,7 @@ def lookup(lng: float, lat: float) -> dict[str, str | None]:
         "ncSenate": "nc-senate.json",
         "ncHouse": "nc-house.json",
         "commission": "commission.json",
+        "superiorCourt": "superior-court.json",
         "charlotte": "charlotte.json",
     }
     out: dict[str, str | None] = {}

@@ -101,8 +101,11 @@ export const OFFICIAL_SOURCES = {
 };
 
 /** Same wording for every candidate with no findable primary-source positions. */
-export const NO_PUBLIC_POSITIONS_NOTE =
-  "No public issue positions from this candidate's official campaign materials or questionnaires were available as of October 24, 2026.";
+export const NO_PUBLIC_POSITIONS_NOTE = noPublicPositionsNote(DATA_PROVENANCE.lastVerifiedLabel);
+
+export function noPublicPositionsNote(checkedOn: string): string {
+  return `No public issue positions from this candidate's official campaign materials or questionnaires were available as of ${checkedOn}.`;
+}
 
 export const POSITIONS_PER_CANDIDATE = 2;
 
@@ -132,6 +135,7 @@ export function getCandidatesForLocation(location: {
   ncSenate?: string;
   ncHouse?: string;
   commission?: string;
+  superiorCourt?: string;
 }): Candidate[] {
   const pack = packFor(location.countyId ?? COUNTY_MECKLENBURG);
   if (!pack) return [];
@@ -140,6 +144,10 @@ export function getCandidatesForLocation(location: {
     ...pack.group('us-senate'),
     ...pack.group('state-supreme-court'),
     ...pack.group('state-court-of-appeals'),
+    // Only some Superior Court districts vote in a given year. Without a match we can't say which, if any,
+    // is the voter's, so none is shown and notCoveredForLocation says so.
+    ...pack.group('state-superior-court').filter((c) => c.district === location.superiorCourt),
+    ...pack.group('state-district-court'),
   ];
 
   if (location.district) {
@@ -209,13 +217,15 @@ export interface MissingContest {
 }
 
 /**
- * Contests on this voter's official ballot that VOTR does not have yet.
+ * Contests on this voter's official ballot that the ballot screen does not show: VOTR does not
+ * have them yet, or cannot tell whether this voter has them.
  * `atLeast` counts only the ones we know are on it.
  */
 export function notCoveredForLocation(location: {
   countyId?: string;
   ncHouse?: string;
   commission?: string;
+  superiorCourt?: string;
 }): { contests: MissingContest[]; atLeast: number } {
   const contests: MissingContest[] = [];
   const unknown = { ncHouse: 'NC House', commission: 'Mecklenburg County Commission' };
@@ -232,6 +242,11 @@ export function notCoveredForLocation(location: {
       if (mine !== n.district.id) continue;
     }
     contests.push({ office: n.office, seats: n.seats, someAreas: !!n.someAreas });
+  }
+  // A race VOTR has, in a district the lookup could not match.
+  const pack = packFor(location.countyId);
+  if (pack?.group('state-superior-court').length && !location.superiorCourt) {
+    contests.push({ office: 'NC Superior Court Judge', seats: 1, someAreas: true });
   }
   return { contests, atLeast: contests.reduce((sum, c) => sum + (c.someAreas ? 0 : c.seats), 0) };
 }

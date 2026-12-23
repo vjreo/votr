@@ -26,7 +26,8 @@
       "NC State Board of Elections candidate lists and Judicial Voter Guide",
       "Mecklenburg County Board of Elections candidate list",
       "Official campaign websites",
-      "Ballotpedia Candidate Connection surveys (where the candidate responded)"
+      "Ballotpedia Candidate Connection surveys (where the candidate responded)",
+      "For races added December 23, 2026: candidates’ own answers to WSOC, WFAE and Ballotpedia questionnaires and interviews"
     ]
   },
   "deadlines": [
@@ -56,202 +57,6 @@
       "date": "2026-10-31",
       "hours": "3 p.m.",
       "critical": false
-    }
-  ],
-  "notCovered": [
-    {
-      "office": "NC District Court Judge, District 26",
-      "seats": 10,
-      "contests": [
-        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 06 (UNEXPIRED) (VOTE FOR 1)",
-        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 13 (VOTE FOR 1)",
-        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 14 (VOTE FOR 1)",
-        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 15 (VOTE FOR 1)",
-        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 16 (VOTE FOR 1)",
-        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 17 (VOTE FOR 1)",
-        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 18 (VOTE FOR 1)",
-        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 19 (VOTE FOR 1)",
-        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 20 (VOTE FOR 1)",
-        "NC DISTRICT COURT JUDGE DISTRICT 26 SEAT 21 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "NC Superior Court Judge",
-      "seats": 1,
-      "someAreas": true,
-      "contests": [
-        "NC SUPERIOR COURT JUDGE DISTRICT 26C SEAT 01 (VOTE FOR 1)",
-        "NC SUPERIOR COURT JUDGE DISTRICT 26F SEAT 01 (VOTE FOR 1)",
-        "NC SUPERIOR COURT JUDGE DISTRICT 26H SEAT 01 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "NC House District 92",
-      "seats": 1,
-      "district": {
-        "field": "ncHouse",
-        "id": "92"
-      },
-      "contests": [
-        "NC HOUSE OF REPRESENTATIVES DISTRICT 092 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "NC House District 99",
-      "seats": 1,
-      "district": {
-        "field": "ncHouse",
-        "id": "99"
-      },
-      "contests": [
-        "NC HOUSE OF REPRESENTATIVES DISTRICT 099 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "NC House District 100",
-      "seats": 1,
-      "district": {
-        "field": "ncHouse",
-        "id": "100"
-      },
-      "contests": [
-        "NC HOUSE OF REPRESENTATIVES DISTRICT 100 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "NC House District 101",
-      "seats": 1,
-      "district": {
-        "field": "ncHouse",
-        "id": "101"
-      },
-      "contests": [
-        "NC HOUSE OF REPRESENTATIVES DISTRICT 101 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "NC House District 102",
-      "seats": 1,
-      "district": {
-        "field": "ncHouse",
-        "id": "102"
-      },
-      "contests": [
-        "NC HOUSE OF REPRESENTATIVES DISTRICT 102 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "NC House District 103",
-      "seats": 1,
-      "district": {
-        "field": "ncHouse",
-        "id": "103"
-      },
-      "contests": [
-        "NC HOUSE OF REPRESENTATIVES DISTRICT 103 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "NC House District 106",
-      "seats": 1,
-      "district": {
-        "field": "ncHouse",
-        "id": "106"
-      },
-      "contests": [
-        "NC HOUSE OF REPRESENTATIVES DISTRICT 106 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "NC House District 107",
-      "seats": 1,
-      "district": {
-        "field": "ncHouse",
-        "id": "107"
-      },
-      "contests": [
-        "NC HOUSE OF REPRESENTATIVES DISTRICT 107 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "NC House District 112",
-      "seats": 1,
-      "district": {
-        "field": "ncHouse",
-        "id": "112"
-      },
-      "contests": [
-        "NC HOUSE OF REPRESENTATIVES DISTRICT 112 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "Mecklenburg Commission District 1",
-      "seats": 1,
-      "district": {
-        "field": "commission",
-        "id": "1"
-      },
-      "contests": [
-        "MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 01 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "Mecklenburg Commission District 3",
-      "seats": 1,
-      "district": {
-        "field": "commission",
-        "id": "3"
-      },
-      "contests": [
-        "MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 03 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "Mecklenburg Commission District 4",
-      "seats": 1,
-      "district": {
-        "field": "commission",
-        "id": "4"
-      },
-      "contests": [
-        "MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 04 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "Mecklenburg Commission District 5",
-      "seats": 1,
-      "district": {
-        "field": "commission",
-        "id": "5"
-      },
-      "contests": [
-        "MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 05 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "Mecklenburg Commission District 6",
-      "seats": 1,
-      "district": {
-        "field": "commission",
-        "id": "6"
-      },
-      "contests": [
-        "MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 06 (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "Mecklenburg Clerk of Superior Court",
-      "seats": 1,
-      "contests": [
-        "MECKLENBURG COUNTY CLERK OF SUPERIOR COURT (VOTE FOR 1)"
-      ]
-    },
-    {
-      "office": "Mecklenburg Soil and Water Conservation District Supervisor",
-      "seats": 1,
-      "contests": [
-        "MECKLENBURG SOIL AND WATER CONSERVATION DISTRICT SUPERVISOR (VOTE FOR 2)"
-      ]
     }
   ],
   "candidateGroups": [
@@ -641,6 +446,344 @@
             }
           ],
           "dataStatus": "complete"
+        }
+      ]
+    },
+    {
+      "id": "state-superior-court",
+      "candidates": [
+        {
+          "id": "nc-superior-26c-guise-2026",
+          "name": "George Guise",
+          "party": "Democratic",
+          "office": "NC Superior Court Judge District 26C Seat 01",
+          "officeLevel": "state",
+          "district": "26C",
+          "positions": [
+            {
+              "issueName": "Judicial philosophy",
+              "issueId": "judiciary",
+              "stance": "Says judges should follow North Carolina’s statutes, case law, and rules of evidence and procedure, and that a “fiercely independent judiciary” is the best answer to political pressure on the courts.",
+              "source": "https://www.wsoctv.com/news/local/political-beat-primary-candidate-guide-nc-superior-court-judge-district-26c-seat-1/CEWPKLU465HAJO3JS5L2R5J7JE"
+            },
+            {
+              "issueName": "Courtroom approach",
+              "issueId": "courtroom",
+              "stance": "Says rulings should be efficient and clear, and everyone in the courtroom should be treated “without bias and with dignity and respect.”",
+              "source": "https://www.wsoctv.com/news/local/political-beat-primary-candidate-guide-nc-superior-court-judge-district-26c-seat-1/CEWPKLU465HAJO3JS5L2R5J7JE"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.wsoctv.com/news/local/political-beat-primary-candidate-guide-nc-superior-court-judge-district-26c-seat-1/CEWPKLU465HAJO3JS5L2R5J7JE",
+              "source_type": "candidate_questionnaire",
+              "title": "WSOC candidate guide, February 2026"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-superior-26f-eady-williams-2026",
+          "name": "Karen Eady-Williams",
+          "party": "Democratic",
+          "office": "NC Superior Court Judge District 26F Seat 01",
+          "officeLevel": "state",
+          "district": "26F",
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-superior-26h-trosch-2026",
+          "name": "Elizabeth Thornton Trosch",
+          "party": "Democratic",
+          "office": "NC Superior Court Judge District 26H Seat 01",
+          "officeLevel": "state",
+          "district": "26H",
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        }
+      ]
+    },
+    {
+      "id": "state-district-court",
+      "candidates": [
+        {
+          "id": "nc-district-26-06-best-2026",
+          "name": "Kimberly Y. Best",
+          "party": "Democratic",
+          "office": "NC District Court Judge District 26 Seat 06 (Unexpired)",
+          "officeLevel": "state",
+          "district": "26",
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-district-26-13-davis-2026",
+          "name": "Roderick G. Davis",
+          "party": "Democratic",
+          "office": "NC District Court Judge District 26 Seat 13",
+          "officeLevel": "state",
+          "district": "26",
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-district-26-14-levine-2026",
+          "name": "Alyssa M. Levine",
+          "party": "Democratic",
+          "office": "NC District Court Judge District 26 Seat 14",
+          "officeLevel": "state",
+          "district": "26",
+          "positions": [
+            {
+              "issueName": "Judicial philosophy",
+              "issueId": "judiciary",
+              "stance": "In a 2022 survey, said a judge’s job is to apply the laws “as written, objectively and consistently.”",
+              "source": "https://ballotpedia.org/Alyssa_Levine"
+            },
+            {
+              "issueName": "Courtroom approach",
+              "issueId": "courtroom",
+              "stance": "In the same survey, said people “need to be heard and treated with dignity,” and pledged to listen to all sides.",
+              "source": "https://ballotpedia.org/Alyssa_Levine"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://ballotpedia.org/Alyssa_Levine",
+              "source_type": "candidate_questionnaire",
+              "title": "Ballotpedia candidate survey, 2022"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-district-26-15-fleet-2026",
+          "name": "Jennifer L. Fleet",
+          "party": "Democratic",
+          "office": "NC District Court Judge District 26 Seat 15",
+          "officeLevel": "state",
+          "district": "26",
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-district-26-16-newton-2026",
+          "name": "Matt Newton",
+          "party": "Democratic",
+          "office": "NC District Court Judge District 26 Seat 16",
+          "officeLevel": "state",
+          "district": "26",
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-district-26-17-mcthenia-2026",
+          "name": "Paige McThenia",
+          "party": "Democratic",
+          "office": "NC District Court Judge District 26 Seat 17",
+          "officeLevel": "state",
+          "district": "26",
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-district-26-18-cannon-2026",
+          "name": "Habekah Cannon",
+          "party": "Democratic",
+          "office": "NC District Court Judge District 26 Seat 18",
+          "officeLevel": "state",
+          "district": "26",
+          "positions": [
+            {
+              "issueName": "Judicial philosophy",
+              "issueId": "judiciary",
+              "stance": "Says the law “must be applied fairly and consistently.”",
+              "source": "https://www.wsoctv.com/news/local/political-beat-primary-candidate-guide-nc-district-court-judge-district-26-seat-18/5FGTVTD64BDRFIG6SOW4DCZPRM"
+            },
+            {
+              "issueName": "Courtroom approach",
+              "issueId": "courtroom",
+              "stance": "Says every person who enters the courtroom should be treated “with dignity, patience, and humanity,” whoever their lawyer is.",
+              "source": "https://www.wsoctv.com/news/local/political-beat-primary-candidate-guide-nc-district-court-judge-district-26-seat-18/5FGTVTD64BDRFIG6SOW4DCZPRM"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.wsoctv.com/news/local/political-beat-primary-candidate-guide-nc-district-court-judge-district-26-seat-18/5FGTVTD64BDRFIG6SOW4DCZPRM",
+              "source_type": "candidate_questionnaire",
+              "title": "WSOC candidate guide, February 2026"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-district-26-19-mobley-2026",
+          "name": "Samantha C. Mobley",
+          "party": "Democratic",
+          "office": "NC District Court Judge District 26 Seat 19",
+          "officeLevel": "state",
+          "district": "26",
+          "positions": [
+            {
+              "issueName": "Judicial philosophy",
+              "issueId": "judiciary",
+              "stance": "The campaign site says Mobley weighs “the individual, the facts, and the law” to reach a decision in each case.",
+              "source": "https://www.votesamanthamobley.com/"
+            },
+            {
+              "issueName": "Courtroom approach",
+              "issueId": "courtroom",
+              "stance": "The campaign site names fairness, consistency, and the safety of the community as important.",
+              "source": "https://www.votesamanthamobley.com/"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.votesamanthamobley.com/",
+              "source_type": "official_website",
+              "title": "Campaign site"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-district-26-20-mccallum-2026",
+          "name": "Karen D. McCallum",
+          "party": "Democratic",
+          "office": "NC District Court Judge District 26 Seat 20",
+          "officeLevel": "state",
+          "district": "26",
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-district-26-21-patterson-wrighten-2026",
+          "name": "Rhonda L. Patterson-Wrighten",
+          "party": "Democratic",
+          "office": "NC District Court Judge District 26 Seat 21",
+          "officeLevel": "state",
+          "district": "26",
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
         }
       ]
     },
@@ -1223,6 +1366,43 @@
           "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of October 24, 2026."
         },
         {
+          "id": "nc-house-92-brown-2026",
+          "name": "Terry Brown",
+          "party": "Democratic",
+          "office": "NC House District 92",
+          "officeLevel": "state_legislature",
+          "district": "92",
+          "positions": [
+            {
+              "issueName": "Education",
+              "issueId": "education",
+              "stance": "Says the state must adequately fund schools, recruit and train teachers, and pay them a wage that reflects their role.",
+              "source": "https://www.voteterrybrown.com/our-vision"
+            },
+            {
+              "issueName": "Economy",
+              "issueId": "economy",
+              "stance": "Says raising the state minimum wage would help the economy by sending more money to local businesses.",
+              "source": "https://www.voteterrybrown.com/our-vision"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.voteterrybrown.com/our-vision",
+              "source_type": "official_website",
+              "title": "Campaign site: our vision"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
           "id": "nc-house-98-helfrich-2026",
           "name": "Beth Helfrich",
           "party": "Democratic",
@@ -1281,6 +1461,191 @@
             }
           ],
           "dataStatus": "complete"
+        },
+        {
+          "id": "nc-house-99-levy-2026",
+          "name": "Veleria M. Levy",
+          "party": "Democratic",
+          "office": "NC House District 99",
+          "officeLevel": "state_legislature",
+          "district": "99",
+          "positions": [
+            {
+              "issueName": "Economy",
+              "issueId": "economy",
+              "stance": "Supports a living wage of at least $20 an hour and clean energy as answers to the cost of living.",
+              "source": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-north-carolina-state-house-district-99/VMGN3EFGMJCMFCD4CTDWDM2NKE"
+            },
+            {
+              "issueName": "Healthcare",
+              "issueId": "healthcare",
+              "stance": "Says the legislature should fully fund Medicaid.",
+              "source": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-north-carolina-state-house-district-99/VMGN3EFGMJCMFCD4CTDWDM2NKE"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-north-carolina-state-house-district-99/VMGN3EFGMJCMFCD4CTDWDM2NKE",
+              "source_type": "candidate_questionnaire",
+              "title": "WSOC candidate guide, February 2026"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-house-100-greenfield-2026",
+          "name": "Julia Greenfield",
+          "party": "Democratic",
+          "office": "NC House District 100",
+          "officeLevel": "state_legislature",
+          "district": "100",
+          "positions": [
+            {
+              "issueName": "Economy",
+              "issueId": "economy",
+              "stance": "Says people in North Carolina have “the right to earn a living wage.”",
+              "source": "https://www.juliag4nc.com/"
+            },
+            {
+              "issueName": "Education",
+              "issueId": "education",
+              "stance": "Says people have the right to an exceptional education, and that children should be safe in school.",
+              "source": "https://www.juliag4nc.com/"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.juliag4nc.com/",
+              "source_type": "official_website",
+              "title": "Campaign site"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-house-101-logan-2026",
+          "name": "Carolyn G. Logan",
+          "party": "Democratic",
+          "office": "NC House District 101",
+          "officeLevel": "state_legislature",
+          "district": "101",
+          "positions": [
+            {
+              "issueName": "Education",
+              "issueId": "education",
+              "stance": "Calls for fully funding public schools in North Carolina.",
+              "source": "https://www.carolynlogannc.com/north-carolinas-future.html"
+            },
+            {
+              "issueName": "Healthcare",
+              "issueId": "healthcare",
+              "stance": "Calls for expanding and protecting Medicaid expansion.",
+              "source": "https://www.carolynlogannc.com/north-carolinas-future.html"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.carolynlogannc.com/north-carolinas-future.html",
+              "source_type": "official_website",
+              "title": "Campaign site: North Carolina’s future"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-house-102-carney-2026",
+          "name": "Becky Carney",
+          "party": "Democratic",
+          "office": "NC House District 102",
+          "officeLevel": "state_legislature",
+          "district": "102",
+          "positions": [
+            {
+              "issueName": "Education",
+              "issueId": "education",
+              "stance": "Wants to “strengthen our public schools for all children.”",
+              "source": "https://www.beckycarney.com/"
+            },
+            {
+              "issueName": "Economy",
+              "issueId": "economy",
+              "stance": "Wants to “ensure a living wage for all.”",
+              "source": "https://www.beckycarney.com/"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.beckycarney.com/",
+              "source_type": "official_website",
+              "title": "Campaign site (footer dated 2020)"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-house-103-budd-2026",
+          "name": "Laura Budd",
+          "party": "Democratic",
+          "office": "NC House District 103",
+          "officeLevel": "state_legislature",
+          "district": "103",
+          "positions": [
+            {
+              "issueName": "Public Safety",
+              "issueId": "criminal_justice",
+              "stance": "In a 2024 questionnaire, supported more funding for law enforcement along with housing, food, after-school, and job-training programs.",
+              "source": "https://www.aol.com/news/laura-budd-democratic-candidate-nc-211811005.html"
+            },
+            {
+              "issueName": "Transportation",
+              "issueId": "transportation",
+              "stance": "In the same questionnaire, supported a sales tax referendum for transit, but not the version of the bill proposed then.",
+              "source": "https://www.aol.com/news/laura-budd-democratic-candidate-nc-211811005.html"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.aol.com/news/laura-budd-democratic-candidate-nc-211811005.html",
+              "source_type": "candidate_questionnaire",
+              "title": "Candidate questionnaire, 2024"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
         },
         {
           "id": "nc-house-104-lofton-2026",
@@ -1401,6 +1766,117 @@
             }
           ],
           "dataStatus": "complete"
+        },
+        {
+          "id": "nc-house-106-sadler-2026",
+          "name": "Rodney Sadler",
+          "party": "Democratic",
+          "office": "NC House District 106",
+          "officeLevel": "state_legislature",
+          "district": "106",
+          "positions": [
+            {
+              "issueName": "Economy",
+              "issueId": "economy",
+              "stance": "Supports raising the state minimum wage to a living wage tied to inflation, and letting Charlotte and Mecklenburg set their own.",
+              "source": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-north-carolina-state-house-district-106/APHQENNKLNEA7H4NXHJ27BGEQU"
+            },
+            {
+              "issueName": "Housing",
+              "issueId": "housing",
+              "stance": "Supports “building new social housing that is genuinely affordable.”",
+              "source": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-north-carolina-state-house-district-106/APHQENNKLNEA7H4NXHJ27BGEQU"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-north-carolina-state-house-district-106/APHQENNKLNEA7H4NXHJ27BGEQU",
+              "source_type": "candidate_questionnaire",
+              "title": "WSOC candidate guide, February 2026"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-house-107-dew-2026",
+          "name": "Aisha O. Dew",
+          "party": "Democratic",
+          "office": "NC House District 107",
+          "officeLevel": "state_legislature",
+          "district": "107",
+          "positions": [
+            {
+              "issueName": "Healthcare",
+              "issueId": "healthcare",
+              "stance": "In a 2024 survey, said everyone deserves affordable healthcare, including reproductive health services.",
+              "source": "https://ballotpedia.org/Aisha_Dew"
+            },
+            {
+              "issueName": "Environment",
+              "issueId": "environment",
+              "stance": "In the same survey, called for action to reduce the state’s carbon footprint and protect natural resources.",
+              "source": "https://ballotpedia.org/Aisha_Dew"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://ballotpedia.org/Aisha_Dew",
+              "source_type": "candidate_questionnaire",
+              "title": "Ballotpedia candidate survey, 2024"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "nc-house-112-lopez-2026",
+          "name": "Jordan Lopez",
+          "party": "Democratic",
+          "office": "NC House District 112",
+          "officeLevel": "state_legislature",
+          "district": "112",
+          "positions": [
+            {
+              "issueName": "Education",
+              "issueId": "education",
+              "stance": "Supports restoring extra pay for teachers with master’s degrees.",
+              "source": "https://lopez4nc.com/platform"
+            },
+            {
+              "issueName": "Housing",
+              "issueId": "housing",
+              "stance": "Supports legalizing more types of housing.",
+              "source": "https://lopez4nc.com/platform"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://lopez4nc.com/platform",
+              "source_type": "official_website",
+              "title": "Campaign site: platform"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
         }
       ]
     },
@@ -1600,6 +2076,351 @@
           ],
           "dataStatus": "complete",
           "unopposed": true
+        },
+        {
+          "id": "meck-commission-d1-mcadoo-2026",
+          "name": "Morris (Mac) McAdoo",
+          "party": "Democratic",
+          "office": "Mecklenburg Commission District 1",
+          "officeLevel": "local",
+          "district": "1",
+          "positions": [
+            {
+              "issueName": "Taxes",
+              "issueId": "taxes",
+              "stance": "Calls for “disciplined, people-first budget decisions” and says the county should not shift the burden onto property taxpayers.",
+              "source": "https://www.mcadoo4mecklenburg.com/"
+            },
+            {
+              "issueName": "Housing",
+              "issueId": "housing",
+              "stance": "Says affordability commitments made by those who get public subsidies “must be enforced, transparent.”",
+              "source": "https://www.mcadoo4mecklenburg.com/"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.mcadoo4mecklenburg.com/",
+              "source_type": "official_website",
+              "title": "Campaign site"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "meck-commission-d3-dunlap-2026",
+          "name": "George Dunlap",
+          "party": "Democratic",
+          "office": "Mecklenburg Commission District 3",
+          "officeLevel": "local",
+          "district": "3",
+          "positions": [
+            {
+              "issueName": "Housing",
+              "issueId": "housing",
+              "stance": "Says affordable housing would be the most important issue “if it were my decision alone.”",
+              "source": "https://www.yahoo.com/news/articles/political-beat-primary-candidate-guide-051500080.html"
+            },
+            {
+              "issueName": "Taxes",
+              "issueId": "taxes",
+              "stance": "Says a property tax increase could strain some residents and should be a last possible option.",
+              "source": "https://www.yahoo.com/news/articles/political-beat-primary-candidate-guide-051500080.html"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.yahoo.com/news/articles/political-beat-primary-candidate-guide-051500080.html",
+              "source_type": "candidate_questionnaire",
+              "title": "WSOC candidate guide, February 2026"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "meck-commission-d4-jerrell-2026",
+          "name": "Mark Jerrell",
+          "party": "Democratic",
+          "office": "Mecklenburg Commission District 4",
+          "officeLevel": "local",
+          "district": "4",
+          "positions": [
+            {
+              "issueName": "Housing",
+              "issueId": "housing",
+              "stance": "In a 2022 survey, called affordable housing “the biggest threat to the quality of life for our most vulnerable residents.”",
+              "source": "https://ballotpedia.org/Mark_Jerrell"
+            },
+            {
+              "issueName": "Education",
+              "issueId": "education",
+              "stance": "In the same survey, described education as “the great equalizer” for vulnerable residents.",
+              "source": "https://ballotpedia.org/Mark_Jerrell"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://ballotpedia.org/Mark_Jerrell",
+              "source_type": "candidate_questionnaire",
+              "title": "Ballotpedia candidate survey, 2022"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "meck-commission-d5-deloach-2026",
+          "name": "Charles DeLoach",
+          "party": "Democratic",
+          "office": "Mecklenburg Commission District 5",
+          "officeLevel": "local",
+          "district": "5",
+          "positions": [
+            {
+              "issueName": "Childcare",
+              "issueId": "childcare",
+              "stance": "Calls childcare “a really big problem” that is not getting enough attention, and says the board has no one who knows what raising an infant is like in 2026.",
+              "source": "https://www.wfae.org/politics/2026-10-13/future-mecklenburg-commissioner-charles-deloach-wants-to-make-change-for-young-families"
+            },
+            {
+              "issueName": "Healthcare",
+              "issueId": "healthcare",
+              "stance": "Says the county should have a table at every street fair to tell people about changes to Medicaid.",
+              "source": "https://www.wfae.org/politics/2026-10-13/future-mecklenburg-commissioner-charles-deloach-wants-to-make-change-for-young-families"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.wfae.org/politics/2026-10-13/future-mecklenburg-commissioner-charles-deloach-wants-to-make-change-for-young-families",
+              "source_type": "candidate_interview",
+              "title": "WFAE interview, October 2026"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "meck-commission-d6-rodriguez-mcdowell-2026",
+          "name": "Susan Rodriguez-McDowell",
+          "party": "Democratic",
+          "office": "Mecklenburg Commission District 6",
+          "officeLevel": "local",
+          "district": "6",
+          "positions": [
+            {
+              "issueName": "Education",
+              "issueId": "education",
+              "stance": "Says investing in people means valuing and funding public education that is “equitable and accessible for all.”",
+              "source": "https://www.mcdowell4meck.com/about-me.html"
+            },
+            {
+              "issueName": "Healthcare",
+              "issueId": "healthcare",
+              "stance": "Says healthcare and housing should be accessible for residents.",
+              "source": "https://www.mcdowell4meck.com/about-me.html"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.mcdowell4meck.com/about-me.html",
+              "source_type": "official_website",
+              "title": "Campaign site: about"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "meck-clerk-chinn-gary-2026",
+          "name": "Elisa Chinn Gary",
+          "party": "Democratic",
+          "office": "Mecklenburg Clerk of Superior Court",
+          "officeLevel": "local",
+          "district": null,
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "unopposed": true,
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "meck-soil-water-bleiweis-2026",
+          "name": "Barbara Bleiweis",
+          "party": "Nonpartisan",
+          "office": "Mecklenburg Soil and Water Conservation District Supervisor",
+          "officeLevel": "local",
+          "district": null,
+          "positions": [
+            {
+              "issueName": "Drought",
+              "issueId": "environment",
+              "stance": "Says the district is not directly involved in drought programs like Charlotte Water’s, but its farm programs pay for wells.",
+              "source": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-mecklenburg-soil-water-conservation-board/RSBIPZHQSJGX3FRJJTC43OPLPA/"
+            },
+            {
+              "issueName": "Experience",
+              "issueId": "government",
+              "stance": "Cites more than eight years on the board and conservation experience, and is seeking a third term.",
+              "source": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-mecklenburg-soil-water-conservation-board/RSBIPZHQSJGX3FRJJTC43OPLPA/"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-mecklenburg-soil-water-conservation-board/RSBIPZHQSJGX3FRJJTC43OPLPA/",
+              "source_type": "candidate_questionnaire",
+              "title": "WSOC candidate guide, October 2026"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "meck-soil-water-betterly-2026",
+          "name": "Michael Betterly",
+          "party": "Nonpartisan",
+          "office": "Mecklenburg Soil and Water Conservation District Supervisor",
+          "officeLevel": "local",
+          "district": null,
+          "positions": [
+            {
+              "issueName": "Drought",
+              "issueId": "environment",
+              "stance": "Says recent droughts and floods show the county needs to prepare better, with improved stormwater programs and more tree canopy.",
+              "source": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-mecklenburg-soil-water-conservation-board/RSBIPZHQSJGX3FRJJTC43OPLPA/"
+            },
+            {
+              "issueName": "Experience",
+              "issueId": "government",
+              "stance": "Cites work since 2010 helping small and mid-sized farms build their businesses.",
+              "source": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-mecklenburg-soil-water-conservation-board/RSBIPZHQSJGX3FRJJTC43OPLPA/"
+            }
+          ],
+          "sources": [
+            {
+              "url": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-mecklenburg-soil-water-conservation-board/RSBIPZHQSJGX3FRJJTC43OPLPA/",
+              "source_type": "candidate_questionnaire",
+              "title": "WSOC candidate guide, October 2026"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "complete",
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "meck-soil-water-tran-2026",
+          "name": "Long Tran",
+          "party": "Nonpartisan",
+          "office": "Mecklenburg Soil and Water Conservation District Supervisor",
+          "officeLevel": "local",
+          "district": null,
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "meck-soil-water-pearce-2026",
+          "name": "Makenzie Pearce",
+          "party": "Nonpartisan",
+          "office": "Mecklenburg Soil and Water Conservation District Supervisor",
+          "officeLevel": "local",
+          "district": null,
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "lastChecked": "2026-12-23"
+        },
+        {
+          "id": "meck-soil-water-king-2026",
+          "name": "Jillian King",
+          "party": "Nonpartisan",
+          "office": "Mecklenburg Soil and Water Conservation District Supervisor",
+          "officeLevel": "local",
+          "district": null,
+          "bio": "King’s name stayed on the ballot after the campaign was suspended, WSOC and WFAE reported before the election.",
+          "positions": [],
+          "sources": [
+            {
+              "url": "https://www.wsoctv.com/news/local/political-beat-candidate-guide-mecklenburg-soil-water-conservation-board/RSBIPZHQSJGX3FRJJTC43OPLPA/",
+              "source_type": "news",
+              "title": "WSOC candidate guide, October 2026"
+            },
+            {
+              "url": "https://www.wfae.org/2026-11-02/mecklenburg-county-soil-and-water-conservation-district-supervisor",
+              "source_type": "news",
+              "title": "WFAE candidate guide, November 2026"
+            },
+            {
+              "url": "https://dl.ncsbe.gov/Elections/2026/Candidate%20Filing/2026_general_candidate_list_by_contest.pdf",
+              "source_type": "official_record",
+              "title": "NCSBE 2026 general election candidate list"
+            }
+          ],
+          "dataStatus": "incomplete",
+          "dataStatusNote": "No public issue positions from this candidate's official campaign materials or questionnaires were available as of December 23, 2026.",
+          "lastChecked": "2026-12-23"
         }
       ]
     }

@@ -227,18 +227,27 @@ describe('YourBallot', () => {
     expect(onClearAll).toHaveBeenCalled();
   });
 
-  it('names the contests on the official ballot that VOTR does not have', async () => {
-    const user = userEvent.setup();
-    const { unmount } = renderBallot({ location: { ...charlotteLocation, ncHouse: '102', commission: '4' } });
-    const notice = screen.getByRole('region', { name: 'Your official ballot has more on it than this' });
-    expect(notice).toHaveTextContent('at least 14 contests');
-    await user.click(within(notice).getByText('See what is missing'));
-    expect(notice).toHaveTextContent('Mecklenburg Clerk of Superior Court');
-    expect(notice).toHaveTextContent('NC House District 102');
-    expect(notice).not.toHaveTextContent('NC House District 99');
-    await user.click(screen.getByRole('button', { name: 'My plan' }));
-    expect(screen.getByText('Mecklenburg Commission District 4')).toBeInTheDocument();
-    unmount();
+  it('shows the judge, clerk, and district races, with no missing-races notice', () => {
+    renderBallot({ location: { ...charlotteLocation, ncHouse: '102', commission: '4', superiorCourt: '26F' } });
+    expect(screen.queryByRole('region', { name: /official ballot has more|may have one more/ })).toBeNull();
+    for (const office of [
+      'NC Superior Court Judge District 26F Seat 01',
+      'NC District Court Judge District 26 Seat 06 (Unexpired)',
+      'NC House District 102',
+      'Mecklenburg Commission District 4',
+      'Mecklenburg Clerk of Superior Court',
+      'Mecklenburg Soil and Water Conservation District Supervisor',
+    ]) {
+      expect(screen.getByText(office)).toBeInTheDocument();
+    }
+    expect(screen.queryByText('NC House District 99')).toBeNull();
+  });
+
+  it('asks for the address again when a saved location has no Superior Court district', () => {
+    renderBallot({ location: charlotteLocation });
+    const notice = screen.getByRole('region', { name: 'Your ballot may have one more race' });
+    expect(notice).toHaveTextContent('Enter your street address again to check.');
+    expect(notice).toHaveTextContent('NC Superior Court Judge');
   });
 
   it('stays in the app on browser Back, and reopens the same screen after a refresh', async () => {
