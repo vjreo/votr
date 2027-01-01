@@ -591,7 +591,8 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
         }
 
         .entry__title.entry__title--hero {
-          font-size: clamp(2.2rem, 11vw, 2.75rem);
+          font-size: clamp(2.1rem, 10.6vw, 2.75rem);
+          word-spacing: 0.04em;
           line-height: 1;
           text-align: left;
         }
