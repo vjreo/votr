@@ -2,6 +2,13 @@ import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { ISSUES } from '../data/issues';
 import './IssueSwipe.css';
 import { t } from '../i18n';
+import housing from '../assets/posters/housing.webp';
+import taxes from '../assets/posters/taxes.webp';
+import schools from '../assets/posters/schools.webp';
+import safety from '../assets/posters/safety.webp';
+import gettingAround from '../assets/posters/getting-around.webp';
+import courts from '../assets/posters/courts.webp';
+import voting from '../assets/posters/voting.webp';
 
 interface Props {
   /** Issues kept last time, shown as already chosen when editing. */
@@ -12,7 +19,16 @@ interface Props {
 }
 
 const SWIPE_PX = 90;
-const TONES = ['brand', 'midnight', 'mint', 'paper', 'peach'] as const;
+/** One poster per topic. Decoration only: the card's name and blurb say it all. */
+const POSTERS: Record<string, string> = {
+  housing,
+  taxes,
+  schools,
+  safety,
+  'getting-around': gettingAround,
+  courts,
+  voting,
+};
 
 /**
  * Issues-first start: one topic at a time, keep it or skip it.
@@ -26,7 +42,6 @@ export default function IssueSwipe({ initial, onDone, takeFocus = false }: Props
 
   const done = index >= ISSUES.length;
   const issue = ISSUES[Math.min(index, ISSUES.length - 1)];
-  const tone = TONES[index % TONES.length];
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const wasDone = useRef(done);
@@ -90,13 +105,14 @@ export default function IssueSwipe({ initial, onDone, takeFocus = false }: Props
               <div className="issues__card-back" aria-hidden="true" />
               <div
                 key={issue.id}
-                className={`issues__card issues__card--${tone}`}
+                className="issues__card"
                 style={{ transform: `translateX(${dragX}px) rotate(${dragX / 18}deg)` }}
                 onPointerDown={onPointerDown}
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerUp}
               >
+                <img className="issues__art" src={POSTERS[issue.id]} alt="" width={720} height={580} draggable={false} />
                 <span className="issues__kicker">
                   {t('issueOf', { n: index + 1, total: ISSUES.length })}
                   {initial?.includes(issue.id) ? t('keptLastTime') : ''}

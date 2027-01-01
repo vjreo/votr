@@ -108,9 +108,9 @@ export default function DistrictRows({ location }: { location: UserLocation }) {
       <style>{`
         .drows {
           background: var(--color-surface);
-          border: 1px solid var(--color-border-light);
           border-radius: var(--radius-lg);
           overflow: hidden;
+          border: var(--outline);
         }
         .drows__item + .drows__item {
           border-top: 1px solid var(--color-border-light);
@@ -252,8 +252,8 @@ export function DistrictChips({ location }: { location: UserLocation }) {
           margin-top: var(--space-3);
           padding: var(--space-4);
           background: var(--color-surface);
-          border: 1px solid var(--color-border-light);
           border-radius: var(--radius-lg);
+          border: var(--outline);
         }
         .dchips__panel-title {
           font-weight: 700;

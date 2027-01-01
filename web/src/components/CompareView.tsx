@@ -227,12 +227,12 @@ export default function CompareView({ office, candidates, picks, onBack, onOpenC
         }
         .compare__card {
           background: var(--color-surface);
-          border: 1px solid var(--color-border-light);
           border-radius: var(--radius-lg);
           padding: var(--space-4);
           display: flex;
           flex-direction: column;
           gap: var(--space-2);
+          border: var(--outline);
         }
         .compare__card-top {
           display: flex;

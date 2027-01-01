@@ -249,9 +249,10 @@ export default function PlanView({ location, contests, measures, candidatePicks,
         .plan__sub { color: var(--color-text-secondary); font-size: var(--text-sm); margin-top: var(--space-1); }
         .plan__content { display: flex; flex-direction: column; gap: var(--space-6); margin-top: var(--space-5); }
         .plan__election {
-          --color-focus: #fff;
-          background: var(--color-text-primary);
+          --color-focus: var(--color-text-inverse);
+          background: var(--color-panel);
           color: var(--color-text-inverse);
+          border: var(--outline);
           border-radius: var(--radius-xl);
           padding: var(--space-5);
           display: flex;
@@ -259,11 +260,11 @@ export default function PlanView({ location, contests, measures, candidatePicks,
           gap: var(--space-3);
         }
         .plan__election-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
-        .plan__election-name { font-size: var(--text-xl); }
-        .plan__election-date, .plan__passed { font-size: var(--text-sm); color: #c9cbd3; }
+        .plan__election-name { color: inherit; font-size: var(--text-xl); }
+        .plan__election-date, .plan__passed { font-size: var(--text-sm); color: var(--color-panel-text); }
         .plan__dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--space-2); }
-        .plan__dates div { background: #2a2d35; border-radius: var(--radius-md); padding: var(--space-3); }
-        .plan__dates dt { font-size: var(--text-xs); color: #c9cbd3; }
+        .plan__dates div { background: var(--color-panel-raised); border-radius: var(--radius-md); padding: var(--space-3); }
+        .plan__dates dt { font-size: var(--text-xs); color: var(--color-panel-text); }
         .plan__dates dd { font-weight: 700; font-size: var(--text-sm); }
         .plan__calendar {
           min-height: var(--tap-target-min);
@@ -273,12 +274,8 @@ export default function PlanView({ location, contests, measures, candidatePicks,
           font-weight: 700;
         }
         .plan__kicker {
-          font-family: var(--font-family);
-          font-size: var(--text-xs);
-          font-weight: 700;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: var(--color-text-secondary);
+          font-size: 1.5rem;
+          color: var(--color-heading);
           margin-bottom: var(--space-2);
         }
         .plan__kicker-row { display: flex; justify-content: space-between; align-items: center; }
@@ -289,11 +286,11 @@ export default function PlanView({ location, contests, measures, candidatePicks,
           flex-direction: column;
           gap: 2px;
           background: var(--color-surface);
-          border: 1px solid var(--color-border-light);
           border-radius: var(--radius-md);
           padding: var(--space-3) var(--space-4);
           text-decoration: none;
           color: var(--color-text-primary);
+          border: var(--outline);
         }
         .plan__link:hover { border-color: var(--color-accent); }
         .plan__link-title { font-weight: 700; }
@@ -301,8 +298,8 @@ export default function PlanView({ location, contests, measures, candidatePicks,
         .plan__list {
           list-style: none;
           background: var(--color-surface);
-          border: 1px solid var(--color-border-light);
           border-radius: var(--radius-md);
+          border: var(--outline);
         }
         .plan__row {
           display: flex;

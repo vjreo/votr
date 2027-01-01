@@ -56,12 +56,11 @@ export default function Explainer({ explainer, district }: Props) {
 
 export const xplStyles = `
   .xpl__hook {
-    margin: var(--space-1) 0 0;
+    margin: var(--space-1) 0 var(--space-2);
     font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 1.3rem;
-    line-height: 1.25;
-    color: var(--color-accent);
+    font-size: 1.45rem;
+    line-height: 1.2;
+    color: var(--color-brand);
   }
   .xpl {
     font-size: var(--text-sm);

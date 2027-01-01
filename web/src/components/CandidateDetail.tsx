@@ -234,7 +234,9 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
           width: 88px;
           height: 88px;
           margin: 0 auto var(--space-5);
-          background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%);
+          background: var(--color-panel);
+          border: 2.5px solid var(--color-outline);
+          font-family: var(--font-display);
           border-radius: 50%;
           display: flex;
           align-items: center;
@@ -248,7 +250,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         .detail__name {
           font-size: var(--text-2xl);
           font-weight: 700;
-          color: var(--color-text-primary);
+          color: var(--color-heading);
           margin: 0 0 var(--space-2);
         }
 
@@ -367,11 +369,8 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         }
 
         .detail__section-title {
-          font-size: var(--text-xs);
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: var(--color-text-tertiary);
+          font-size: 1.5rem;
+          color: var(--color-heading);
           margin: 0 0 var(--space-4);
         }
 
@@ -391,8 +390,8 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
         .detail__position {
           background: var(--color-surface);
           border-radius: var(--radius-lg);
-          border: 1px solid var(--color-border-light);
           padding: var(--space-5);
+          border: var(--outline);
         }
 
         .detail__position-issue {
@@ -421,7 +420,7 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
           padding: var(--space-8) var(--space-5);
           background: var(--color-surface);
           border-radius: var(--radius-lg);
-          border: 1px solid var(--color-border-light);
+          border: var(--outline);
         }
 
         .detail__empty-icon {

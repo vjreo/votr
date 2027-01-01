@@ -1,13 +1,13 @@
 /*
- * VOTR Design System: "What Matters"
- * Lilac ground, midnight type, an electric violet accent that belongs to
- * neither party, politically neutral (no red/blue party coding), peach for
- * "still deciding" and mint for done. Cheeky voice, straight facts.
+ * VOTR Design System: "Road trip"
+ * A vintage park-poster look: cream paper, ink outlines, forest green,
+ * mustard and rust, politically neutral (no red/blue party coding).
+ * Cheeky voice, straight facts.
  *
  * Design Principles:
- * - Mobile-first, responsive up to desktop (360px → 1200px+)
- * - WCAG 2.1 AA compliant (4.5:1 contrast, 44px tap targets)
- * - Syne headings, Inter body, Caveat for asides (all self-hosted)
+ * - Mobile-first, responsive up to desktop (320px → 1200px+)
+ * - WCAG AA contrast (4.5:1 text, 3:1 controls), 44px tap targets
+ * - Ranchers headings, Jost body, Yellowtail for asides (all self-hosted)
  * - Status differs in shape and lightness, never hue alone
  * - Reduced motion support
  */
@@ -17,56 +17,64 @@
    * COLOR TOKENS
    * ============================================ */
 
-  /* Backgrounds */
-  --color-bg: #f1ecff;
-  --color-surface: #ffffff;
-  --color-surface-elevated: #ffffff;
-  --color-surface-subtle: #e6defc;
+  /* Paper */
+  --color-bg: #f7ebcb;
+  --color-surface: #fff6dc;
+  --color-surface-elevated: #fffdf4;
+  --color-surface-subtle: #efdfb4;
 
-  /* Text - WCAG AA compliant on backgrounds */
-  /* Primary: #1a1238 on #f1ecff = 15.9:1 */
-  --color-text-primary: #1a1238;
-  /* Secondary: #3d3560 on #f1ecff = 9.7:1 */
-  --color-text-secondary: #3d3560;
-  /* Tertiary: #5a5280 on #f1ecff = 6.2:1 */
-  --color-text-tertiary: #5a5280;
-  --color-text-inverse: #ffffff;
+  /* Ink */
+  --color-text-primary: #1f2e2a;
+  --color-text-secondary: #3e4a41;
+  --color-text-tertiary: #545846;
+  --color-text-inverse: #fff6dc;
+  --color-heading: #1d4636;
 
-  /* Accent - electric violet (neither party's red nor blue) */
-  /* #5b3bf0 on #f1ecff = 5.5:1, on #ffffff = 6.3:1 */
-  --color-accent: #5b3bf0;
-  --color-accent-light: #e4dcff;
-  --color-accent-dark: #4b2fe0;
-  --color-accent-hover: #4b2fe0;
+  /* Accent - forest green (neither party's red nor blue): links, picks, progress */
+  --color-accent: #1f5b41;
+  --color-accent-light: #dfe5bd;
+  --color-accent-dark: #143d2b;
+  --color-accent-hover: #143d2b;
 
-  /* Peach - "still deciding". Always midnight text on it (8.8:1). */
-  --color-gold: #ff9e7a;
-  --color-gold-light: #ffe6dc;
-  /* Mint - done and kept. Always midnight text on it (11.5:1). */
-  --color-mint: #7fe3c4;
-  --color-mint-light: #dcf7ee;
-  /* Brand fill - chips and big buttons, white text (5.2:1) */
-  --color-brand: #6b4bff;
+  /* Mustard - "still deciding". Always ink text on it. */
+  --color-gold: #edae33;
+  --color-gold-light: #fbe3a8;
+  /* Leaf - done and kept. Always ink text on it. */
+  --color-mint: #a9cf8c;
+  --color-mint-light: #e6edc9;
+  /* Rust - the main button and script asides, cream text on it */
+  --color-brand: #a93d18;
+  --color-brand-dark: #8c3011;
+  /* Dark panels, and quieter text on them */
+  --color-panel: #1d4636;
+  --color-panel-raised: #2c5948;
+  --color-panel-text: #ece2bd;
 
-  /* Borders */
-  --color-border: #cbc0ee;
-  --color-border-light: #e2dafa;
+  /* Borders. --color-border marks controls, so it keeps 3:1 on paper. */
+  --color-border: #7a6a48;
+  --color-border-light: #d9c69a;
+  --color-outline: #1f2e2a;
+  --outline: 2px solid var(--color-outline);
 
-  /* Semantic colors - WCAG compliant */
-  --color-success: #1b7d1f;
-  --color-success-light: #e6f4e6;
-  --color-warning: #8a5300;
-  --color-warning-light: #ffe6dc;
-  --color-info: #5b3bf0;
-  --color-info-light: #e4dcff;
+  /* Semantic colors */
+  --color-success: #1f5b41;
+  --color-success-light: #e6edc9;
+  --color-warning: #85390f;
+  --color-warning-light: #fbe3a8;
+  --color-danger: #9c2b12;
+  --color-danger-dark: #7d2009;
+  --color-info: #1f5b41;
+  --color-info-light: #dfe5bd;
 
   /* ============================================
    * SHADOWS
    * Subtle elevation hierarchy
    * ============================================ */
-  --shadow-sm: 0 1px 2px rgba(26, 18, 56, 0.06);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.1);
+  --shadow-sm: 0 1px 2px rgba(31, 46, 42, 0.08);
+  --shadow-md: 0 3px 0 rgba(31, 46, 42, 0.25);
+  --shadow-lg: 4px 5px 0 rgba(31, 46, 42, 0.3);
+  /* The printed "lip" under buttons */
+  --shadow-press: 0 4px 0 var(--color-outline);
   /* Focus ring. Dark cards set this to white. */
   --color-focus: var(--color-accent);
   --shadow-focus: 0 0 0 3px var(--color-accent-light);
@@ -90,21 +98,21 @@
   
   /* ============================================
    * TYPOGRAPHY
-   * Inter body, Syne display, Caveat asides
+   * Jost body, Ranchers display, Yellowtail asides
    * ============================================ */
-  --font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Syne Variable', 'Syne', var(--font-family);
-  --font-hand: 'Caveat', 'Comic Sans MS', cursive;
+  --font-family: 'Jost Variable', 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Ranchers', var(--font-family);
+  --font-hand: 'Yellowtail', 'Brush Script MT', cursive;
   
   /* Type scale - mobile-first, comfortable reading */
-  --text-xs: 0.75rem;    /* 12px */
-  --text-sm: 0.875rem;   /* 14px */
-  --text-base: 1rem;     /* 16px */
-  --text-lg: 1.125rem;   /* 18px */
-  --text-xl: 1.25rem;    /* 20px */
-  --text-2xl: 1.5rem;    /* 24px */
-  --text-3xl: 1.875rem;  /* 30px */
-  --text-4xl: 2.25rem;   /* 36px */
+  --text-xs: 0.8125rem;  /* 13px: Jost runs small */
+  --text-sm: 0.9375rem;  /* 15px */
+  --text-base: 1.0625rem; /* 17px */
+  --text-lg: 1.1875rem;  /* 19px */
+  --text-xl: 1.5rem;     /* 24px: Ranchers is narrow */
+  --text-2xl: 1.875rem;  /* 30px */
+  --text-3xl: 2.375rem;  /* 38px */
+  --text-4xl: 2.75rem;   /* 44px */
   
   /* Font weights */
   --font-normal: 400;
@@ -128,11 +136,11 @@
    * BORDER RADIUS
    * Consistent rounding scale
    * ============================================ */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
-  --radius-2xl: 28px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
   --radius-full: 9999px;
   
   /* ============================================
@@ -175,6 +183,8 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* Ranchers and Yellowtail come in one weight: never fake a bold. */
+  font-synthesis-weight: none;
   scroll-behavior: smooth;
   overflow-x: hidden;
 }
@@ -225,7 +235,8 @@ body {
  * ============================================ */
 a {
   color: var(--color-accent);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
   transition: color var(--transition-fast);
 }
 
@@ -254,9 +265,8 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-  box-shadow: var(--shadow-focus);
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 /* Skip link for screen readers */
@@ -307,9 +317,14 @@ button {
   justify-content: center;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-6);
-  border-radius: var(--radius-lg);
-  font-size: var(--text-base);
-  font-weight: var(--font-semibold);
+  border: 2.5px solid var(--color-outline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-press);
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  letter-spacing: 0.01em;
+  word-spacing: 0.1em;
+  line-height: 1.1;
   transition: all var(--transition-normal);
   min-height: var(--tap-target-min);
   min-width: var(--tap-target-min);
@@ -320,33 +335,33 @@ button {
 }
 
 .btn--primary {
-  background-color: var(--color-accent);
+  background-color: var(--color-brand);
   color: var(--color-text-inverse);
 }
 
 .btn--primary:hover {
-  background-color: var(--color-accent-hover);
+  background-color: var(--color-brand-dark);
 }
 
 .btn--primary:active {
-  background-color: var(--color-accent-dark);
-  transform: scale(0.98);
+  background-color: var(--color-brand-dark);
+  box-shadow: 0 1px 0 var(--color-outline);
+  transform: translateY(3px);
 }
 
 .btn--secondary {
   background-color: var(--color-surface);
   color: var(--color-text-primary);
-  border: 1.5px solid var(--color-border);
 }
 
 .btn--secondary:hover {
   background-color: var(--color-surface-subtle);
-  border-color: var(--color-text-tertiary);
 }
 
 .btn--secondary:active {
   background-color: var(--color-border-light);
-  transform: scale(0.98);
+  box-shadow: 0 1px 0 var(--color-outline);
+  transform: translateY(3px);
 }
 
 .btn--full {
@@ -404,23 +419,14 @@ label {
   margin-bottom: var(--space-2);
 }
 
-@media (min-width: 768px) {
-  :root {
-    --text-base: 1rem;
-    --text-lg: 1.125rem;
-    --text-xl: 1.25rem;
-    --text-2xl: 1.5rem;
-    --text-3xl: 2rem;
-  }
-}
-
 /* Display face for page and section headings */
-/* Syne is wide and tightly fitted: give it a touch of tracking and
-   room between lines, and keep it at 700 so letters don't touch. */
 h1, h2 {
   font-family: var(--font-display);
+  color: var(--color-heading);
   letter-spacing: 0.01em;
-  line-height: 1.2;
+  line-height: 1.1;
+  word-spacing: 0.1em;
+  text-wrap: balance;
 }
 
 /* Review status: shape and lightness differ, not hue alone */
