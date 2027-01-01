@@ -37,3 +37,9 @@ export function placeName(opts: {
   if (zip && ZIP_TOWN[zip]) return ZIP_TOWN[zip];
   return UNINCORPORATED;
 }
+
+/** "Mecklenburg" from the county's id. */
+export function countyName({ countyId }: { countyId: string }): string {
+  const slug = countyId.split('county:')[1] ?? '';
+  return slug.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}

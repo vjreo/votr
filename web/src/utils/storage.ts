@@ -7,6 +7,7 @@
  */
 
 import { isIssueId } from '../data/issues';
+import { isStopId, type Visit } from '../data/stops';
 import { ELECTION } from '../data/ballot';
 import { COUNTY_MECKLENBURG, PLACE_CHARLOTTE, isOcdId } from '../data/jurisdiction';
 
@@ -49,6 +50,9 @@ export interface BallotPicks {
   measurePicks: MeasurePick[];
 }
 
+/** Stop id to how the voter left it. */
+export type Visits = Record<string, Visit>;
+
 export interface StoredData {
   location: UserLocation | null;
   /**
@@ -56,6 +60,8 @@ export interface StoredData {
    * a new election starts a clean ballot; coming back restores the old picks.
    */
   ballots: Record<string, BallotPicks>;
+  /** Map stops the voter finished, per ballot like the picks. */
+  visits: Record<string, Visits>;
   /** Issue ids the voter kept. Null until they go through the issue cards; [] if they skipped. */
   issues: string[] | null;
   lastUpdated: number;
@@ -64,6 +70,7 @@ export interface StoredData {
 const DEFAULT_DATA: StoredData = {
   location: null,
   ballots: {},
+  visits: {},
   issues: null,
   lastUpdated: Date.now(),
 };
@@ -176,6 +183,17 @@ function sanitizeBallots(value: unknown): Record<string, BallotPicks> {
   return ballots;
 }
 
+function sanitizeVisits(value: unknown): Record<string, Visits> {
+  const all: Record<string, Visits> = {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return all;
+  for (const [key, row] of Object.entries(value as Record<string, unknown>)) {
+    if (!row || typeof row !== 'object') continue;
+    const kept = Object.entries(row).filter(([id, v]) => isStopId(id) && (v === 'done' || v === 'flagged'));
+    if (kept.length) all[key] = Object.fromEntries(kept) as Visits;
+  }
+  return all;
+}
+
 export function loadData(): StoredData {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -192,6 +210,7 @@ export function loadData(): StoredData {
     return {
       location: sanitizeLocation(parsed.location),
       ballots,
+      visits: sanitizeVisits(parsed.visits),
       issues: sanitizeIssues(parsed.issues),
       lastUpdated: typeof parsed.lastUpdated === 'number' ? parsed.lastUpdated : Date.now(),
     };

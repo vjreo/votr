@@ -41,7 +41,8 @@ describe('App', () => {
       })
     );
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Your ballot' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your ballot map' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'List of every race' }));
 
     await user.click(screen.getByRole('button', { name: /^U\.S\. House NC-14 / }));
     await user.click(screen.getByText('Tim Moore'));
@@ -105,8 +106,12 @@ describe('App', () => {
       await user.click(skips[0]);
       skips = screen.queryAllByRole('button', { name: /^Not right now/ });
     }
-    expect(screen.getByRole('heading', { name: 'You kept 1 issue.' })).toHaveFocus();
-    await user.click(screen.getByRole('button', { name: 'See your ballot, sorted' }));
+    expect(screen.getByRole('heading', { name: 'Your map is ready' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: /stops? touch(es)? your issues/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Hit the road' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Your ballot map' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /^City bonds .*Touches your issues: Housing costs/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'List of every race' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Your ballot' })).toHaveFocus();
 
     expect(screen.getByRole('heading', { name: 'Start with what matters to you' })).toBeInTheDocument();
@@ -126,6 +131,7 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: 'Edit my issues' }));
     await user.click(screen.getByRole('button', { name: 'Skip, just show my whole ballot' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Your ballot' })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('votr_data')!).issues).toEqual(['housing']);
   });
 });

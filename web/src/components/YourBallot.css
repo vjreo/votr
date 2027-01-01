@@ -1432,3 +1432,14 @@
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
+
+.ballot__to-map {
+  --color-focus: currentColor;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-target-min);
+  color: inherit;
+  font-weight: 700;
+  font-size: var(--text-sm);
+}

@@ -1,7 +1,13 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { ISSUES } from '../data/issues';
 import './IssueSwipe.css';
 import { t } from '../i18n';
+import type { UserLocation } from '../utils/storage';
+import { ELECTION, formatDate } from '../data/ballot';
+import { issuesAtStop, stopsForLocation } from '../data/stops';
+import { districtRowsFor } from './DistrictRows';
+import foldedMap from '../assets/map/folded-map.webp';
+import './BallotMap.css';
 import housing from '../assets/posters/housing.webp';
 import taxes from '../assets/posters/taxes.webp';
 import schools from '../assets/posters/schools.webp';
@@ -11,6 +17,8 @@ import courts from '../assets/posters/courts.webp';
 import voting from '../assets/posters/voting.webp';
 
 interface Props {
+  /** Decides which stops the map unfolds with. */
+  location: UserLocation;
   /** Issues kept last time, shown as already chosen when editing. */
   initial: string[] | null;
   onDone: (issues: string[]) => void;
@@ -34,7 +42,7 @@ const POSTERS: Record<string, string> = {
  * Issues-first start: one topic at a time, keep it or skip it.
  * Topics only, never positions. Picks stay on this device.
  */
-export default function IssueSwipe({ initial, onDone, takeFocus = false }: Props) {
+export default function IssueSwipe({ location, initial, onDone, takeFocus = false }: Props) {
   const [index, setIndex] = useState(0);
   const [kept, setKept] = useState<string[]>([]);
   const [dragX, setDragX] = useState(0);
@@ -77,8 +85,6 @@ export default function IssueSwipe({ initial, onDone, takeFocus = false }: Props
     else if (dragX < -SWIPE_PX) answer(false);
     else setDragX(0);
   };
-
-  const keptNames = ISSUES.filter((i) => kept.includes(i.id)).map((i) => i.name);
 
   return (
     <div className="issues">
@@ -144,31 +150,16 @@ export default function IssueSwipe({ initial, onDone, takeFocus = false }: Props
 
         {done && (
           <main className="issues__main">
-            <div className="issues__summary">
-              <h1 ref={headingRef} tabIndex={-1} className="issues__summary-title">
-                {keptNames.length === 0
-                  ? t('nothingKept')
-                  : keptNames.length === 1
-                    ? t('youKeptOne')
-                    : t('youKeptMany', { n: keptNames.length })}
-              </h1>
-              <p className="issues__summary-list">
-                {keptNames.length ? keptNames.join(' · ') : t('wholeBallotOrder')}
-              </p>
-              <button type="button" className="issues__btn issues__btn--go" onClick={() => onDone(kept)}>
-                {keptNames.length ? t('seeBallotSorted') : t('seeBallot')}
-              </button>
-              <button
-                type="button"
-                className="issues__restart"
-                onClick={() => {
-                  setKept([]);
-                  setIndex(0);
-                }}
-              >
-                {t('startOver')}
-              </button>
-            </div>
+            <MapReady
+              location={location}
+              kept={kept}
+              headingRef={headingRef}
+              onGo={() => onDone(kept)}
+              onRestart={() => {
+                setKept([]);
+                setIndex(0);
+              }}
+            />
           </main>
         )}
 
@@ -176,6 +167,52 @@ export default function IssueSwipe({ initial, onDone, takeFocus = false }: Props
           {t('issuesPrivate')}
         </p>
       </div>
+    </div>
+  );
+}
+
+/** The map unfolds: how long the road is, and which stops touch what they kept. */
+function MapReady({
+  location,
+  kept,
+  headingRef,
+  onGo,
+  onRestart,
+}: {
+  location: UserLocation;
+  kept: string[];
+  headingRef: RefObject<HTMLHeadingElement>;
+  onGo: () => void;
+  onRestart: () => void;
+}) {
+  const stops = stopsForLocation(location);
+  const total = stops.reduce((n, s) => n + s.items.length, 0);
+  const names = ISSUES.filter((i) => kept.includes(i.id)).map((i) => i.name);
+  const mine = stops.filter((s) => issuesAtStop(s, s.items.flatMap((i) => i.measureId ?? []), kept).length > 0);
+  return (
+    <div className="ready">
+      <div className="ready__map"><img src={foldedMap} alt="" /></div>
+      <div>
+        <h1 ref={headingRef} tabIndex={-1}>{t('mapReady')}</h1>
+        <p>{t('mapReadyText', { total, stops: stops.length, date: formatDate(ELECTION.date) })}</p>
+      </div>
+      <button type="button" className="btn btn--primary btn--full" onClick={onGo}>{t('hitTheRoad')}</button>
+      {mine.length > 0 ? (
+        <section aria-labelledby="ready-mine">
+          <h2 id="ready-mine">{mine.length === 1 ? t('oneStopTouches') : t('manyStopsTouch', { n: mine.length })}</h2>
+          <p>{names.join(' · ')}</p>
+          <ul className="ready__stops">
+            {mine.map((s) => <li key={s.id} className={s.wide && 'ready__wide'}><img src={s.poster} alt={s.name} /></li>)}
+          </ul>
+        </section>
+      ) : (
+        <p>{names.length ? names.join(' · ') : t('nothingKept')}</p>
+      )}
+      <p>{t('restOfStops')}</p>
+      <p className="ready__districts">
+        {districtRowsFor(location).map((r) => `${r.label}: ${r.value}`).join(' · ')}
+      </p>
+      <button type="button" className="issues__restart" onClick={onRestart}>{t('changeMyIssues')}</button>
     </div>
   );
 }
