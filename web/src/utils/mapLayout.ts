@@ -3,132 +3,112 @@ import { REGIONS, type Region } from '../data/stops';
 /**
  * Where everything sits on the ballot map, in units of 1/390 of its width.
  * Ballots differ by address, so the road is laid out from the stops a voter has.
+ *
+ * The road follows the streets in streets.svg: it turns at every corner, left
+ * then right, and drops LEG each time. Each region gets a corner for its sign,
+ * then one per stop.
  */
 export const MAP_WIDTH = 390;
+export const LEG = 121;
+const LEFT = 90;
+const RIGHT = 300;
+/** A building's tap area: from its roof to the end of its label. */
+const WIDTH = 156;
+const ABOVE = 150;
+const BELOW = 62;
 
 export interface Placed {
   id: string;
+  /** The corner this stop stands on. */
+  cx: number;
+  cy: number;
   x: number;
   y: number;
   w: number;
   h: number;
-  tilt: number;
 }
 export interface MapLayout {
   stops: Placed[];
-  regions: { id: Region; y: number; signY: number }[];
-  pollsY: number;
+  regions: { id: Region; x: number; y: number; height: number }[];
+  polls: { x: number; y: number };
+  /** Every corner on the road. Region signs have no stop. */
+  corners: { x: number; y: number; stop: string | null }[];
   height: number;
 }
 
-const H = 140;
-const NARROW = 112;
-const WIDE = 230;
-/** Room under a poster for its name. */
-const GAP = 72;
-const LEFT = 28;
-const RIGHT = 250;
-const TILTS = [-2, 2, -1.5, 1.5];
-
-export function layoutMap(stops: { id: string; region: Region; wide?: boolean }[]): MapLayout {
-  const placed: Placed[] = [];
+export function layoutMap(stops: { id: string; region: Region }[]): MapLayout {
+  const corners: MapLayout['corners'] = [];
   const regions: MapLayout['regions'] = [];
-  let y = 0;
-  let wides = 0;
-  const tilt = () => TILTS[placed.length % TILTS.length];
-
+  const placed: Placed[] = [];
+  const corner = (stop: string | null) => {
+    const at = { x: corners.length % 2 ? RIGHT : LEFT, y: LEG * (corners.length + 1), stop };
+    corners.push(at);
+    return at;
+  };
   for (const region of REGIONS) {
     const here = stops.filter((s) => s.region === region);
     if (!here.length) continue;
-    const top = y;
-    regions.push({ id: region, y: top, signY: top + 26 });
-    // A lone wide poster shares its row with the region's sign.
-    let cursor = top + (here.length === 1 && here[0].wide ? 20 : 92);
-    // The road snakes: each row starts on the side the last one ended.
-    let leftFirst = true;
-    for (let i = 0; i < here.length; ) {
-      const s = here[i];
-      if (s.wide) {
-        const x = here.length === 1 || wides % 2 === 0 ? 138 : 24;
-        wides += 1;
-        placed.push({ id: s.id, x, y: cursor, w: WIDE, h: H, tilt: tilt() / 2 });
-        cursor += H + GAP;
-        i += 1;
-        continue;
-      }
-      const pair = here[i + 1] && !here[i + 1].wide ? here[i + 1] : null;
-      placed.push({ id: s.id, x: leftFirst ? LEFT : RIGHT, y: cursor, w: NARROW, h: H, tilt: tilt() });
-      if (pair) {
-        placed.push({ id: pair.id, x: leftFirst ? RIGHT : LEFT, y: cursor + 30, w: NARROW, h: H, tilt: tilt() });
-        cursor += 30;
-      }
-      cursor += H + GAP;
-      leftFirst = !leftFirst;
-      i += pair ? 2 : 1;
+    const sign = corner(null);
+    regions.push({ id: region, x: sign.x, y: sign.y, height: (here.length + 1) * LEG });
+    for (const s of here) {
+      const { x, y } = corner(s.id);
+      placed.push({ id: s.id, cx: x, cy: y, x: x - WIDTH / 2, y: y - ABOVE, w: WIDTH, h: ABOVE + BELOW });
     }
-    y = cursor + 6;
   }
-  return { stops: placed, regions, pollsY: y, height: y + 290 };
+  const polls = corner('polls');
+  return { stops: placed, regions, polls: { x: polls.x, y: polls.y }, corners, height: polls.y + 130 };
 }
 
-/** One curved piece of road per leg, so each can be drawn as driven or still ahead. */
-export function roadLegs(layout: MapLayout): string[] {
-  const middle = (p: Placed): [number, number] => [p.x + p.w / 2, p.y + p.h / 2];
-  const pts: [number, number][] = [[layout.stops[0] ? middle(layout.stops[0])[0] : 195, 0], ...layout.stops.map(middle), [195, layout.pollsY + 230]];
-  const n = (v: number) => Math.round(v);
-  return pts.slice(0, -1).map((b, i) => {
-    const a = pts[Math.max(i - 1, 0)];
-    const c = pts[i + 1];
-    const e = pts[Math.min(i + 2, pts.length - 1)];
-    return `M${b[0]} ${b[1]}C${n(b[0] + (c[0] - a[0]) / 5)} ${n(b[1] + (c[1] - a[1]) / 5)} ${n(c[0] - (e[0] - b[0]) / 5)} ${n(c[1] - (e[1] - b[1]) / 5)} ${c[0]} ${c[1]}`;
+export interface Leg {
+  d: string;
+  /** The stop this piece of road leads to. */
+  to: string;
+}
+
+/** One piece of road per leg, so each can be drawn as driven or still ahead. */
+export function roadLegs({ corners }: MapLayout): Leg[] {
+  const nextStop = (i: number) => corners.slice(i).find((c) => c.stop)?.stop ?? 'polls';
+  return corners.map((c, i) => {
+    const from = corners[i - 1] ?? { x: RIGHT, y: 0 };
+    return { d: `M${from.x} ${from.y}L${c.x} ${c.y}`, to: nextStop(i) };
   });
 }
 
-/** Where the guide stands: in the open space beside a stop. */
-export function guideSpot(p: Placed): { x: number; y: number } {
-  if (p.w < WIDE) return { x: 195, y: p.y + 34 };
-  return { x: p.x > 100 ? 68 : 322, y: p.y + 34 };
+/** Where the car is: on the last piece of road before a stop, and which way it points. */
+export function carSpot(at: { x: number; y: number }): { x: number; y: number; flip: boolean } {
+  return { x: (LEFT + RIGHT) / 2, y: at.y - LEG / 2, flip: at.x === LEFT };
 }
 
-export interface Tile {
+/** A building's picture, and the point in it that stands on the middle of its lot. */
+export const SPRITE = { w: 144, h: 196, x: 72, y: 150 };
+
+/** The finished city: lots in units, three across then two, with the polls in front. */
+export const LOT = { w: 148, d: 86 };
+export interface Lot {
   id: string;
-  col: number;
-  row: number;
-  span: number;
+  x: number;
+  y: number;
+}
+export interface City {
+  lots: Lot[];
+  width: number;
+  height: number;
 }
 
-/** Pack posters into the finished three-column frame. The polling place fills out the last row. */
-export function packPosters(stops: { id: string; wide?: boolean }[], last: string): { tiles: Tile[]; rows: number } {
-  const first = pack(stops, last);
-  // A wide poster near the end can leave a hole. Hang it a little earlier until the frame is full.
-  const at = stops.map((s) => !!s.wide).lastIndexOf(true);
-  for (let to = at, tried = first; to >= 0; to -= 1) {
-    if (tried.tiles.reduce((n, t) => n + t.span, 0) === tried.rows * 3) return tried;
-    const order = stops.filter((_, i) => i !== at);
-    order.splice(to - 1, 0, stops[at]);
-    tried = pack(order, last);
+export function layoutCity(ids: string[]): City {
+  const lots: Lot[] = [];
+  const width = LOT.w * 3 + 16;
+  const top = 132;
+  const add = (id: string, row: number, col: number) =>
+    lots.push({ id, x: width / 2 + col * LOT.w, y: top + (row * LOT.d) / 2 });
+  let row = 0;
+  for (let i = 0; i < ids.length; row += 1) {
+    const cols = row % 2 ? [-0.5, 0.5] : [-1, 0, 1];
+    ids.slice(i, i + cols.length).forEach((id, c) => add(id, row, cols[c]));
+    i += cols.length;
   }
-  return first;
-}
-
-function pack(stops: { id: string; wide?: boolean }[], last: string): { tiles: Tile[]; rows: number } {
-  const taken: boolean[][] = [];
-  const free = (r: number, c: number) => !taken[r]?.[c];
-  const put = (id: string, span: number): Tile => {
-    for (let r = 0; ; r += 1) {
-      for (let c = 0; c + span <= 3; c += 1) {
-        if (Array.from({ length: span }, (_, k) => free(r, c + k)).every(Boolean)) {
-          taken[r] ??= [];
-          for (let k = 0; k < span; k += 1) taken[r][c + k] = true;
-          return { id, col: c, row: r, span };
-        }
-      }
-    }
-  };
-  const tiles = stops.map((s) => put(s.id, s.wide ? 2 : 1));
-  const rows = taken.length;
-  const gaps = [0, 1, 2].filter((c) => rows > 0 && free(rows - 1, c));
-  const touching = gaps.length > 0 && gaps.every((c, i) => i === 0 || c === gaps[i - 1] + 1);
-  tiles.push(touching ? { id: last, col: gaps[0], row: rows - 1, span: gaps.length } : { id: last, col: 0, row: rows, span: 3 });
-  return { tiles, rows: touching ? rows : rows + 1 };
+  // The polls stand in the middle of the next three-lot row.
+  const last = row + (row % 2);
+  add('polls', last, 0);
+  return { lots, width, height: top + (last * LOT.d) / 2 + LOT.d / 2 + 14 };
 }

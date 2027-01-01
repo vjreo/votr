@@ -12,22 +12,22 @@ import { STOPS_ES } from '../i18n/strings';
 import { officeIdFromBallotOffice } from './offices';
 import { ISSUES } from './issues';
 import { getCandidatesForLocation, measuresForLocation } from './ballot';
-import bonds from '../assets/map/city-bonds.webp';
-import commission from '../assets/map/county-commission.webp';
-import commissionDistrict from '../assets/map/commission-district.webp';
-import sheriff from '../assets/map/sheriff.webp';
-import soil from '../assets/map/soil-water.webp';
-import clerk from '../assets/map/clerk.webp';
-import da from '../assets/map/district-attorney.webp';
-import district from '../assets/map/district-court.webp';
-import superior from '../assets/map/superior-court.webp';
-import appeals from '../assets/map/appeals-court.webp';
-import supreme from '../assets/map/supreme-court.webp';
-import ncHouse from '../assets/map/nc-house.webp';
-import ncSenate from '../assets/map/nc-senate.webp';
-import questions from '../assets/map/state-questions.webp';
-import usHouse from '../assets/map/us-house.webp';
-import usSenate from '../assets/map/us-senate.webp';
+import bonds from '../assets/city/city-bonds.svg';
+import commission from '../assets/city/commission.svg';
+import commissionDistrict from '../assets/city/commission-district.svg';
+import sheriff from '../assets/city/sheriff.svg';
+import soil from '../assets/city/soil-water.svg';
+import clerk from '../assets/city/clerk.svg';
+import da from '../assets/city/district-attorney.svg';
+import district from '../assets/city/district-court.svg';
+import superior from '../assets/city/superior-court.svg';
+import appeals from '../assets/city/appeals-court.svg';
+import supreme from '../assets/city/supreme-court.svg';
+import ncHouse from '../assets/city/nc-house.svg';
+import ncSenate from '../assets/city/nc-senate.svg';
+import questions from '../assets/city/state-questions.svg';
+import usHouse from '../assets/city/us-house.svg';
+import usSenate from '../assets/city/us-senate.svg';
 
 export const REGIONS = ['city', 'county', 'courts', 'state', 'nation'] as const;
 export type Region = (typeof REGIONS)[number];
@@ -44,9 +44,8 @@ export interface StopDef {
   name: string;
   /** What the badge says. */
   badge: string;
-  poster: string;
-  /** Landscape poster: takes two columns. */
-  wide?: true;
+  /** Its building on the map. */
+  art: string;
   officeId?: string;
   quiz: { question: string; answers: QuizAnswer[] };
 }
@@ -54,7 +53,7 @@ export interface StopDef {
 /** In road order: closest to home first, then out to the nation. */
 const STOPS_EN: StopDef[] = [
   {
-    id: 'city-bonds', region: 'city', name: 'City bonds', badge: 'Read the fine print', poster: bonds, wide: true,
+    id: 'city-bonds', region: 'city', name: 'City bonds', badge: 'Read the fine print', art: bonds,
     quiz: {
       question: 'If a bond question passes, what can the city do?',
       answers: [
@@ -65,7 +64,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'commission', region: 'county', name: 'County Commission', badge: 'Follow the money', poster: commission, officeId: 'meck-commission-atlarge',
+    id: 'commission', region: 'county', name: 'County Commission', badge: 'Follow the money', art: commission, officeId: 'meck-commission-atlarge',
     quiz: {
       question: 'Which of these does the County Commission set?',
       answers: [
@@ -76,7 +75,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'commission-district', region: 'county', name: 'Commission district', badge: 'Find your district', poster: commissionDistrict, officeId: 'meck-commission-district',
+    id: 'commission-district', region: 'county', name: 'Commission district', badge: 'Find your district', art: commissionDistrict, officeId: 'meck-commission-district',
     quiz: {
       question: 'Who adopts the county budget?',
       answers: [
@@ -87,7 +86,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'sheriff', region: 'county', name: 'Sheriff', badge: 'Keeper of the keys', poster: sheriff, officeId: 'meck-sheriff',
+    id: 'sheriff', region: 'county', name: 'Sheriff', badge: 'Keeper of the keys', art: sheriff, officeId: 'meck-sheriff',
     quiz: {
       question: 'Which of these does the Sheriff run?',
       answers: [
@@ -98,7 +97,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'soil-water', region: 'county', name: 'Soil and Water', badge: 'Know your creeks', poster: soil, officeId: 'meck-soil-water',
+    id: 'soil-water', region: 'county', name: 'Soil and Water', badge: 'Know your creeks', art: soil, officeId: 'meck-soil-water',
     quiz: {
       question: 'What lands on this board’s desk?',
       answers: [
@@ -109,7 +108,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'clerk', region: 'courts', name: 'Clerk of Superior Court', badge: 'File it under known', poster: clerk, officeId: 'meck-clerk',
+    id: 'clerk', region: 'courts', name: 'Clerk of Superior Court', badge: 'File it under known', art: clerk, officeId: 'meck-clerk',
     quiz: {
       question: 'Who handles it when a will goes through court?',
       answers: [
@@ -120,7 +119,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'district-attorney', region: 'courts', name: 'District Attorney', badge: 'Case by case', poster: da, officeId: 'meck-da',
+    id: 'district-attorney', region: 'courts', name: 'District Attorney', badge: 'Case by case', art: da, officeId: 'meck-da',
     quiz: {
       question: 'What does the District Attorney decide?',
       answers: [
@@ -131,7 +130,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'district-court', region: 'courts', name: 'District Court judges', badge: 'Everyday court', poster: district, wide: true, officeId: 'nc-district-court',
+    id: 'district-court', region: 'courts', name: 'District Court judges', badge: 'Everyday court', art: district, officeId: 'nc-district-court',
     quiz: {
       question: 'Which of these happens in District Court?',
       answers: [
@@ -142,7 +141,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'superior-court', region: 'courts', name: 'Superior Court judge', badge: 'All rise', poster: superior, officeId: 'nc-superior',
+    id: 'superior-court', region: 'courts', name: 'Superior Court judge', badge: 'All rise', art: superior, officeId: 'nc-superior',
     quiz: {
       question: 'Which case would be tried here?',
       answers: [
@@ -153,7 +152,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'appeals-court', region: 'courts', name: 'Court of Appeals', badge: 'Check the homework', poster: appeals, officeId: 'nc-appeals',
+    id: 'appeals-court', region: 'courts', name: 'Court of Appeals', badge: 'Check the homework', art: appeals, officeId: 'nc-appeals',
     quiz: {
       question: 'What does this court do with a case?',
       answers: [
@@ -164,7 +163,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'supreme-court', region: 'courts', name: 'NC Supreme Court', badge: 'The last word', poster: supreme, officeId: 'nc-supreme',
+    id: 'supreme-court', region: 'courts', name: 'NC Supreme Court', badge: 'The last word', art: supreme, officeId: 'nc-supreme',
     quiz: {
       question: 'Who can overrule this court on what state law means?',
       answers: [
@@ -175,7 +174,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'nc-house', region: 'state', name: 'NC House', badge: 'Our house', poster: ncHouse, officeId: 'nc-house',
+    id: 'nc-house', region: 'state', name: 'NC House', badge: 'Our house', art: ncHouse, officeId: 'nc-house',
     quiz: {
       question: 'Which of these does the NC House vote on?',
       answers: [
@@ -186,7 +185,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'nc-senate', region: 'state', name: 'NC Senate', badge: 'One in fifty', poster: ncSenate, officeId: 'nc-senate',
+    id: 'nc-senate', region: 'state', name: 'NC Senate', badge: 'One in fifty', art: ncSenate, officeId: 'nc-senate',
     quiz: {
       question: 'Who passes the state budget?',
       answers: [
@@ -197,7 +196,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'state-questions', region: 'state', name: 'State questions', badge: 'For or against', poster: questions,
+    id: 'state-questions', region: 'state', name: 'State questions', badge: 'For or against', art: questions,
     quiz: {
       question: 'What would these questions change?',
       answers: [
@@ -208,7 +207,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'us-house', region: 'nation', name: 'U.S. House', badge: 'Your seat in D.C.', poster: usHouse, officeId: 'us-house',
+    id: 'us-house', region: 'nation', name: 'U.S. House', badge: 'Your seat in D.C.', art: usHouse, officeId: 'us-house',
     quiz: {
       question: 'How often is this seat up for election?',
       answers: [
@@ -219,7 +218,7 @@ const STOPS_EN: StopDef[] = [
     },
   },
   {
-    id: 'us-senate', region: 'nation', name: 'U.S. Senate', badge: 'Two per state', poster: usSenate, wide: true, officeId: 'us-senate',
+    id: 'us-senate', region: 'nation', name: 'U.S. Senate', badge: 'Two per state', art: usSenate, officeId: 'us-senate',
     quiz: {
       question: 'Which of these does only the Senate do?',
       answers: [

@@ -1,19 +1,19 @@
-import type { Tile } from './mapLayout';
+import { layoutCity, LOT, SPRITE } from './mapLayout';
 
 /**
- * The finished map as a picture, drawn on the device. It holds posters, the
+ * The finished city as a picture, drawn on the device. It holds buildings, the
  * county and the year: no address, no picks.
  */
-export interface ImageTile extends Tile {
+export interface ImageStop {
+  id: string;
   src: string;
-  faded: boolean;
+  pale: boolean;
 }
 
-const COL = 320;
-const ROW = 400;
-const GAP = 14;
+const SCALE = 2.6;
 const EDGE = 44;
-const BAR = 104;
+const BAR = 120;
+const FONT = "'Plus Jakarta Sans Variable', sans-serif";
 
 function load(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -24,41 +24,43 @@ function load(src: string): Promise<HTMLImageElement> {
   });
 }
 
-export async function drawMapImage(tiles: ImageTile[], title: string, year: string): Promise<Blob> {
-  const rows = Math.max(...tiles.map((t) => t.row)) + 1;
+export async function drawMapImage(stops: ImageStop[], polls: string, title: string, year: string): Promise<Blob> {
+  const { lots, width, height } = layoutCity(stops.map((s) => s.id));
   const canvas = document.createElement('canvas');
-  canvas.width = EDGE * 2 + COL * 3 + GAP * 2;
-  canvas.height = EDGE * 2 + BAR + rows * (ROW + GAP);
+  canvas.width = Math.round(EDGE * 2 + width * SCALE);
+  canvas.height = Math.round(EDGE * 2 + BAR + height * SCALE);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas');
-  ctx.fillStyle = '#5b3520';
+  ctx.fillStyle = '#dde5e8';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#fff6dc';
-  ctx.fillRect(EDGE - GAP, EDGE - GAP, canvas.width - (EDGE - GAP) * 2, canvas.height - (EDGE - GAP) * 2);
-  ctx.fillStyle = '#1d4636';
-  ctx.fillRect(EDGE, EDGE, canvas.width - EDGE * 2, BAR);
-  ctx.font = "64px Ranchers, sans-serif";
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#f7cb63';
-  ctx.fillText(title, EDGE + 32, EDGE + BAR / 2);
+  ctx.font = `800 58px ${FONT}`;
+  ctx.fillStyle = '#1e2a36';
+  ctx.fillText(title, EDGE + 12, EDGE + BAR / 2);
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#fff6dc';
-  ctx.fillText(year, canvas.width - EDGE - 32, EDGE + BAR / 2);
+  ctx.fillStyle = '#0a5a54';
+  ctx.fillText(year, canvas.width - EDGE - 12, EDGE + BAR / 2);
 
-  const images = await Promise.all(tiles.map((t) => load(t.src)));
-  tiles.forEach((t, i) => {
-    const img = images[i];
-    const w = COL * t.span + GAP * (t.span - 1);
-    const scale = Math.max(w / img.width, ROW / img.height);
-    const sw = w / scale;
-    const sh = ROW / scale;
-    const x = EDGE + t.col * (COL + GAP);
-    const y = EDGE + BAR + GAP + t.row * (ROW + GAP);
-    ctx.globalAlpha = t.faded ? 0.3 : 1;
-    ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, ROW);
+  const byId = new Map(stops.map((s) => [s.id, s]));
+  const images = await Promise.all(lots.map((l) => load(byId.get(l.id)?.src ?? polls)));
+  ctx.translate(EDGE, EDGE + BAR);
+  ctx.scale(SCALE, SCALE);
+  ctx.fillStyle = '#f4f7f7';
+  for (const { x, y } of lots) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - LOT.d / 2 + 3);
+    ctx.lineTo(x + LOT.w / 2 - 5, y);
+    ctx.lineTo(x, y + LOT.d / 2 - 3);
+    ctx.lineTo(x - LOT.w / 2 + 5, y);
+    ctx.fill();
+  }
+  lots.forEach((l, i) => {
+    // Stops not visited yet stay faint.
+    ctx.globalAlpha = byId.get(l.id)?.pale ? 0.3 : 1;
+    ctx.drawImage(images[i], l.x - SPRITE.x, l.y - SPRITE.y, SPRITE.w, SPRITE.h);
   });
   return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('blob'))), 'image/jpeg', 0.88),
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('blob'))), 'image/jpeg', 0.9),
   );
 }
 

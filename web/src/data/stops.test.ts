@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_MEASURES, allCandidates } from './ballot';
 import { STOPS, stopIdFor, stopState } from './stops';
 import { LOADED_RE } from './loadedWords';
-import { layoutMap, packPosters, roadLegs } from '../utils/mapLayout';
+import { layoutCity, layoutMap, roadLegs } from '../utils/mapLayout';
 
 describe('map stops', () => {
   it('has a stop for every office and question VOTR covers', () => {
@@ -41,19 +41,26 @@ describe('map layout', () => {
     for (const ballot of [STOPS, STOPS.slice(1), STOPS.filter((_, i) => i % 2), STOPS.slice(-1)]) {
       const layout = layoutMap(ballot);
       expect(layout.stops).toHaveLength(ballot.length);
-      expect(roadLegs(layout)).toHaveLength(ballot.length + 1);
+      expect(roadLegs(layout)).toHaveLength(ballot.length + layout.regions.length + 1);
       layout.stops.forEach((a, i) => {
-        expect(a.x >= 0 && a.x + a.w <= 390 && a.y + a.h < layout.pollsY).toBe(true);
+        expect(a.x >= 0 && a.x + a.w <= 390 && a.y >= 0 && a.y + a.h < layout.height).toBe(true);
         layout.stops.slice(i + 1).forEach((b) => expect(overlap(a, b), `${a.id} ${b.id}`).toBe(false));
       });
     }
   });
 
-  it('packs the finished frame with no gaps', () => {
-    for (const ballot of [STOPS, STOPS.slice(1), STOPS.slice(2), STOPS.slice(0, 5), STOPS.filter((s) => s.id !== 'superior-court')]) {
-      const { tiles, rows } = packPosters(ballot, 'polls');
-      expect(tiles).toHaveLength(ballot.length + 1);
-      expect(tiles.reduce((n, t) => n + t.span, 0)).toBe(rows * 3);
+  it('points each piece of road at the stop it leads to', () => {
+    const legs = roadLegs(layoutMap(STOPS));
+    expect(legs[0].to).toBe(STOPS[0].id);
+    expect(legs[legs.length - 1].to).toBe('polls');
+  });
+
+  it('gives every stop its own lot in the finished city, with the polls in front', () => {
+    for (let n = 1; n <= STOPS.length; n += 1) {
+      const { lots, width, height } = layoutCity(STOPS.slice(0, n).map((s) => s.id));
+      expect(new Set(lots.map((l) => `${l.x},${l.y}`)).size).toBe(n + 1);
+      expect(lots[n].id).toBe('polls');
+      for (const l of lots) expect(l.y <= lots[n].y && l.x > 60 && l.x < width - 60 && l.y < height).toBe(true);
     }
   });
 });

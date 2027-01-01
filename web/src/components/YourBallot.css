@@ -235,11 +235,10 @@
   }
 
   .ballot__section-title {
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 400;
-    line-height: 1.1;
-    word-spacing: 0.1em;
+    font-size: var(--text-xl);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
     color: var(--color-heading);
     margin: 0 0 var(--space-4);
   }
@@ -485,14 +484,11 @@
     margin: 0 0 var(--space-4);
   }
 
+  /* Yes and no look the same on purpose. */
   .measure__effects div {
     border-radius: var(--radius-md);
     padding: var(--space-3);
     background: var(--color-surface-subtle);
-  }
-
-  .measure__effects div:first-child {
-    background: var(--color-accent-light);
   }
 
   .measure__effects dd {
@@ -779,11 +775,10 @@
   }
 
   .settings__section-title {
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 400;
-    line-height: 1.1;
-    word-spacing: 0.1em;
+    font-size: var(--text-xl);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
     color: var(--color-heading);
     margin: 0 0 var(--space-4);
   }
@@ -1084,7 +1079,7 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     background: var(--color-surface);
-    border-top: 2.5px solid var(--color-outline);
+    border-top: var(--outline);
     padding: var(--space-1) var(--space-2);
     padding-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
   }
@@ -1100,8 +1095,8 @@
     color: var(--color-text-secondary);
   }
   .bottom-nav__item--active {
-    color: var(--color-heading);
-    background: var(--color-gold);
+    color: var(--color-accent-dark);
+    background: var(--color-accent-light);
     border-radius: var(--radius-md);
     font-weight: 700;
   }
@@ -1326,12 +1321,10 @@
   margin-bottom: var(--space-3);
   background: var(--color-brand);
   color: var(--color-text-inverse);
-  font-family: var(--font-display);
-  font-size: 1.3125rem;
-  word-spacing: 0.1em;
-  border: 2.5px solid var(--color-outline);
+  font-size: var(--text-base);
+  font-weight: 700;
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-press);
 }
 
 /* One race or question per screen */
@@ -1380,10 +1373,9 @@
 
 .item__title {
   color: var(--color-heading);
-  font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.2;
   margin: 0;
 }
@@ -1399,16 +1391,15 @@
   padding: 0 var(--space-5);
   background: var(--color-surface);
   color: var(--color-text-primary);
-  font-family: var(--font-display);
-  font-size: 1.3125rem;
-  word-spacing: 0.1em;
-  border: 2.5px solid var(--color-outline);
+  font-size: var(--text-base);
+  font-weight: 700;
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-press);
 }
 
 .item__step--next {
   flex: 1;
+  border-color: transparent;
   background: var(--color-brand);
   color: var(--color-text-inverse);
   overflow: hidden;

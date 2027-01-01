@@ -1,13 +1,13 @@
 /*
- * VOTR Design System: "Road trip"
- * A vintage park-poster look: cream paper, ink outlines, forest green,
- * mustard and rust, politically neutral (no red/blue party coding).
+ * VOTR Design System: "City from above"
+ * A clean, pale city that colors in as you go: white cards, slate ink,
+ * deep teal, politically neutral (no red/blue party coding).
  * Cheeky voice, straight facts.
  *
  * Design Principles:
  * - Mobile-first, responsive up to desktop (320px → 1200px+)
  * - WCAG AA contrast (4.5:1 text, 3:1 controls), 44px tap targets
- * - Ranchers headings, Jost body, Yellowtail for asides (all self-hosted)
+ * - Plus Jakarta Sans throughout (self-hosted)
  * - Status differs in shape and lightness, never hue alone
  * - Reduced motion support
  */
@@ -17,64 +17,63 @@
    * COLOR TOKENS
    * ============================================ */
 
-  /* Paper */
-  --color-bg: #f7ebcb;
-  --color-surface: #fff6dc;
-  --color-surface-elevated: #fffdf4;
-  --color-surface-subtle: #efdfb4;
+  /* Ground and cards */
+  --color-bg: #e9eef0;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-surface-subtle: #f1f5f6;
 
   /* Ink */
-  --color-text-primary: #1f2e2a;
-  --color-text-secondary: #3e4a41;
-  --color-text-tertiary: #545846;
-  --color-text-inverse: #fff6dc;
-  --color-heading: #1d4636;
+  --color-text-primary: #1e2a36;
+  --color-text-secondary: #46535f;
+  --color-text-tertiary: #5b6875;
+  --color-text-inverse: #ffffff;
+  --color-heading: #1e2a36;
 
-  /* Accent - forest green (neither party's red nor blue): links, picks, progress */
-  --color-accent: #1f5b41;
-  --color-accent-light: #dfe5bd;
-  --color-accent-dark: #143d2b;
-  --color-accent-hover: #143d2b;
+  /* Accent - deep teal (neither party's red nor blue): links, picks, progress */
+  --color-accent: #0f766e;
+  --color-accent-light: #dff0ed;
+  --color-accent-dark: #0a5a54;
+  --color-accent-hover: #0a5a54;
 
-  /* Mustard - "still deciding". Always ink text on it. */
-  --color-gold: #edae33;
-  --color-gold-light: #fbe3a8;
-  /* Leaf - done and kept. Always ink text on it. */
-  --color-mint: #a9cf8c;
-  --color-mint-light: #e6edc9;
-  /* Rust - the main button and script asides, cream text on it */
-  --color-brand: #a93d18;
-  --color-brand-dark: #8c3011;
+  /* Amber - "still deciding". Always ink text on it. */
+  --color-gold: #f0b354;
+  --color-gold-light: #fdeed3;
+  /* Mint - done and kept. Always ink text on it. */
+  --color-mint: #9ed3c4;
+  --color-mint-light: #e8f3f1;
+  /* The main button, white text on it */
+  --color-brand: #0f766e;
+  --color-brand-dark: #0a5a54;
   /* Dark panels, and quieter text on them */
-  --color-panel: #1d4636;
-  --color-panel-raised: #2c5948;
-  --color-panel-text: #ece2bd;
+  --color-panel: #1e2a36;
+  --color-panel-raised: #33424f;
+  --color-panel-text: #d5dce0;
 
-  /* Borders. --color-border marks controls, so it keeps 3:1 on paper. */
-  --color-border: #7a6a48;
-  --color-border-light: #d9c69a;
-  --color-outline: #1f2e2a;
-  --outline: 2px solid var(--color-outline);
+  /* Borders. --color-border marks controls, so it keeps 3:1 on white and on the ground. */
+  --color-border: #73808c;
+  --color-border-light: #d5dce0;
+  --color-outline: #d5dce0;
+  --outline: 1px solid var(--color-outline);
 
   /* Semantic colors */
-  --color-success: #1f5b41;
-  --color-success-light: #e6edc9;
-  --color-warning: #85390f;
-  --color-warning-light: #fbe3a8;
-  --color-danger: #9c2b12;
-  --color-danger-dark: #7d2009;
-  --color-info: #1f5b41;
-  --color-info-light: #dfe5bd;
+  --color-success: #0f766e;
+  --color-success-light: #e8f3f1;
+  --color-warning: #8a4b0f;
+  --color-warning-light: #fdeed3;
+  --color-danger: #a33a1f;
+  --color-danger-dark: #842c15;
+  --color-info: #0f766e;
+  --color-info-light: #dff0ed;
 
   /* ============================================
    * SHADOWS
    * Subtle elevation hierarchy
    * ============================================ */
-  --shadow-sm: 0 1px 2px rgba(31, 46, 42, 0.08);
-  --shadow-md: 0 3px 0 rgba(31, 46, 42, 0.25);
-  --shadow-lg: 4px 5px 0 rgba(31, 46, 42, 0.3);
-  /* The printed "lip" under buttons */
-  --shadow-press: 0 4px 0 var(--color-outline);
+  --shadow-sm: 0 1px 2px rgba(30, 42, 54, 0.08);
+  --shadow-md: 0 2px 8px rgba(30, 42, 54, 0.08);
+  --shadow-lg: 0 12px 32px rgba(30, 42, 54, 0.14);
+  --shadow-press: 0 1px 2px rgba(30, 42, 54, 0.14);
   /* Focus ring. Dark cards set this to white. */
   --color-focus: var(--color-accent);
   --shadow-focus: 0 0 0 3px var(--color-accent-light);
@@ -98,21 +97,19 @@
   
   /* ============================================
    * TYPOGRAPHY
-   * Jost body, Ranchers display, Yellowtail asides
+   * One family: weight and size do the work
    * ============================================ */
-  --font-family: 'Jost Variable', 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Ranchers', var(--font-family);
-  --font-hand: 'Yellowtail', 'Brush Script MT', cursive;
+  --font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   
   /* Type scale - mobile-first, comfortable reading */
-  --text-xs: 0.8125rem;  /* 13px: Jost runs small */
-  --text-sm: 0.9375rem;  /* 15px */
-  --text-base: 1.0625rem; /* 17px */
-  --text-lg: 1.1875rem;  /* 19px */
-  --text-xl: 1.5rem;     /* 24px: Ranchers is narrow */
-  --text-2xl: 1.875rem;  /* 30px */
-  --text-3xl: 2.375rem;  /* 38px */
-  --text-4xl: 2.75rem;   /* 44px */
+  --text-xs: 0.8125rem;  /* 13px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg: 1.125rem;  /* 18px */
+  --text-xl: 1.25rem;   /* 20px */
+  --text-2xl: 1.5rem;   /* 24px */
+  --text-3xl: 1.875rem; /* 30px */
+  --text-4xl: 2.25rem;  /* 36px */
   
   /* Font weights */
   --font-normal: 400;
@@ -136,11 +133,11 @@
    * BORDER RADIUS
    * Consistent rounding scale
    * ============================================ */
-  --radius-sm: 5px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
-  --radius-2xl: 12px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
   --radius-full: 9999px;
   
   /* ============================================
@@ -183,8 +180,6 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  /* Ranchers and Yellowtail come in one weight: never fake a bold. */
-  font-synthesis-weight: none;
   scroll-behavior: smooth;
   overflow-x: hidden;
 }
@@ -317,14 +312,11 @@ button {
   justify-content: center;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-6);
-  border: 2.5px solid var(--color-outline);
+  border: 1.5px solid transparent;
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-press);
-  font-family: var(--font-display);
-  font-size: 1.3125rem;
-  letter-spacing: 0.01em;
-  word-spacing: 0.1em;
-  line-height: 1.1;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.2;
   transition: all var(--transition-normal);
   min-height: var(--tap-target-min);
   min-width: var(--tap-target-min);
@@ -345,11 +337,11 @@ button {
 
 .btn--primary:active {
   background-color: var(--color-brand-dark);
-  box-shadow: 0 1px 0 var(--color-outline);
-  transform: translateY(3px);
+  transform: scale(0.99);
 }
 
 .btn--secondary {
+  border-color: var(--color-border);
   background-color: var(--color-surface);
   color: var(--color-text-primary);
 }
@@ -360,8 +352,7 @@ button {
 
 .btn--secondary:active {
   background-color: var(--color-border-light);
-  box-shadow: 0 1px 0 var(--color-outline);
-  transform: translateY(3px);
+  transform: scale(0.99);
 }
 
 .btn--full {
@@ -421,11 +412,10 @@ label {
 
 /* Display face for page and section headings */
 h1, h2 {
-  font-family: var(--font-display);
   color: var(--color-heading);
-  letter-spacing: 0.01em;
-  line-height: 1.1;
-  word-spacing: 0.1em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   text-wrap: balance;
 }
 

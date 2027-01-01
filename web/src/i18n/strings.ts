@@ -48,7 +48,7 @@ export const en = {
   matchingLocation: 'Matching your location on this device…',
   lookingUpAddress: 'Looking up that address…',
   heroTitle: 'Your ballot has more on it than you think.',
-  heroAside: 'like, way more. ever heard of the clerk of court?',
+  heroAside: 'Like, way more. Ever heard of the clerk of court?',
   heroLede:
     'Tell us what you care about and we’ll show you which races touch it. We don’t care who you vote for. We care that you know what you’re voting on.',
   useMyLocation: 'Use my location',
@@ -310,7 +310,7 @@ export const en = {
   stopUndecided: 'Undecided',
   stopNext: 'Next stop',
   youAreHere: 'You are here',
-  pollsStop: 'The polls: the end of the road',
+  pollsStop: 'The polls: end of the road',
   backToMap: 'Map',
   backToTheMap: 'Back to the map',
   whatJobDoes: 'What this job does',
@@ -404,7 +404,7 @@ export const es: Record<StringKey, string> = {
   matchingLocation: 'Buscando tu ubicación en este dispositivo…',
   lookingUpAddress: 'Buscando esa dirección…',
   heroTitle: 'Tu boleta tiene más de lo que crees.',
-  heroAside: 'mucho más. ¿has oído hablar del secretario del tribunal?',
+  heroAside: 'Mucho más. ¿Has oído hablar del secretario del tribunal?',
   heroLede:
     'Dinos qué te importa y te mostramos qué contiendas tienen que ver con eso. No nos importa por quién votas. Nos importa que sepas sobre qué estás votando.',
   useMyLocation: 'Usar mi ubicación',

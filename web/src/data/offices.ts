@@ -96,7 +96,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'us-senate': {
     id: 'us-senate',
-    hook: 'two per state, whether it’s Wyoming or California',
+    hook: 'Two per state, whether it’s Wyoming or California.',
     name: 'U.S. Senate',
     oneLiner: 'Writes federal laws, confirms judges, and votes on the federal budget and treaties.',
     controls:
@@ -116,7 +116,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'us-house': {
     id: 'us-house',
-    hook: 'your one seat in the House, up every two years',
+    hook: 'Your one seat in the House, up every two years.',
     name: 'U.S. House',
     oneLiner: 'Writes federal laws and the federal budget, including money for roads, health care, and taxes.',
     controls:
@@ -141,7 +141,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'nc-senate': {
     id: 'nc-senate',
-    hook: '50 senators who write the state budget with the House',
+    hook: '50 senators who write the state budget with the House.',
     name: 'NC Senate',
     oneLiner: 'Writes state laws and the state budget, including road and school funding.',
     controls:
@@ -160,7 +160,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'nc-house': {
     id: 'nc-house',
-    hook: '120 members, two-year terms, every state law runs through here',
+    hook: '120 members, two-year terms, every state law runs through here.',
     name: 'NC House',
     oneLiner: 'Writes state laws and the state budget, including road and school funding.',
     controls:
@@ -179,7 +179,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'nc-supreme': {
     id: 'nc-supreme',
-    hook: 'seven justices with the last word on what state law means',
+    hook: 'Seven justices with the last word on what state law means.',
     name: 'NC Supreme Court',
     oneLiner: 'The state’s highest court. It decides questions of North Carolina law; there is no further appeal on those questions.',
     controls:
@@ -199,7 +199,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'nc-appeals': {
     id: 'nc-appeals',
-    hook: 'fifteen judges who check the trial courts’ homework',
+    hook: 'Fifteen judges who check the trial courts’ homework.',
     name: 'NC Court of Appeals',
     oneLiner: 'The state’s middle appeals court. It checks whether a trial court applied the law correctly.',
     controls:
@@ -219,7 +219,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'nc-superior': {
     id: 'nc-superior',
-    hook: 'the courtroom with the jury, the one you know from TV',
+    hook: 'The courtroom with the jury, the one you know from TV.',
     name: 'Superior Court Judge',
     oneLiner: 'Presides over the trial court for felonies and for civil cases over $25,000.',
     controls:
@@ -239,7 +239,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'nc-district-court': {
     id: 'nc-district-court',
-    hook: 'traffic tickets, custody, small claims. everyday court.',
+    hook: 'Traffic tickets, custody, small claims. Everyday court.',
     name: 'District Court Judge',
     oneLiner: 'Decides misdemeanors, divorce and child custody, juvenile cases, and civil cases under $25,000.',
     controls:
@@ -259,7 +259,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'meck-soil-water': {
     id: 'meck-soil-water',
-    hook: 'dirt and creeks have an elected board. really.',
+    hook: 'Dirt and creeks have an elected board. Really.',
     name: 'Soil and Water Conservation District Supervisor',
     oneLiner: 'Sits on the five-person board that runs the county’s soil and water conservation district.',
     controls:
@@ -278,7 +278,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'meck-commission-atlarge': {
     id: 'meck-commission-atlarge',
-    hook: 'they set your county property tax rate. yes, that one.',
+    hook: 'They set your county property tax rate. Yes, that one.',
     name: 'County Commission (at-large)',
     oneLiner: 'Sets the county property tax rate and the county budget, including money for schools, parks, and libraries.',
     controls:
@@ -299,7 +299,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'meck-commission-district': {
     id: 'meck-commission-district',
-    hook: 'your part of the county’s seat at the budget table',
+    hook: 'Your part of the county’s seat at the budget table.',
     name: 'County Commission (district)',
     oneLiner: 'Your district seat on the county board that sets the tax rate and funds schools, parks, and libraries.',
     controls:
@@ -326,7 +326,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'meck-sheriff': {
     id: 'meck-sheriff',
-    hook: 'runs the county jail. way more paperwork than car chases.',
+    hook: 'Runs the county jail. Way more paperwork than car chases.',
     name: 'Sheriff',
     oneLiner: 'Runs the county jail, courthouse security, and civil papers, and patrols where the county (not a town) is the police.',
     controls:
@@ -346,7 +346,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'meck-clerk': {
     id: 'meck-clerk',
-    hook: 'the most important job you’ve never heard of',
+    hook: 'The most important job you’ve never heard of.',
     name: 'Clerk of Superior Court',
     oneLiner: 'Keeps court records and handles estates, guardianships, and some court hearings in this county.',
     controls:
@@ -365,7 +365,7 @@ export const OFFICES: Record<string, OfficeExplainer> = {
   },
   'meck-da': {
     id: 'meck-da',
-    hook: 'decides which criminal cases the state takes to court',
+    hook: 'Decides which criminal cases the state takes to court.',
     name: 'District Attorney',
     oneLiner: 'Prosecutes criminal cases for the state in Mecklenburg courts and sets the criminal trial calendar.',
     controls:

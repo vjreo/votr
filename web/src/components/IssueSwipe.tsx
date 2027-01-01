@@ -6,15 +6,15 @@ import type { UserLocation } from '../utils/storage';
 import { ELECTION, formatDate } from '../data/ballot';
 import { issuesAtStop, stopsForLocation } from '../data/stops';
 import { districtRowsFor } from './DistrictRows';
-import foldedMap from '../assets/map/folded-map.webp';
+import CityArt from './CityArt';
 import './BallotMap.css';
-import housing from '../assets/posters/housing.webp';
-import taxes from '../assets/posters/taxes.webp';
-import schools from '../assets/posters/schools.webp';
-import safety from '../assets/posters/safety.webp';
-import gettingAround from '../assets/posters/getting-around.webp';
-import courts from '../assets/posters/courts.webp';
-import voting from '../assets/posters/voting.webp';
+import housing from '../assets/city/issue-housing.svg';
+import taxes from '../assets/city/issue-taxes.svg';
+import schools from '../assets/city/issue-schools.svg';
+import safety from '../assets/city/issue-safety.svg';
+import gettingAround from '../assets/city/issue-getting-around.svg';
+import courts from '../assets/city/issue-courts.svg';
+import voting from '../assets/city/issue-voting.svg';
 
 interface Props {
   /** Decides which stops the map unfolds with. */
@@ -27,8 +27,8 @@ interface Props {
 }
 
 const SWIPE_PX = 90;
-/** One poster per topic. Decoration only: the card's name and blurb say it all. */
-const POSTERS: Record<string, string> = {
+/** One scene per topic. Decoration only: the card's name and blurb say it all. */
+const SCENES: Record<string, string> = {
   housing,
   taxes,
   schools,
@@ -118,7 +118,7 @@ export default function IssueSwipe({ location, initial, onDone, takeFocus = fals
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerUp}
               >
-                <img className="issues__art" src={POSTERS[issue.id]} alt="" width={720} height={580} draggable={false} />
+                <img className="issues__art" src={SCENES[issue.id]} alt="" width={720} height={580} draggable={false} />
                 <span className="issues__kicker">
                   {t('issueOf', { n: index + 1, total: ISSUES.length })}
                   {initial?.includes(issue.id) ? t('keptLastTime') : ''}
@@ -191,7 +191,7 @@ function MapReady({
   const mine = stops.filter((s) => issuesAtStop(s, s.items.flatMap((i) => i.measureId ?? []), kept).length > 0);
   return (
     <div className="ready">
-      <div className="ready__map"><img src={foldedMap} alt="" /></div>
+      <div className="ready__map"><CityArt stops={stops} lit={(id) => mine.some((s) => s.id === id)} /></div>
       <div>
         <h1 ref={headingRef} tabIndex={-1}>{t('mapReady')}</h1>
         <p>{t('mapReadyText', { total, stops: stops.length, date: formatDate(ELECTION.date) })}</p>
@@ -202,7 +202,7 @@ function MapReady({
           <h2 id="ready-mine">{mine.length === 1 ? t('oneStopTouches') : t('manyStopsTouch', { n: mine.length })}</h2>
           <p>{names.join(' · ')}</p>
           <ul className="ready__stops">
-            {mine.map((s) => <li key={s.id} className={s.wide && 'ready__wide'}><img src={s.poster} alt={s.name} /></li>)}
+            {mine.map((s) => <li key={s.id}><img src={s.art} alt="" />{s.name}</li>)}
           </ul>
         </section>
       ) : (

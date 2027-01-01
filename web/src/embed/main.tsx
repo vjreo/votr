@@ -1,7 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import '@fontsource-variable/jost';
-import '@fontsource/ranchers';
+import '@fontsource-variable/plus-jakarta-sans';
 import EmbedCard from './EmbedCard';
 import './embed.css';
 

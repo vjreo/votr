@@ -3,6 +3,7 @@ import type { StopDef } from '../data/stops';
 import { t } from '../i18n';
 import Badge from './Badge';
 import { CheckMark } from './BallotMap';
+import streets from '../assets/city/streets.svg';
 
 interface Props {
   stop: StopDef;
@@ -33,7 +34,7 @@ export default function StopScreen({ stop, title, titleLang, place, headingRef, 
         <span>{place}</span>
       </header>
       <main>
-        <div className="visit__band"><img className="visit__poster" src={stop.poster} alt="" /></div>
+        <div className="visit__band" style={{ backgroundImage: `url("${streets}")` }}><img src={stop.art} alt="" /></div>
         <section className="visit__part">
           <h1 ref={headingRef} tabIndex={-1} lang={titleLang}>{title}</h1>
           <h2>{stop.officeId ? t('whatJobDoes') : t('whatsHere')}</h2>
@@ -77,7 +78,7 @@ export default function StopScreen({ stop, title, titleLang, place, headingRef, 
   );
 }
 
-/** The poster fills with color and the badge is theirs, decided or not. */
+/** The building fills with color and the badge is theirs, decided or not. */
 export function StopEarned({
   stop,
   n,
@@ -96,24 +97,26 @@ export function StopEarned({
   onMap: () => void;
 }) {
   return (
-    <main className="earned">
+    <main className="earned" style={{ backgroundImage: `url("${streets}")` }}>
       <div className="earned__art">
-        <img src={stop.poster} alt="" />
-        <Badge top={stop.badge} bottom={stop.name} art={stop.poster} />
+        <img src={stop.art} alt="" />
+        <Badge top={stop.badge} bottom={stop.name} art={stop.art} />
       </div>
-      <div>
-        <p className="earned__script">{t('stopOnMap', { n })}</p>
-        <h1 ref={headingRef} tabIndex={-1}>{t('badgeEarned')}</h1>
-        <p>
-          {t('badgeEither')}{' '}
-          {left === 0 ? t('noStopsLeft') : left === 1 ? t('oneStopLeft') : t('stopsLeft', { n: left })}
-        </p>
-      </div>
-      <div className="earned__actions">
-        <button type="button" className="btn btn--gold btn--full" onClick={onNext}>
-          {nextName ? t('nextStop', { stop: nextName }) : t('endOfRoadButton')}
-        </button>
-        <button type="button" className="btn btn--secondary btn--full" onClick={onMap}>{t('backToTheMap')}</button>
+      <div className="earned__card">
+        <div>
+          <p className="earned__script">{t('stopOnMap', { n })}</p>
+          <h1 ref={headingRef} tabIndex={-1}>{t('badgeEarned')}</h1>
+          <p>
+            {t('badgeEither')}{' '}
+            {left === 0 ? t('noStopsLeft') : left === 1 ? t('oneStopLeft') : t('stopsLeft', { n: left })}
+          </p>
+        </div>
+        <div className="earned__actions">
+          <button type="button" className="btn btn--primary btn--full" onClick={onNext}>
+            {nextName ? t('nextStop', { stop: nextName }) : t('endOfRoadButton')}
+          </button>
+          <button type="button" className="btn btn--secondary btn--full" onClick={onMap}>{t('backToTheMap')}</button>
+        </div>
       </div>
     </main>
   );

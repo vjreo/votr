@@ -1,17 +1,12 @@
 import type { ReactNode, RefObject } from 'react';
 import type { Region, Stop, StopState } from '../data/stops';
-import { guideSpot, layoutMap, MAP_WIDTH, roadLegs } from '../utils/mapLayout';
+import { carSpot, layoutMap, MAP_WIDTH, roadLegs } from '../utils/mapLayout';
 import { t, type StringKey } from '../i18n';
-import guide from '../assets/map/guide.webp';
-import city from '../assets/map/region-city.webp';
-import county from '../assets/map/region-county.webp';
-import courts from '../assets/map/region-courts.webp';
-import state from '../assets/map/region-state.webp';
-import nation from '../assets/map/region-nation.webp';
-import polls from '../assets/map/region-polls.webp';
+import streets from '../assets/city/streets.svg';
+import car from '../assets/city/car.svg';
+import polls from '../assets/city/polls.svg';
 import './BallotMap.css';
 
-const LAND: Record<Region, string> = { city, county, courts, state, nation };
 export const REGION_NAME: Record<Region, StringKey> = {
   city: 'regionCity',
   county: 'regionCounty',
@@ -41,7 +36,7 @@ interface Props {
 
 export const mapStopId = (id: string) => `stop-${id}`;
 
-/** The ballot as a road trip: one poster per office, ending at the polls. */
+/** The ballot as a road trip: one building per office, ending at the polls. */
 export default function BallotMap({ stops, titleRef, subtitle, onOpen, onList, onFinish, children }: Props) {
   const layout = layoutMap(stops);
   const legs = roadLegs(layout);
@@ -49,8 +44,10 @@ export default function BallotMap({ stops, titleRef, subtitle, onOpen, onList, o
   const next = stops.find((s) => s.state === 'open');
   const visited = stops.filter((s) => s.state !== 'open').length;
   const flagged = stops.filter((s) => s.state === 'flagged').length;
-  const driven = (i: number) => (i < stops.length ? stops[i].state !== 'open' : !next);
-  const spot = next ? guideSpot(place.get(next.id)!) : { x: 92, y: layout.pollsY + 150 };
+  const open = new Set(stops.filter((s) => s.state === 'open').map((s) => s.id));
+  const driven = (to: string) => (to === 'polls' ? !next : !open.has(to));
+  const nextPlace = next && place.get(next.id)!;
+  const spot = carSpot(nextPlace ? { x: nextPlace.cx, y: nextPlace.cy } : layout.polls);
   const anyIssue = stops.some((s) => s.touches.length > 0);
 
   return (
@@ -84,30 +81,20 @@ export default function BallotMap({ stops, titleRef, subtitle, onOpen, onList, o
         )}
       </header>
 
-      <main id="map-main" className="map__land" style={{ ['--h' as string]: layout.height }}>
+      <main id="map-main" className="map__land" style={{ ['--h' as string]: layout.height, backgroundImage: `url("${streets}")` }}>
         {layout.regions.map((r) => (
-          <img key={r.id} className={`map__region map__region--${r.id}`} src={LAND[r.id]} alt="" style={{ ['--y' as string]: r.y }} />
+          <div key={r.id} className={`map__tint map__tint--${r.id}`} aria-hidden="true" style={{ ['--y' as string]: r.y - 121, ['--rh' as string]: r.height }} />
         ))}
         <svg className="map__road" viewBox={`0 0 ${MAP_WIDTH} ${layout.height}`} aria-hidden="true">
-          {legs.map((d, i) =>
-            driven(i) ? (
-              <g key={d}>
-                <path d={d} className="map__leg map__leg--edge" />
-                <path d={d} className="map__leg map__leg--driven" />
-              </g>
-            ) : (
-              <path key={d} d={d} className="map__leg map__leg--ahead" />
-            ),
-          )}
+          <path className="map__street" d={legs.map((l) => l.d).join('')} />
+          {legs.map((l) => <path key={l.d} d={l.d} className={driven(l.to) ? 'map__leg map__leg--driven' : 'map__leg map__leg--ahead'} />)}
         </svg>
-        {/* Over the road, so it ends at the hill and not on the roof. */}
-        <img className="map__region" src={polls} alt="" style={{ ['--y' as string]: layout.pollsY }} />
 
         {layout.regions.map((r) => {
           const here = stops.filter((s) => s.region === r.id);
           return (
             <section key={r.id} aria-labelledby={`region-${r.id}`}>
-              <div className="map__sign" style={{ ['--y' as string]: r.signY }}>
+              <div className="map__sign" style={{ ['--x' as string]: r.x, ['--y' as string]: r.y }}>
                 <h2 id={`region-${r.id}`}>{t(REGION_NAME[r.id])}</h2>
                 <span>{here.length === 1 ? t('oneStop') : t('manyStops', { n: here.length })}</span>
               </div>
@@ -121,10 +108,10 @@ export default function BallotMap({ stops, titleRef, subtitle, onOpen, onList, o
                         type="button"
                         id={mapStopId(s.id)}
                         className={`stop stop--${look}`}
-                        style={{ ['--x' as string]: p.x, ['--y' as string]: p.y, ['--w' as string]: p.w, ['--ph' as string]: p.h, rotate: `${p.tilt}deg` }}
+                        style={{ ['--x' as string]: p.x, ['--y' as string]: p.y, ['--w' as string]: p.w, ['--sh' as string]: p.h }}
                         onClick={() => onOpen(s.id)}
                       >
-                        <img className="stop__poster" src={s.poster} alt="" />
+                        <img className="stop__art" src={s.art} alt="" />
                         <span className="stop__tag">
                           <span className="stop__name">{s.name}</span>{' '}
                           <span className="stop__state">
@@ -149,11 +136,12 @@ export default function BallotMap({ stops, titleRef, subtitle, onOpen, onList, o
         })}
 
         <div className="map__guide" aria-hidden="true" style={{ ['--x' as string]: spot.x, ['--y' as string]: spot.y }}>
+          <img src={car} alt="" className={spot.flip ? 'is-flipped' : undefined} />
           <span>{t('youAreHere')}</span>
-          <img src={guide} alt="" />
         </div>
-        <button type="button" id="stop-polls" className="map__polls" style={{ ['--y' as string]: layout.pollsY + 24 }} onClick={onFinish}>
-          <span className="visually-hidden">{t('pollsStop')}</span>
+        <button type="button" id="stop-polls" className="map__polls" style={{ ['--x' as string]: layout.polls.x, ['--y' as string]: layout.polls.y }} onClick={onFinish}>
+          <img src={polls} alt="" />
+          <span className="stop__tag"><span className="stop__name">{t('pollsStop')}</span></span>
         </button>
       </main>
     </div>
@@ -180,8 +168,8 @@ export function FlagMark() {
 function IssueSign() {
   return (
     <svg className="issue-sign" aria-hidden="true" width="26" height="26" viewBox="0 0 26 26">
-      <path d="M13 1.5L24.5 13 13 24.5 1.5 13z" fill="var(--color-gold)" stroke="var(--color-outline)" strokeWidth="2.4" />
-      <path d="M8.5 13h9M14 9.5l3.5 3.5-3.5 3.5" fill="none" stroke="var(--color-outline)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M13 1.5L24.5 13 13 24.5 1.5 13z" fill="var(--color-gold)" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M8.5 13h9M14 9.5l3.5 3.5-3.5 3.5" fill="none" stroke="var(--color-text-primary)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

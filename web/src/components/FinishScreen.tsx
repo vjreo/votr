@@ -1,11 +1,11 @@
 import { useState, type RefObject } from 'react';
 import type { MapStop } from './BallotMap';
 import Badge from './Badge';
-import { packPosters } from '../utils/mapLayout';
+import CityArt from './CityArt';
 import { drawMapImage, shareMapImage } from '../utils/mapImage';
 import { DEADLINES, ELECTION, electionPassedNote, formatDate, formatShortDate } from '../data/ballot';
 import { t } from '../i18n';
-import polls from '../assets/map/polling-place.webp';
+import polls from '../assets/city/polls.svg';
 
 interface Props {
   stops: MapStop[];
@@ -16,13 +16,12 @@ interface Props {
   onPlan: () => void;
 }
 
-/** The end of the road: every poster in one frame, and when to vote. Never who the voter picked. */
+/** The end of the road: the whole city in one picture, and when to vote. Never who the voter picked. */
 export default function FinishScreen({ stops, countyName, headingRef, onBack, onOpen, onPlan }: Props) {
   const [note, setNote] = useState('');
   const visited = stops.filter((s) => s.state !== 'open');
   const flagged = stops.filter((s) => s.state === 'flagged');
   const left = stops.length - visited.length;
-  const { tiles } = packPosters(stops, 'polls');
   const year = ELECTION.date.slice(0, 4);
   const early = (name: string) => DEADLINES.find((d) => d.name === name);
   const from = early('Early Voting Begins');
@@ -32,10 +31,8 @@ export default function FinishScreen({ stops, countyName, headingRef, onBack, on
   const share = async () => {
     try {
       const blob = await drawMapImage(
-        tiles.map((tile) => {
-          const stop = stops.find((s) => s.id === tile.id);
-          return { ...tile, src: stop?.poster ?? polls, faded: stop?.state === 'open' };
-        }),
+        stops.map((s) => ({ id: s.id, src: s.art, pale: s.state === 'open' })),
+        polls,
         countyName,
         year,
       );
@@ -60,20 +57,7 @@ export default function FinishScreen({ stops, countyName, headingRef, onBack, on
         <figure className="finish__frame" aria-label={t('finishedMapLabel', { n: visited.length, total: stops.length })}>
           <div className="finish__print">
             <div className="finish__name"><span>{countyName}</span><span>{year}</span></div>
-            <div className="finish__grid">
-              {tiles.map((tile) => {
-                const stop = stops.find((s) => s.id === tile.id);
-                return (
-                  <div
-                    key={tile.id}
-                    className={`finish__cell${stop?.state === 'open' ? ' finish__cell--faded' : ''}${tile.span === 3 ? ' finish__cell--row' : ''}`}
-                    style={{ gridColumn: `${tile.col + 1} / span ${tile.span}`, gridRow: tile.row + 1 }}
-                  >
-                    <img src={stop?.poster ?? polls} alt="" data-wide={tile.span > 1 ? '' : undefined} />
-                  </div>
-                );
-              })}
-            </div>
+            <CityArt stops={stops} lit={(id) => stops.find((s) => s.id === id)?.state !== 'open'} />
           </div>
           {left === 0 && <Badge top={t('badgeReady')} bottom={t('badgePolls')} art={polls} />}
         </figure>
