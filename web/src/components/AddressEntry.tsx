@@ -16,6 +16,7 @@ import {
 } from '../utils/lookup';
 import { LANG, setLang, t } from '../i18n';
 import { electionName } from '../i18n/content';
+import roadPoster from '../assets/posters/road-to-the-polls.webp';
 
 interface Props {
   onSubmit: (location: UserLocation) => void;
@@ -187,21 +188,18 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
   const passedNote = electionPassedNote();
 
   return (
-    <div className="entry">
+    <div className={`entry${step === 'home' ? ' entry--home' : ''}`}>
       <div className="entry__container">
         <a href="#main-content" className="skip-link">{t('skipToMain')}</a>
 
         {step === 'home' && (
           <>
             <header className="entry__header">
+              <div className="entry__poster">
+                <img src={roadPoster} alt="" width={800} height={762} />
+              </div>
               <div className="entry__brand">
-                <span className="entry__wordmark">
-                  <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-                    <rect x="2" y="2" width="24" height="24" rx="6" fill="var(--color-accent)" />
-                    <path d="M8 14.5l4 4 8-9" stroke="var(--color-bg)" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  VOTR
-                </span>
+                <span className="entry__wordmark">VOTR</span>
                 <span className="entry__badge">{t('nonpartisan')}</span>
                 <button
                   type="button"
@@ -516,48 +514,64 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
         }
 
         .entry__header {
+          position: relative;
           display: flex;
           flex-direction: column;
           gap: var(--space-3);
-          margin-bottom: var(--space-6);
+          margin-bottom: var(--space-5);
+        }
+
+        .entry--home {
+          padding-top: 0;
+        }
+
+        /* Full width on a phone, a framed print on anything wider. */
+        .entry__poster {
+          margin: 0 calc(-1 * max(var(--space-5), env(safe-area-inset-right, 0px))) var(--space-2) calc(-1 * max(var(--space-5), env(safe-area-inset-left, 0px)));
+          height: clamp(240px, 42vh, 372px);
+          border-bottom: 3px solid var(--color-outline);
+          background: #f4ce72;
+          overflow: hidden;
+        }
+
+        .entry__poster img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: 50% 100%;
         }
 
         .entry__brand {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          margin-bottom: var(--space-3);
+          gap: var(--space-3);
+          padding: var(--space-2) 0;
+          padding-top: max(var(--space-2), env(safe-area-inset-top, 0px));
         }
 
         .entry__wordmark {
-          display: inline-flex;
-          align-items: center;
-          gap: var(--space-2);
           font-family: var(--font-display);
-          font-weight: 700;
-          font-size: var(--text-2xl);
-          letter-spacing: 0.01em;
-          text-transform: lowercase;
+          font-size: 2.75rem;
+          line-height: 1;
+          color: var(--color-heading);
         }
 
         .entry__aside {
           font-family: var(--font-hand);
-          font-weight: 700;
           font-size: 1.6rem;
-          line-height: 1.2;
-          color: var(--color-accent);
-          transform: rotate(-2deg);
-          transform-origin: left center;
+          line-height: 1.15;
+          color: var(--color-brand);
           margin: 0;
         }
 
         .entry__badge {
-          font-size: var(--text-xs);
+          font-size: var(--text-sm);
           font-weight: 600;
-          color: var(--color-accent);
-          background: var(--color-accent-light);
-          padding: 6px 10px;
-          border-radius: var(--radius-full);
         }
 
         .entry__lang-note {
@@ -570,16 +584,15 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
           margin-left: auto;
           font-size: var(--text-xs);
           font-weight: 700;
-          color: var(--color-text-secondary);
+          color: var(--color-text-primary);
           min-height: var(--tap-target-min);
           padding: 0 var(--space-2);
           text-decoration: underline;
         }
 
         .entry__title.entry__title--hero {
-          font-size: clamp(1.9rem, 8.4vw, 2.4rem);
-          font-weight: 700;
-          line-height: 1.16;
+          font-size: clamp(2.2rem, 11vw, 2.75rem);
+          line-height: 1;
           text-align: left;
         }
 
@@ -610,8 +623,8 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
           gap: 2px;
           padding: var(--space-4);
           background: var(--color-surface);
-          border: 1px solid var(--color-border-light);
           border-radius: var(--radius-lg);
+          border: var(--outline);
         }
 
         .entry__election-name {
@@ -631,7 +644,7 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
         .entry__title {
           font-size: var(--text-2xl);
           font-weight: 700;
-          color: var(--color-text-primary);
+          color: var(--color-heading);
           margin: 0;
           letter-spacing: 0.01em;
           text-align: center;
@@ -660,22 +673,23 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
           display: flex;
           align-items: center;
           gap: var(--space-1);
-          background: var(--color-surface);
-          border: 1.5px solid var(--color-border);
-          border-radius: var(--radius-full);
+          background: var(--color-surface-elevated);
+          border: 2.5px solid var(--color-outline);
+          border-radius: var(--radius-xl);
+          box-shadow: var(--shadow-press);
           padding: 4px;
-          min-height: 52px;
+          min-height: 58px;
         }
 
         .entry__search:focus-within {
-          border-color: var(--color-accent);
-          box-shadow: var(--shadow-focus);
+          outline: 3px solid var(--color-focus);
+          outline-offset: 2px;
         }
 
         .entry__icon-btn {
           width: var(--tap-target-min);
           height: var(--tap-target-min);
-          border-radius: var(--radius-full);
+          border-radius: var(--radius-md);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -688,12 +702,12 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
         }
 
         .entry__icon-btn--go {
-          background: var(--color-accent);
+          background: var(--color-brand);
           color: var(--color-text-inverse);
         }
 
         .entry__icon-btn--go:hover:not(:disabled) {
-          background: var(--color-accent-hover);
+          background: var(--color-brand-dark);
           color: var(--color-text-inverse);
         }
 
@@ -735,11 +749,11 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
           padding: var(--space-1);
           list-style: none;
           background: var(--color-surface);
-          border: 1px solid var(--color-border-light);
           border-radius: var(--radius-lg);
           box-shadow: var(--shadow-md);
           max-height: 220px;
           overflow: auto;
+          border: var(--outline);
         }
 
         .entry__suggest-item {
@@ -824,10 +838,10 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
         }
 
         .entry__city {
-          border: 1px solid var(--color-border-light);
           border-radius: var(--radius-lg);
           padding: var(--space-4);
           background: var(--color-surface);
+          border: var(--outline);
         }
 
         .entry__city-legend {
@@ -867,11 +881,11 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
           align-items: flex-start;
           padding: var(--space-4) var(--space-5);
           background: var(--color-surface);
-          border: 1.5px solid var(--color-border);
           border-radius: var(--radius-lg);
           cursor: pointer;
           text-align: left;
           min-height: var(--tap-target-min);
+          border: var(--outline);
         }
 
         .entry__district-option:hover {
@@ -899,11 +913,8 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
         }
 
         .entry__about-h {
-          font-size: var(--text-xs);
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: var(--color-text-tertiary);
+          font-size: 1.5rem;
+          color: var(--color-heading);
           margin: var(--space-2) 0 0;
         }
 
@@ -957,6 +968,23 @@ export default function AddressEntry({ onSubmit, takeFocus = false }: Props) {
           clip: rect(0, 0, 0, 0);
           white-space: nowrap;
           border: 0;
+        }
+
+        @media (min-width: 441px) {
+          .entry--home {
+            padding-top: max(var(--space-6), env(safe-area-inset-top, 0px));
+          }
+
+          .entry__poster {
+            margin: 0 0 var(--space-2);
+            border: 3px solid var(--color-outline);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+          }
+
+          .entry__brand {
+            padding: var(--space-2) var(--space-4);
+          }
         }
 
         @media (min-width: 768px) {

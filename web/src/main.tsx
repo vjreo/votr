@@ -1,8 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import '@fontsource-variable/inter';
-import '@fontsource-variable/syne';
-import '@fontsource/caveat/700.css';
+import '@fontsource-variable/jost';
+import '@fontsource/ranchers';
+import '@fontsource/yellowtail';
 import App from './App';
 import AppErrorBoundary from './components/AppErrorBoundary';
 import './styles.css';

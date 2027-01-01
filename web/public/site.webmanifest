@@ -5,8 +5,8 @@
   "start_url": "/votr/",
   "scope": "/votr/",
   "display": "standalone",
-  "background_color": "#f1ecff",
-  "theme_color": "#f1ecff",
+  "background_color": "#f7ebcb",
+  "theme_color": "#f4ce72",
   "icons": [
     {
       "src": "/votr/icon-192.png",
