@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { ISSUES } from '../data/issues';
 import './IssueSwipe.css';
 import { t } from '../i18n';
+import { useSwipe } from '../utils/useSwipe';
 import type { UserLocation } from '../utils/storage';
 import { ELECTION, formatDate } from '../data/ballot';
 import { issuesAtStop, stopsForLocation } from '../data/stops';
@@ -26,7 +27,6 @@ interface Props {
   takeFocus?: boolean;
 }
 
-const SWIPE_PX = 90;
 /** One scene per topic. Decoration only: the card's name and blurb say it all. */
 const SCENES: Record<string, string> = {
   housing,
@@ -45,8 +45,6 @@ const SCENES: Record<string, string> = {
 export default function IssueSwipe({ location, initial, onDone, takeFocus = false }: Props) {
   const [index, setIndex] = useState(0);
   const [kept, setKept] = useState<string[]>([]);
-  const [dragX, setDragX] = useState(0);
-  const start = useRef<number | null>(null);
 
   const done = index >= ISSUES.length;
   const issue = ISSUES[Math.min(index, ISSUES.length - 1)];
@@ -67,24 +65,9 @@ export default function IssueSwipe({ location, initial, onDone, takeFocus = fals
     if (done) return;
     setKept((k) => (keep ? [...k, issue.id] : k));
     setIndex((i) => i + 1);
-    setDragX(0);
   };
 
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    start.current = e.clientX;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (start.current === null) return;
-    setDragX(e.clientX - start.current);
-  };
-  const onPointerUp = () => {
-    if (start.current === null) return;
-    start.current = null;
-    if (dragX > SWIPE_PX) answer(true);
-    else if (dragX < -SWIPE_PX) answer(false);
-    else setDragX(0);
-  };
+  const { dragX, surfaceRef, handlers } = useSwipe((direction) => answer(direction > 0));
 
   return (
     <div className="issues">
@@ -107,28 +90,40 @@ export default function IssueSwipe({ location, initial, onDone, takeFocus = fals
               {t('issueOf', { n: index + 1, total: ISSUES.length })}: {issue.name}
             </p>
 
-            <div className="issues__deck">
-              <div className="issues__card-back" aria-hidden="true" />
-              <div
-                key={issue.id}
-                className="issues__card"
-                style={{ transform: `translateX(${dragX}px) rotate(${dragX / 18}deg)` }}
-                onPointerDown={onPointerDown}
-                onPointerMove={onPointerMove}
-                onPointerUp={onPointerUp}
-                onPointerCancel={onPointerUp}
-              >
-                <img className="issues__art" src={SCENES[issue.id]} alt="" width={720} height={580} draggable={false} />
-                <span className="issues__kicker">
-                  {t('issueOf', { n: index + 1, total: ISSUES.length })}
-                  {initial?.includes(issue.id) ? t('keptLastTime') : ''}
-                </span>
-                <div>
-                  <h2 className="issues__name">{issue.name}</h2>
-                  <p className="issues__blurb">{issue.blurb}</p>
-                </div>
-                <span className="issues__hint" aria-hidden="true">{t('swipeHint')}</span>
-              </div>
+            <div className="issues__deck" ref={surfaceRef}>
+              {/* Every card stays in the stack, so the next one is already drawn when this one leaves. */}
+              {ISSUES.map((card, i) => {
+                const front = i === index;
+                const place = front ? '' : i === index + 1 ? ' is-next' : i > index ? ' is-waiting' : kept.includes(card.id) ? ' is-kept' : ' is-skipped';
+                return (
+                  <div
+                    key={card.id}
+                    className={`issues__card${place}${front && dragX !== null ? ' is-dragging' : ''}`}
+                    aria-hidden={front ? undefined : true}
+                    style={{
+                      zIndex: front ? ISSUES.length : i < index ? ISSUES.length + 1 : ISSUES.length - i,
+                      transform: front && dragX !== null ? `translateX(${dragX}px) rotate(${dragX / 18}deg)` : undefined,
+                    }}
+                    {...(front ? handlers : {})}
+                  >
+                    <img className="issues__art" src={SCENES[card.id]} alt="" width={720} height={580} draggable={false} />
+                    <span className="issues__kicker">
+                      {t('issueOf', { n: i + 1, total: ISSUES.length })}
+                      {initial?.includes(card.id) ? t('keptLastTime') : ''}
+                    </span>
+                    <div>
+                      <h2 className="issues__name">{card.name}</h2>
+                      <p className="issues__blurb">{card.blurb}</p>
+                    </div>
+                    <span className="issues__hint" aria-hidden="true">{t('swipeHint')}</span>
+                    {front && dragX !== null && Math.abs(dragX) > 16 && (
+                      <span className={`issues__stamp issues__stamp--${dragX > 0 ? 'keep' : 'skip'}`} aria-hidden="true">
+                        {dragX > 0 ? t('mattersToMe') : t('notRightNow')}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             <div className="issues__actions">

@@ -1,5 +1,6 @@
 .issues {
   flex: 1;
+  overflow-x: clip; /* A card leaving the screen must not widen the page. */
   display: flex;
   justify-content: center;
   padding: var(--space-5) var(--space-5) var(--space-6);
@@ -48,24 +49,17 @@
   font-size: var(--text-base);
 }
 
+/* All the cards share one cell, so the buttons below never move. */
 .issues__deck {
   position: relative;
-  display: flex;
-  margin: var(--space-4) 4px 0;
-}
-
-.issues__card-back {
-  position: absolute;
-  inset: 0;
-  background: var(--color-surface);
-  border: var(--outline);
-  border-radius: var(--radius-2xl);
-  transform: translateY(8px) scale(0.95);
+  isolation: isolate;
+  display: grid;
+  margin: var(--space-4) 4px 8px;
 }
 
 .issues__card {
   position: relative;
-  flex: 1;
+  grid-area: 1 / 1;
   min-width: 0;
   /* Grows with the voter's text size instead of spilling over the buttons. */
   gap: var(--space-2);
@@ -77,9 +71,67 @@
   display: flex;
   flex-direction: column;
   touch-action: pan-y;
+  /* Safari needs the prefix, or a swipe starts selecting the words. */
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
   cursor: grab;
-  transition: transform var(--transition-fast);
+  transition: transform 260ms var(--ease-out), visibility 260ms;
+}
+
+/* Stay right under the finger: no easing until it lets go. */
+.issues__card.is-dragging {
+  cursor: grabbing;
+  transition: none;
+  will-change: transform;
+}
+
+.issues__card.is-next,
+.issues__card.is-waiting {
+  transform: translateY(8px) scale(0.95);
+}
+
+.issues__card.is-waiting,
+.issues__card.is-kept,
+.issues__card.is-skipped {
+  visibility: hidden;
+}
+
+/* Answered: slides off the side it was sent to, then hides. */
+.issues__card.is-kept,
+.issues__card.is-skipped {
+  pointer-events: none;
+  transition-timing-function: ease-out;
+}
+
+.issues__card.is-kept {
+  transform: translateX(110vw) rotate(14deg);
+}
+
+.issues__card.is-skipped {
+  transform: translateX(-110vw) rotate(-14deg);
+}
+
+/* What letting go here will do. */
+.issues__stamp {
+  position: absolute;
+  top: 20px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 700;
+}
+
+.issues__stamp--keep {
+  left: 20px;
+  background: var(--color-brand);
+  color: var(--color-text-inverse);
+}
+
+.issues__stamp--skip {
+  right: 20px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-md);
 }
 
 /* The picture gives way on short screens so the buttons stay in view. */
