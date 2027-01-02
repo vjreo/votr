@@ -145,20 +145,8 @@
   .map__land { --u: calc(100cqw / 390); }
 }
 
-/* Each region washes the pale city in its own soft color. */
-.map__tint {
-  position: absolute;
-  inset-inline: 0;
-  top: calc((var(--y) - 30) * var(--u));
-  height: calc((var(--rh) + 60) * var(--u));
-  background: linear-gradient(transparent, var(--tint) 60px, var(--tint) calc(100% - 60px), transparent);
-  mix-blend-mode: multiply;
-}
-.map__tint--city { --tint: #fff4e0; }
-.map__tint--county { --tint: #fdeee9; }
-.map__tint--courts { --tint: #f0edf8; }
-.map__tint--state { --tint: #e6f5f2; }
-.map__tint--nation { --tint: #ebf6ea; }
+/* Color spreads down the map from the front door to every stop visited. */
+.map__wash { position: absolute; inset: 0; mix-blend-mode: multiply; }
 
 .map__road {
   position: absolute;
@@ -234,6 +222,7 @@
 
 .stop__tag {
   position: relative;
+  z-index: 1; /* A tall building below never covers a label. */
   max-width: calc(100% + 12px);
   padding: 5px 11px 6px;
   border: var(--outline);
@@ -267,7 +256,7 @@
 .map__guide {
   position: absolute;
   left: calc(var(--x) * var(--u));
-  top: calc((var(--y) - 66) * var(--u));
+  top: calc((var(--y) - 60) * var(--u));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -289,7 +278,7 @@
 }
 
 .map__guide img {
-  width: calc(74 * var(--u));
+  width: calc(64 * var(--u));
   height: auto;
   animation: guide-idle 0.8s ease-in-out infinite alternate;
 }
@@ -301,6 +290,32 @@
 
 @media (prefers-reduced-motion: reduce) {
   .map__guide img { animation: none; }
+}
+
+/* The voter's own home, where the road starts. */
+.map__home {
+  position: absolute;
+  left: calc((var(--x) - 78) * var(--u));
+  top: calc((var(--y) - 150) * var(--u));
+  width: calc(156 * var(--u));
+  padding-top: calc(164 * var(--u));
+  text-align: center;
+}
+.map__home img {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 144 * var(--u));
+  width: calc(134 * var(--u));
+  translate: -50% 0;
+}
+.map__home .stop__tag { display: inline-block; }
+
+.map__neighbor {
+  position: absolute;
+  left: calc((var(--x) - 18) * var(--u));
+  top: calc((var(--y) - 40) * var(--u));
+  width: calc(36 * var(--u));
+  pointer-events: none;
 }
 
 .map__polls {
@@ -372,6 +387,7 @@
 .visit__part h2 { font-size: var(--text-xl); }
 .visit__part .race-ctx { padding: var(--space-2) 0 0; }
 .visit__part .xpl { font-size: var(--text-base); }
+.visit__hire { margin-bottom: var(--space-5); font-size: var(--text-xl); font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; text-wrap: pretty; }
 .visit__intro { margin-top: var(--space-2); }
 .visit__quiz {
   background: var(--color-mint-light);
@@ -431,7 +447,12 @@
 }
 .earned__art .earned__guide { position: absolute; left: -52px; bottom: 2%; width: auto; height: 42%; animation: hop 0.5s var(--ease-out) 2 alternate; }
 @keyframes hop { to { translate: 0 -12px; } }
-.earned__art .badge { position: absolute; right: -34px; bottom: 0; width: 128px; rotate: 6deg; filter: drop-shadow(0 4px 10px rgba(30, 42, 54, 0.2)); }
+.earned__neighbors { position: absolute; left: 20%; bottom: -5%; display: flex; }
+.earned__neighbors img { width: auto; height: clamp(54px, 10vh, 84px); margin-right: -6px; animation: step-out 0.5s var(--ease-out) backwards; }
+.earned__neighbors img:nth-child(2) { animation-delay: 0.12s; }
+.earned__neighbors img:nth-child(3) { animation-delay: 0.24s; }
+@keyframes step-out { from { opacity: 0; translate: 0 -14px; } }
+.earned__art .badge { position: absolute; right: -38px; bottom: 20%; width: 120px; rotate: 6deg; filter: drop-shadow(0 4px 10px rgba(30, 42, 54, 0.2)); }
 @keyframes color-in {
   from { scale: 0.92; filter: grayscale(1) contrast(0.4) brightness(1.5); }
 }
@@ -470,7 +491,8 @@
 .finish__name span:last-child { color: var(--color-accent-dark); }
 .city { display: block; width: 100%; height: auto; }
 .city__lot { fill: #f4f7f7; }
-.finish__frame .badge { position: absolute; right: -6px; bottom: -14px; width: 104px; rotate: 6deg; }
+.finish__head .badge { width: 104px; margin: 0 auto var(--space-3); }
+.finish__line { padding: var(--space-1) 0 var(--space-3); text-align: center; font-weight: 800; font-size: var(--text-xl); letter-spacing: -0.02em; line-height: 1.2; }
 .finish__buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .finish__buttons .btn { padding-inline: var(--space-2); }
 .finish__note { text-align: center; font-weight: 500; font-size: var(--text-sm); text-wrap: balance; }

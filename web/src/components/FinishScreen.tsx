@@ -6,6 +6,7 @@ import { drawMapImage, shareMapImage } from '../utils/mapImage';
 import { DEADLINES, ELECTION, electionPassedNote, formatDate, formatShortDate } from '../data/ballot';
 import { t } from '../i18n';
 import cheer from '../assets/city/guide-cheer.svg';
+import home from '../assets/city/front-door.svg';
 import polls from '../assets/city/polls.svg';
 
 interface Props {
@@ -33,10 +34,8 @@ export default function FinishScreen({ stops, countyName, headingRef, onBack, on
     try {
       const blob = await drawMapImage(
         stops.map((s) => ({ id: s.id, src: s.art, pale: s.state === 'open' })),
-        polls,
-        cheer,
-        countyName,
-        year,
+        { home, polls, guide: cheer },
+        { title: countyName, year, line: t(left === 0 ? 'runsOnYou' : 'bringsNeighbors') },
       );
       setNote((await shareMapImage(blob)) === 'saved' ? t('mapSaved') : '');
     } catch (err) {
@@ -49,6 +48,7 @@ export default function FinishScreen({ stops, countyName, headingRef, onBack, on
       <main className="finish__in">
         <button type="button" className="finish__back" onClick={onBack}><span aria-hidden="true">‹</span> {t('backToTheMap')}</button>
         <div className="finish__head">
+          {left === 0 && <Badge top={t('badgeReady')} bottom={t('badgePolls')} art={polls} />}
           <p className="finish__script">{t('endOfRoad')}</p>
           <h1 ref={headingRef} tabIndex={-1}>{left === 0 ? t(passed ? 'mapComplete' : 'readyForPolls') : left === 1 ? t('oneToGo') : t('manyToGo', { n: left })}</h1>
           <p>
@@ -59,9 +59,9 @@ export default function FinishScreen({ stops, countyName, headingRef, onBack, on
         <figure className="finish__frame" aria-label={t('finishedMapLabel', { n: visited.length, total: stops.length })}>
           <div className="finish__print">
             <div className="finish__name"><span>{countyName}</span><span>{year}</span></div>
-            <CityArt stops={stops} lit={(id) => stops.find((s) => s.id === id)?.state !== 'open'} />
+            <CityArt stops={stops} lit={(id) => stops.find((s) => s.id === id)?.state !== 'open'} visited={visited.length} />
+            <figcaption className="finish__line">{t(left === 0 ? 'runsOnYou' : 'bringsNeighbors')}</figcaption>
           </div>
-          {left === 0 && <Badge top={t('badgeReady')} bottom={t('badgePolls')} art={polls} />}
         </figure>
         <div className="finish__buttons">
           <button type="button" className="btn btn--secondary" onClick={() => window.print()}>{t('printMap')}</button>

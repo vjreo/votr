@@ -100,7 +100,8 @@ describe('the ballot map', () => {
     expect(screen.getByText('End of the road')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'You’re ready for the polls' })).toHaveFocus();
     const map = screen.getByRole('figure');
-    expect(map.querySelectorAll('image')).toHaveLength(19); // 16 stops, the polls, the guide and the badge
+    expect(map.querySelectorAll('image')).toHaveLength(35); // home, 16 stops, the polls, the guide and 16 neighbors
+    expect(screen.getByText('This city runs on you.')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/TRYON|Likely/);
     await user.click(screen.getByRole('button', { name: 'Open my voting plan' }));
     expect(screen.getByRole('heading', { name: 'My voting plan' })).toBeInTheDocument();

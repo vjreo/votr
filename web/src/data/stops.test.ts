@@ -26,6 +26,10 @@ describe('map stops', () => {
     for (const c of allCandidates()) expect(quiz).not.toContain(c.name);
   });
 
+  it('says what the voter does at each stop: hires someone, or decides a question', () => {
+    for (const s of STOPS) expect(s.hire, s.id).toMatch(s.officeId ? /^You hire (this person|these people) to / : /^You decide whether /);
+  });
+
   it('treats an undecided visit as a visit', () => {
     expect(stopState(undefined, 0, 2)).toBe('open');
     expect(stopState('flagged', 1, 2)).toBe('flagged');
@@ -58,9 +62,10 @@ describe('map layout', () => {
   it('gives every stop its own lot in the finished city, with the polls in front', () => {
     for (let n = 1; n <= STOPS.length; n += 1) {
       const { lots, width, height } = layoutCity(STOPS.slice(0, n).map((s) => s.id));
-      expect(new Set(lots.map((l) => `${l.x},${l.y}`)).size).toBe(n + 1);
-      expect(lots[n].id).toBe('polls');
-      for (const l of lots) expect(l.y <= lots[n].y && l.x > 60 && l.x < width - 60 && l.y < height).toBe(true);
+      expect(new Set(lots.map((l) => `${l.x},${l.y}`)).size).toBe(n + 2);
+      expect(lots[0].id).toBe('home');
+      expect(lots[n + 1].id).toBe('polls');
+      for (const l of lots) expect(l.y <= lots[n + 1].y && l.x > 60 && l.x < width - 60 && l.y < height).toBe(true);
     }
   });
 });

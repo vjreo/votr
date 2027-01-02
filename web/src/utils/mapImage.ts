@@ -1,3 +1,4 @@
+import { neighbor } from './neighbors';
 import { layoutCity, LOT, SPRITE } from './mapLayout';
 
 /**
@@ -24,11 +25,11 @@ function load(src: string): Promise<HTMLImageElement> {
   });
 }
 
-export async function drawMapImage(stops: ImageStop[], polls: string, guideSrc: string, title: string, year: string): Promise<Blob> {
-  const { lots, guide, width, height } = layoutCity(stops.map((s) => s.id));
+export async function drawMapImage(stops: ImageStop[], own: { home: string; polls: string; guide: string }, text: { title: string; year: string; line: string }): Promise<Blob> {
+  const { lots, guide, crowd, width, height } = layoutCity(stops.map((s) => s.id), stops.filter((s) => !s.pale).length);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(EDGE * 2 + width * SCALE);
-  canvas.height = Math.round(EDGE * 2 + BAR + height * SCALE);
+  canvas.height = Math.round(EDGE * 2 + BAR * 2 + height * SCALE);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas');
   ctx.fillStyle = '#dde5e8';
@@ -36,13 +37,17 @@ export async function drawMapImage(stops: ImageStop[], polls: string, guideSrc: 
   ctx.textBaseline = 'middle';
   ctx.font = `800 58px ${FONT}`;
   ctx.fillStyle = '#1e2a36';
-  ctx.fillText(title, EDGE + 12, EDGE + BAR / 2);
+  ctx.fillText(text.title, EDGE + 12, EDGE + BAR / 2);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#0a5a54';
-  ctx.fillText(year, canvas.width - EDGE - 12, EDGE + BAR / 2);
+  ctx.fillText(text.year, canvas.width - EDGE - 12, EDGE + BAR / 2);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#1e2a36';
+  ctx.fillText(text.line, canvas.width / 2, canvas.height - EDGE - BAR / 2, canvas.width - EDGE * 2);
 
   const byId = new Map(stops.map((s) => [s.id, s]));
-  const images = await Promise.all(lots.map((l) => load(byId.get(l.id)?.src ?? polls)));
+  const images = await Promise.all(lots.map((l) => load(byId.get(l.id)?.src ?? (l.id === 'home' ? own.home : own.polls))));
   ctx.translate(EDGE, EDGE + BAR);
   ctx.scale(SCALE, SCALE);
   ctx.fillStyle = '#f4f7f7';
@@ -60,7 +65,9 @@ export async function drawMapImage(stops: ImageStop[], polls: string, guideSrc: 
     ctx.drawImage(images[i], l.x - SPRITE.x, l.y - SPRITE.y, SPRITE.w, SPRITE.h);
   });
   ctx.globalAlpha = 1;
-  ctx.drawImage(await load(guideSrc), guide.x, guide.y, guide.width, guide.height);
+  ctx.drawImage(await load(own.guide), guide.x, guide.y, guide.width, guide.height);
+  const people = await Promise.all(crowd.map((at) => load(neighbor(at.who))));
+  crowd.forEach((at, i) => ctx.drawImage(people[i], at.x, at.y, at.width, at.height));
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('blob'))), 'image/jpeg', 0.9),
   );

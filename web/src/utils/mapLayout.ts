@@ -5,7 +5,7 @@ import { REGIONS, type Region } from '../data/stops';
  * Ballots differ by address, so the road is laid out from the stops a voter has.
  *
  * The road follows the streets in streets.svg: it turns at every corner, left
- * then right, and drops LEG each time. Each region gets a corner for its sign,
+ * then right, and drops LEG each time. It starts at the voter's front door. Each region gets a corner for its sign,
  * then one per stop.
  */
 export const MAP_WIDTH = 390;
@@ -30,6 +30,8 @@ export interface Placed {
 export interface MapLayout {
   stops: Placed[];
   regions: { id: Region; x: number; y: number; height: number }[];
+  /** The voter's front door, where the road starts. */
+  home: { x: number; y: number };
   polls: { x: number; y: number };
   /** Every corner on the road. Region signs have no stop. */
   corners: { x: number; y: number; stop: string | null }[];
@@ -45,6 +47,7 @@ export function layoutMap(stops: { id: string; region: Region }[]): MapLayout {
     corners.push(at);
     return at;
   };
+  const home = corner(null);
   for (const region of REGIONS) {
     const here = stops.filter((s) => s.region === region);
     if (!here.length) continue;
@@ -56,7 +59,7 @@ export function layoutMap(stops: { id: string; region: Region }[]): MapLayout {
     }
   }
   const polls = corner('polls');
-  return { stops: placed, regions, polls: { x: polls.x, y: polls.y }, corners, height: polls.y + 130 };
+  return { stops: placed, regions, home: { x: home.x, y: home.y }, polls: { x: polls.x, y: polls.y }, corners, height: polls.y + 130 };
 }
 
 export interface Leg {
@@ -68,15 +71,23 @@ export interface Leg {
 /** One piece of road per leg, so each can be drawn as driven or still ahead. */
 export function roadLegs({ corners }: MapLayout): Leg[] {
   const nextStop = (i: number) => corners.slice(i).find((c) => c.stop)?.stop ?? 'polls';
-  return corners.map((c, i) => {
-    const from = corners[i - 1] ?? { x: RIGHT, y: 0 };
-    return { d: `M${from.x} ${from.y}L${c.x} ${c.y}`, to: nextStop(i) };
+  return corners.slice(1).map((c, i) => {
+    const from = corners[i];
+    return { d: `M${from.x} ${from.y}L${c.x} ${c.y}`, to: nextStop(i + 1) };
   });
 }
 
-/** Where the car is: on the last piece of road before a stop, and which way it points. */
-export function carSpot(at: { x: number; y: number }): { x: number; y: number; flip: boolean } {
-  return { x: (LEFT + RIGHT) / 2, y: at.y - LEG / 2, flip: at.x === LEFT };
+/** Where the guide walks: on the last piece of road before a corner, and which way it faces. */
+export function guideSpot(at: { x: number; y: number }): { x: number; y: number; flip: boolean } {
+  const t = 0.4; // how far short of the corner
+  const from = at.x === LEFT ? RIGHT : LEFT;
+  return { x: at.x + (from - at.x) * t, y: at.y - LEG * t, flip: at.x === LEFT };
+}
+
+/** Where neighbors stand once a stop is visited: in the crook of the road, beside the corner. */
+export function neighborSpots(at: { x: number; y: number }, count: number): { x: number; y: number }[] {
+  const inward = at.x === LEFT ? 1 : -1;
+  return Array.from({ length: count }, (_, i) => ({ x: at.x + inward * (98 + (i % 3) * 21 - (i > 2 ? 10 : 0)), y: at.y + [-6, 8, -2][i % 3] + (i > 2 ? 22 : 0) }));
 }
 
 /** A building's picture, and the point in it that stands on the middle of its lot. */
@@ -95,9 +106,12 @@ export interface City {
   lots: Lot[];
   width: number;
   height: number;
+  /** One neighbor per stop visited, standing in front of the polls. */
+  crowd: { who: number; x: number; y: number; width: number; height: number }[];
 }
 
-export function layoutCity(ids: string[]): City {
+export function layoutCity(stopIds: string[], visited = 0): City {
+  const ids = ['home', ...stopIds];
   const lots: Lot[] = [];
   const width = LOT.w * 3 + 16;
   const top = 132;
@@ -114,5 +128,13 @@ export function layoutCity(ids: string[]): City {
   add('polls', last, 0);
   const polls = lots[lots.length - 1];
   const guide = { x: polls.x - 150, y: polls.y - 58, width: 88, height: 92.4 };
-  return { lots, guide, width, height: top + (last * LOT.d) / 2 + LOT.d / 2 + 14 };
+  const perRow = 8;
+  const crowd = Array.from({ length: visited }, (_, i) => {
+    const inRow = Math.min(perRow, visited - Math.floor(i / perRow) * perRow);
+    const step = (width - 40) / perRow;
+    const row = Math.floor(i / perRow);
+    return { who: i + row * 3, x: width / 2 + ((i % perRow) - (inRow - 1) / 2) * step - 23 + (row % 2 ? 9 : -9), y: polls.y + 14 + row * 40 + (i % 2) * 7, width: 46, height: 56.2 };
+  });
+  const front = Math.ceil(visited / perRow);
+  return { lots, guide, crowd, width, height: polls.y + LOT.d / 2 + 14 + (front && 10 + front * 30) };
 }

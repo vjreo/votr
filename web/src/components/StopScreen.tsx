@@ -3,6 +3,7 @@ import type { StopDef } from '../data/stops';
 import { t } from '../i18n';
 import Badge from './Badge';
 import { CheckMark } from './BallotMap';
+import { neighbor } from '../utils/neighbors';
 import cheer from '../assets/city/guide-cheer.svg';
 import streets from '../assets/city/streets.svg';
 
@@ -38,6 +39,7 @@ export default function StopScreen({ stop, title, titleLang, place, headingRef, 
         <div className="visit__band" style={{ backgroundImage: `url("${streets}")` }}><img src={stop.art} alt="" /></div>
         <section className="visit__part">
           <h1 ref={headingRef} tabIndex={-1} lang={titleLang}>{title}</h1>
+          <p className="visit__hire">{stop.hire}</p>
           <h2>{stop.officeId ? t('whatJobDoes') : t('whatsHere')}</h2>
           {about}
         </section>
@@ -101,6 +103,7 @@ export function StopEarned({
     <main className="earned" style={{ backgroundImage: `url("${streets}")` }}>
       <div className="earned__art">
         <img src={stop.art} alt="" />
+        <div className="earned__neighbors">{[0, 1, 2].map((i) => <img key={i} src={neighbor((n - 1) * 3 + i)} alt="" />)}</div>
         <img className="earned__guide" src={cheer} alt="" />
         <Badge top={stop.badge} bottom={stop.name} art={stop.art} />
       </div>

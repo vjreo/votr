@@ -155,24 +155,44 @@ def shoe(x, y, side): return f'<path fill="{CORAL}" stroke="{INK}" stroke-width=
 def guide(pose):
     if pose == 'wave':
         return limb('M-8-15V-4M8-15V-4') + shoe(-8, 0, -1) + shoe(8, 0, 1) + limb('M21-40q9-3 11-17') + paper() + limb('M-22-38q-10 4-5 14') + hand(-26, -23) + hand(33, -60)
+    if pose == 'walk':
+        bag = f'<path fill="none" stroke="{INK}" stroke-width="1.8" d="M-32-29q5-10 10 0"/><path fill="{CORAL}" stroke="{INK}" stroke-width="1.6" stroke-linejoin="round" d="M-35-29h16l1 17h-18z"/><path fill="#fff" d="{star(-27, -20.5, 5)}"/>'
+        return limb('M-7-15l-6 9M7-15l6 10') + shoe(-15, -4, 1) + shoe(13, 0, 1) + limb('M21-40q8 5 11 13') + paper() + limb('M-20-40q-6 3-7 9') + bag + hand(-27, -31) + hand(33, -25)
     return limb('M-8-15l-7 8M8-15l7 6') + shoe(-15, -4, -1) + shoe(15, -5, 1) + limb('M21-42q9-7 9-22') + limb('M-22-42q-9-7-9-22') + paper('open') + hand(-31, -67) + hand(30, -67)
 
 
-def drive():
-    """In an open car, heading down and to the right."""
-    s = flat(-17, -8, 34, 17, '#22303b') + box(-17, -8, 34, 17, 9, GOLD, 3)
-    s += flat(-10, -5, 17, 11, INK, 12)
-    a, b = pr(-2, 1, 12)
-    s += f'<g transform="translate({n(a)} {n(b+17)}) scale(.74)">{paper()}</g>'
-    # The near side and the hood hide the bottom of the sheet.
-    s += poly([pr(-17, 9, 3), pr(17, 9, 3), pr(17, 9, 12), pr(-17, 9, 12)], GOLD) + poly([pr(-17, 5.5, 12), pr(17, 5.5, 12), pr(17, 9, 12), pr(-17, 9, 12)], light(GOLD))
-    s += poly([pr(7, -8, 12), pr(17, -8, 12), pr(17, 9, 12), pr(7, 9, 12)], light(GOLD))
-    s += poly([pr(17, -8, 3), pr(17, 9, 3), pr(17, 9, 12), pr(17, -8, 12)], shade(GOLD))
-    s += poly([pr(17, -6, 7), pr(17, -3, 7), pr(17, -3, 10), pr(17, -6, 10)], GLASS) + poly([pr(17, 4, 7), pr(17, 7, 7), pr(17, 7, 10), pr(17, 4, 10)], GLASS)
-    for q in (-10, 10):
-        x, y = pr(q, 9.2, 4)
-        s += f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="4" ry="5" transform="rotate(-20 {n(x)} {n(y)})" fill="{INK}"/><ellipse cx="{n(x)}" cy="{n(y)}" rx="1.5" ry="2" fill="#d5dce0"/>'
-    return s
+# --- Neighbors: about 36 tall, feet at 0. Everyone, and no party colors. -----
+def head(x, y, skin, hair, style='short'):
+    back = {'bun': f'<circle cx="{x}" cy="{y-6.5}" r="2.6" fill="{hair}"/>', 'afro': f'<circle cx="{x}" cy="{y-1.6}" r="6.6" fill="{hair}"/>',
+            'long': f'<path fill="{hair}" d="M{x-5} {y-1}a5 5 0 0 1 10 0v8h-10z"/>', 'scarf': f'<path fill="{hair}" d="M{x-5.4} {y}a5.4 5.6 0 0 1 10.8 0l1 8h-12.800z"/>'.replace('.800', '.8')}.get(style, '')
+    s = back + f'<circle cx="{x}" cy="{y}" r="4.3" fill="{skin}"/>'
+    if style == 'scarf':
+        return s + f'<path fill="none" stroke="{hair}" stroke-width="2" d="M{x-4} {y+2}a4.400 4.400 0 1 1 8 0"/>'.replace('.400', '.4')
+    return s + f'<path fill="{hair}" d="M{x-4.4} {y}a4.4 4.4 0 0 1 8.8 0q-4-2.500-8.800 0z"/>'.replace('.500', '.5').replace('.800', '.8')
+
+
+def body(x, top, c, legs=INK, h=12, w=10):
+    """Legs, then a rounded top that starts at the shoulders."""
+    return f'<path stroke="{legs}" stroke-width="3.2" stroke-linecap="round" d="M{x-2.2} {top+h-1}V-1.500M{x+2.2} {top+h-1}V-1.500"/><rect x="{x-w/2}" y="{top}" width="{w}" height="{h}" rx="4" fill="{c}"/>'.replace('.500', '.5')
+
+
+def arm(d, c): return f'<path fill="none" stroke="{c}" stroke-width="2.6" stroke-linecap="round" d="{d}"/>'
+
+
+DEEP, BROWN, TAN, FAIR = '#6b4430', '#a06a45', '#cf9a6b', '#f0c9a4'
+PEOPLE = [
+    lambda: body(0, -25, CORAL) + arm('M4-22q5-3 5-10', BROWN) + head(0, -30, BROWN, '#2b2320', 'bun'),
+    lambda: body(0, -26, GOLD, '#5b6875', 13) + arm('M-4-22l-3 8M4-22l3 8', FAIR) + head(0, -31, FAIR, '#8a4b2a'),
+    lambda: body(0, -25, TEAL, '#46535f', 16, 11) + head(0, -29.5, TAN, PLUM, 'scarf'),
+    lambda: '<circle cx="-2" cy="-7" r="6.5" fill="none" stroke="#1e2a36" stroke-width="2"/><circle cx="7" cy="-2.500" r="2" fill="#1e2a36"/>'.replace('.500', '.5') + arm('M-1-10h7l3 8', '#46535f') + f'<rect x="-6" y="-22" width="9.500" height="13" rx="4" fill="{PLUM}"/>'.replace('.500', '.5') + arm('M1-18l5 5', DEEP) + head(-1, -26.5, DEEP, '#1c1613'),
+    lambda: body(0, -24, GREEN, '#73808c') + arm('M4-20l5 5', FAIR) + '<path stroke="#8a7a66" stroke-width="1.8" stroke-linecap="round" d="M9-15V-1"/>' + head(0, -29, FAIR, '#dfe3e6'),
+    lambda: body(-5, -26, TEAL, h=13) + head(-5, -31, TAN, '#3a2a20', 'long') + f'<g transform="translate(7 0)">{body(0, -15, GOLD, h=8, w=8)}{head(0, -19, TAN, "#3a2a20")}</g>' + arm('M-1-22l5 9', TAN),
+    lambda: f'<rect x="-8" y="-24" width="6" height="10" rx="2.500" fill="{GOLD}"/>'.replace('.500', '.5') + body(0, -25, PLUM, '#46535f') + arm('M4-22q5-3 5-9', DEEP) + head(0, -30.5, DEEP, '#1c1613', 'afro'),
+    lambda: body(-5, -26, STONE, TEAL, 13) + arm('M-1-22l6 9', FAIR) + head(-5, -31, FAIR, '#c98b3f', 'long') + '<path fill="#b07a4a" d="M4-8h7l2-4 3 1-1 4v7h-2v-4H7v4H5z"/>',
+]
+
+
+def person(i, x=0, y=0, k=1.0): return f'<g transform="translate({n(x)} {n(y)}) scale({k})"><ellipse cy="-.5" rx="9" ry="3" fill="{INK}" opacity=".16"/>{PEOPLE[i % len(PEOPLE)]()}</g>'
 
 
 # --- One building per stop, on a footprint from -31 to 31 -------------------
@@ -192,6 +212,11 @@ def nc_senate(): return box(-31, -31, 62, 62, 34, STONE, 0, PLUM) + box(-33, -33
 def state_questions(): return box(-31, -31, 62, 62, 10, STONE) + box(-24, -24, 22, 48, 54, GREEN, 10, GLASS) + box(2, -24, 22, 48, 54, GOLD, 10, GLASS) + sign(0, 0, 64, INK, 'ask')
 def us_house(): return box(-35, -31, 70, 62, 7, STONE) + box(-31, -27, 62, 54, 28, STONE, 7, CORAL) + box(-16, -16, 32, 32, 10, STONE, 35) + dome(0, 0, 17, CORAL, 47, 12)
 def us_senate(): return box(-35, -31, 70, 62, 7, STONE) + box(-31, -27, 62, 54, 28, STONE, 7, TEAL) + box(-16, -16, 32, 32, 10, STONE, 35) + dome(0, 0, 17, TEAL, 47, 12) + flag(-25, 20, 35, 30) + flag(25, -20, 35, 30)
+def front_door():
+    """The voter's own home: where the road starts."""
+    s = flat(-33, -33, 66, 66, '#cfe6cd') + box(-27, -25, 50, 42, 26, STONE, 0, CORAL)
+    s += poly([pr(-6, 17, 0), pr(6, 17, 0), pr(6, 17, 20), pr(-6, 17, 20)], TEAL) + poly([pr(-7, 17, 0), pr(7, 17, 0), pr(7, 33, 0), pr(-7, 33, 0)], '#e9eef0')
+    return s + gable(-30, -28, 56, 48, 26, CORAL, STONE, 26) + tree(-26, 27, .9) + tree(28, 24, 1.1)
 def polls(): return box(-35, -35, 70, 70, 6, STONE) + box(-30, -30, 60, 60, 34, GOLD, 6, GLASS) + gable(-34, -34, 68, 68, 30, TEAL, GOLD, 40) + sign(28, 30, 8, TEAL, 'check')
 
 
@@ -199,7 +224,7 @@ STOPS = {
     'city-bonds': city_bonds, 'commission': commission, 'commission-district': commission_district, 'sheriff': sheriff,
     'soil-water': soil_water, 'clerk': clerk, 'district-attorney': district_attorney, 'district-court': district_court,
     'superior-court': superior_court, 'appeals-court': appeals_court, 'supreme-court': supreme_court, 'nc-house': nc_house,
-    'nc-senate': nc_senate, 'state-questions': state_questions, 'us-house': us_house, 'us-senate': us_senate, 'polls': polls,
+    'nc-senate': nc_senate, 'state-questions': state_questions, 'us-house': us_house, 'us-senate': us_senate, 'polls': polls, 'front-door': front_door,
 }
 
 
@@ -288,19 +313,22 @@ def front():
     c = 136
     grid = [(i, j) for i in range(-4, 5) for j in range(-5, 5)]
     g = ''.join(flat(i * c + 11, j * c + 11, c - 22, c - 22, BLOCK) for i, j in grid)
-    start, corner, here, end = pr(-c, -4 * c), pr(-c, c), pr(-.25 * c, c), pr(.55 * c, c)
-    g += line([start, corner, end], '#33424f', 15)
-    g += line([here, end], '#ffffff', 4.5, 'stroke-dasharray=".1 11"') + line([start, corner, here], GOLD, 4.5)
+    start, here, end = pr(-.5 * c, c), pr(0, c), pr(.55 * c, c)
+    g += line([start, end], '#33424f', 15)
+    g += line([here, end], '#ffffff', 4.5, 'stroke-dasharray=".1 11"') + line([start, here], GOLD, 4.5)
     put = {(-1, -1): sheriff(), (0, -1): us_house(), (-2, 0): city_bonds(), (-2, 1): district_court(), (0, 0): polls(),
-           (-1, 1): nc_house(), (1, -1): district_attorney(), (1, 0): commission(), (-1, 0): soil_water(), (0, 1): tree(-34, 22, 1.2)}
+           (-1, 1): nc_house(), (1, -1): district_attorney(), (1, 0): commission(), (-1, 0): front_door(), (0, 1): tree(-34, 22, 1.2)}
     rnd = random.Random(8)
     for i, j in sorted(grid, key=lambda q: q[0] + q[1]):
         x, y = pr((i + .5) * c, (j + .5) * c)
         k = 1.35 if (i, j) == (0, 0) else .95
         body = f'<g transform="scale({k})">{put[(i, j)]}</g>' if (i, j) in put else tree(-16, 0, 1.2) + tree(12, 12) if rnd.random() > .6 else box(-40, -40, 80, 80, rnd.choice([10, 14, 20]), PALE)
         g += f'<g transform="translate({n(x)} {n(y)})">{body}</g>'
-    a, b = pr(.42 * c, 1.34 * c)
-    g += f'<ellipse cx="{n(a)}" cy="{n(b)}" rx="26" ry="9" fill="{INK}" opacity=".14"/><g transform="translate({n(a)} {n(b)}) scale(1.2)">{guide("wave")}</g>'
+    # The line at the polls, and neighbors on their way.
+    for k, (u, v) in enumerate([(1.0, .99), (.96, 1.16), (.99, 1.34), (.9, 1.5), (1.4, .98), (1.72, .97), (-.28, 1.3), (-.62, 1.22)]):
+        g += person(k, *pr(u * c, v * c), 1.15)
+    a, b = pr(.36 * c, 1.36 * c)
+    g += f'<ellipse cx="{n(a)}" cy="{n(b)}" rx="26" ry="9" fill="{INK}" opacity=".14"/><g transform="translate({n(a)} {n(b)})">{guide("wave")}</g>'
     return s + f'<g transform="translate(200 140)">{g}</g>'
 
 
@@ -316,7 +344,9 @@ if __name__ == '__main__':
     (OUT / 'streets.svg').write_text(svg(0, 0, 390, 726, streets()))
     (OUT / 'front.svg').write_text(svg(0, 0, 390, 340, front(), 2))
     (OUT.parent.parent.parent / 'public' / 'favicon.svg').write_text(svg(0, 0, 512, 512, icon()))
-    (OUT / 'guide-car.svg').write_text(svg(-32, -58, 64, 76, drive(), 2))
-    (OUT / 'guide-cheer.svg').write_text(svg(-40, -80, 80, 84, guide('cheer'), 3))
+    for pose in ('walk', 'cheer'):
+        (OUT / f'guide-{pose}.svg').write_text(svg(-40, -80, 80, 84, guide(pose), 3))
+    for i in range(len(PEOPLE)):
+        (OUT / f'neighbor-{i + 1}.svg').write_text(svg(-18, -40, 36, 44, person(i), 4))
     for name, (tint, lots) in SCENES.items():
         (OUT / f'issue-{name}.svg').write_text(svg(0, 0, 360, 290, scene(tint, lots), 2))

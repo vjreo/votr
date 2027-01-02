@@ -1,12 +1,23 @@
 import type { ReactNode, RefObject } from 'react';
 import type { Region, Stop, StopState } from '../data/stops';
-import { carSpot, layoutMap, MAP_WIDTH, roadLegs } from '../utils/mapLayout';
+import { guideSpot, layoutMap, MAP_WIDTH, neighborSpots, roadLegs } from '../utils/mapLayout';
 import { t, type StringKey } from '../i18n';
 import streets from '../assets/city/streets.svg';
-import guide from '../assets/city/guide-car.svg';
+import { neighbor } from '../utils/neighbors';
+import guide from '../assets/city/guide-walk.svg';
+import home from '../assets/city/front-door.svg';
 import polls from '../assets/city/polls.svg';
 import './BallotMap.css';
 
+/** Each region's own soft color. Never red or blue. */
+const WASH: Record<Region | 'home', string> = {
+  home: '#ffe7bd',
+  city: '#ffe7bd',
+  county: '#fbdccf',
+  courts: '#e0d8f3',
+  state: '#c8ece5',
+  nation: '#d3ecce',
+};
 export const REGION_NAME: Record<Region, StringKey> = {
   city: 'regionCity',
   county: 'regionCounty',
@@ -47,7 +58,17 @@ export default function BallotMap({ stops, titleRef, subtitle, onOpen, onList, o
   const open = new Set(stops.filter((s) => s.state === 'open').map((s) => s.id));
   const driven = (to: string) => (to === 'polls' ? !next : !open.has(to));
   const nextPlace = next && place.get(next.id)!;
-  const spot = carSpot(nextPlace ? { x: nextPlace.cx, y: nextPlace.cy } : layout.polls);
+  // Nothing visited yet: just outside the front door.
+  const spot = guideSpot(!visited ? layout.corners[1] : nextPlace ? { x: nextPlace.cx, y: nextPlace.cy } : layout.polls);
+  const regionOf = new Map(stops.map((s) => [s.id, s.region]));
+  // Color starts at the front door and spreads to each stop the voter shows up at.
+  const wash = layout.corners
+    .map((c, i) => {
+      const awake = i === 0 || (c.stop === 'polls' ? !next : c.stop !== null && !open.has(c.stop));
+      const color = !awake ? '#fff' : WASH[(c.stop && regionOf.get(c.stop)) || 'home'];
+      return `${color} ${((c.y - 40) / layout.height) * 100}%`;
+    })
+    .join(', ');
   const anyIssue = stops.some((s) => s.touches.length > 0);
 
   return (
@@ -82,13 +103,16 @@ export default function BallotMap({ stops, titleRef, subtitle, onOpen, onList, o
       </header>
 
       <main id="map-main" className="map__land" style={{ ['--h' as string]: layout.height, backgroundImage: `url("${streets}")` }}>
-        {layout.regions.map((r) => (
-          <div key={r.id} className={`map__tint map__tint--${r.id}`} aria-hidden="true" style={{ ['--y' as string]: r.y - 121, ['--rh' as string]: r.height }} />
-        ))}
+        <div className="map__wash" aria-hidden="true" style={{ backgroundImage: `linear-gradient(${wash})` }} />
         <svg className="map__road" viewBox={`0 0 ${MAP_WIDTH} ${layout.height}`} aria-hidden="true">
           <path className="map__street" d={legs.map((l) => l.d).join('')} />
           {legs.map((l) => <path key={l.d} d={l.d} className={driven(l.to) ? 'map__leg map__leg--driven' : 'map__leg map__leg--ahead'} />)}
         </svg>
+
+        <div className="map__home" style={{ ['--x' as string]: layout.home.x, ['--y' as string]: layout.home.y }}>
+          <img src={home} alt="" />
+          <p className="stop__tag"><span className="stop__name">{t('frontDoor')}</span>{' '}<span className="stop__state">{t('startsHere')}</span></p>
+        </div>
 
         {layout.regions.map((r) => {
           const here = stops.filter((s) => s.region === r.id);
@@ -135,6 +159,9 @@ export default function BallotMap({ stops, titleRef, subtitle, onOpen, onList, o
           );
         })}
 
+        {layout.stops.map((p, n) => !open.has(p.id) && <Neighbors key={p.id} at={{ x: p.cx, y: p.cy }} from={n * 3} count={3} />)}
+        {!next && <Neighbors at={layout.polls} from={2} count={6} />}
+
         <div className="map__guide" aria-hidden="true" style={{ ['--x' as string]: spot.x, ['--y' as string]: spot.y }}>
           <img src={guide} alt="" className={spot.flip ? 'is-flipped' : undefined} />
           <span>{t('youAreHere')}</span>
@@ -145,6 +172,17 @@ export default function BallotMap({ stops, titleRef, subtitle, onOpen, onList, o
         </button>
       </main>
     </div>
+  );
+}
+
+/** People come out once the voter has been by. Decoration: the labels carry the progress. */
+function Neighbors({ at, from, count }: { at: { x: number; y: number }; from: number; count: number }) {
+  return (
+    <>
+      {neighborSpots(at, count).map((s, i) => (
+        <img key={i} className="map__neighbor" src={neighbor(from + i)} alt="" style={{ ['--x' as string]: s.x, ['--y' as string]: s.y }} />
+      ))}
+    </>
   );
 }
 

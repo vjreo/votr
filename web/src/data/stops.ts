@@ -42,6 +42,8 @@ export interface StopDef {
   id: string;
   region: Region;
   name: string;
+  /** The voter's part, in one line: "You hire this person to…" or "You decide whether…". */
+  hire: string;
   /** What the badge says. */
   badge: string;
   /** Its building on the map. */
@@ -54,6 +56,7 @@ export interface StopDef {
 const STOPS_EN: StopDef[] = [
   {
     id: 'city-bonds', region: 'city', name: 'City bonds', badge: 'Read the fine print', art: bonds,
+    hire: 'You decide whether the city borrows money for these projects.',
     quiz: {
       question: 'If a bond question passes, what can the city do?',
       answers: [
@@ -65,6 +68,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'commission', region: 'county', name: 'County Commission', badge: 'Follow the money', art: commission, officeId: 'meck-commission-atlarge',
+    hire: 'You hire these people to set the county property tax rate and the county budget.',
     quiz: {
       question: 'Which of these does the County Commission set?',
       answers: [
@@ -76,6 +80,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'commission-district', region: 'county', name: 'Commission district', badge: 'Find your district', art: commissionDistrict, officeId: 'meck-commission-district',
+    hire: 'You hire this person to represent your district when the county votes on taxes and the budget.',
     quiz: {
       question: 'Who adopts the county budget?',
       answers: [
@@ -87,6 +92,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'sheriff', region: 'county', name: 'Sheriff', badge: 'Keeper of the keys', art: sheriff, officeId: 'meck-sheriff',
+    hire: 'You hire this person to run the county jail and keep the courthouse secure.',
     quiz: {
       question: 'Which of these does the Sheriff run?',
       answers: [
@@ -98,6 +104,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'soil-water', region: 'county', name: 'Soil and Water', badge: 'Know your creeks', art: soil, officeId: 'meck-soil-water',
+    hire: 'You hire these people to protect the county’s soil and water.',
     quiz: {
       question: 'What lands on this board’s desk?',
       answers: [
@@ -109,6 +116,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'clerk', region: 'courts', name: 'Clerk of Superior Court', badge: 'File it under known', art: clerk, officeId: 'meck-clerk',
+    hire: 'You hire this person to keep the court’s records and handle wills and guardianships.',
     quiz: {
       question: 'Who handles it when a will goes through court?',
       answers: [
@@ -120,6 +128,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'district-attorney', region: 'courts', name: 'District Attorney', badge: 'Case by case', art: da, officeId: 'meck-da',
+    hire: 'You hire this person to decide which criminal cases go to court, and to prosecute them.',
     quiz: {
       question: 'What does the District Attorney decide?',
       answers: [
@@ -131,6 +140,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'district-court', region: 'courts', name: 'District Court judges', badge: 'Everyday court', art: district, officeId: 'nc-district-court',
+    hire: 'You hire these people to decide everyday cases, like traffic tickets and child custody.',
     quiz: {
       question: 'Which of these happens in District Court?',
       answers: [
@@ -142,6 +152,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'superior-court', region: 'courts', name: 'Superior Court judge', badge: 'All rise', art: superior, officeId: 'nc-superior',
+    hire: 'You hire this person to run felony trials and larger civil cases.',
     quiz: {
       question: 'Which case would be tried here?',
       answers: [
@@ -153,6 +164,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'appeals-court', region: 'courts', name: 'Court of Appeals', badge: 'Check the homework', art: appeals, officeId: 'nc-appeals',
+    hire: 'You hire these people to check whether trial courts applied the law correctly.',
     quiz: {
       question: 'What does this court do with a case?',
       answers: [
@@ -164,6 +176,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'supreme-court', region: 'courts', name: 'NC Supreme Court', badge: 'The last word', art: supreme, officeId: 'nc-supreme',
+    hire: 'You hire this person to help settle what North Carolina law means.',
     quiz: {
       question: 'Who can overrule this court on what state law means?',
       answers: [
@@ -175,6 +188,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'nc-house', region: 'state', name: 'NC House', badge: 'Our house', art: ncHouse, officeId: 'nc-house',
+    hire: 'You hire this person to write state laws and the state budget.',
     quiz: {
       question: 'Which of these does the NC House vote on?',
       answers: [
@@ -186,6 +200,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'nc-senate', region: 'state', name: 'NC Senate', badge: 'One in fifty', art: ncSenate, officeId: 'nc-senate',
+    hire: 'You hire this person to write state laws and the state budget.',
     quiz: {
       question: 'Who passes the state budget?',
       answers: [
@@ -197,6 +212,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'state-questions', region: 'state', name: 'State questions', badge: 'For or against', art: questions,
+    hire: 'You decide whether these changes go into the state constitution.',
     quiz: {
       question: 'What would these questions change?',
       answers: [
@@ -208,6 +224,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'us-house', region: 'nation', name: 'U.S. House', badge: 'Your seat in D.C.', art: usHouse, officeId: 'us-house',
+    hire: 'You hire this person to write federal laws and vote on the federal budget.',
     quiz: {
       question: 'How often is this seat up for election?',
       answers: [
@@ -219,6 +236,7 @@ const STOPS_EN: StopDef[] = [
   },
   {
     id: 'us-senate', region: 'nation', name: 'U.S. Senate', badge: 'Two per state', art: usSenate, officeId: 'us-senate',
+    hire: 'You hire this person to write federal laws and vote on judges and treaties.',
     quiz: {
       question: 'Which of these does only the Senate do?',
       answers: [
