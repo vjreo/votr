@@ -24,6 +24,7 @@ export interface ChangelogEntry {
 
 /** Voter-facing changes, newest first. Add a line with every release that changes content or behavior. */
 export const CHANGELOG: ChangelogEntry[] = [
+  { date: '2027-01-02', text: 'Swiping the issue cards is smoother, and a quick flick now counts.' },
   { date: '2027-01-01', text: 'Your ballot is now a road map. Each office is a stop with a quick question, and the road ends at the polls. The full list is still one tap away.' },
   { date: '2027-01-01', text: 'New look: a clean city seen from above, on every screen. Buildings fill with color as you visit each stop, and your neighbors come outside. The ballot information did not change.' },
   { date: '2026-12-23', text: 'Added the 29 Mecklenburg races that were missing: 13 judge seats, 9 NC House districts, 5 county commission districts, clerk of court, and soil and water supervisor.' },
