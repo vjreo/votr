@@ -1,7 +1,7 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MECKLENBURG_2026, US_HOUSE_NC14, US_SENATE, type Candidate } from '../data/ballot';
 import { charlotteLocation, huntersvilleLocation } from '../test/fixtures';
 import YourBallot, { groupCandidates } from './YourBallot';
@@ -12,6 +12,12 @@ const noop = {
   onMeasurePick: vi.fn(),
   onClearAll: vi.fn(),
 };
+
+// These cover the plain list. The map has its own tests in BallotMap.test.tsx.
+beforeEach(() => {
+  window.history.replaceState(null, '', '/#/list');
+  window.dispatchEvent(new PopStateEvent('popstate'));
+});
 
 function renderBallot(
   overrides: Partial<ComponentProps<typeof YourBallot>> = {}

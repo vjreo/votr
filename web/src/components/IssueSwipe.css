@@ -19,8 +19,9 @@
 }
 
 .issues__wordmark {
-  font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1;
   color: var(--color-heading);
 }
@@ -38,8 +39,7 @@
 
 .issues__title {
   margin: var(--space-3) 0 0;
-  font-size: clamp(1.9rem, 9vw, 2.3rem);
-  line-height: 1;
+  font-size: clamp(1.6rem, 7.4vw, 1.9rem);
 }
 
 .issues__lede {
@@ -57,10 +57,10 @@
 .issues__card-back {
   position: absolute;
   inset: 0;
-  background: var(--color-gold);
-  border: 2.5px solid var(--color-outline);
-  border-radius: var(--radius-lg);
-  transform: rotate(2.6deg);
+  background: var(--color-surface);
+  border: var(--outline);
+  border-radius: var(--radius-2xl);
+  transform: translateY(8px) scale(0.95);
 }
 
 .issues__card {
@@ -70,9 +70,10 @@
   /* Grows with the voter's text size instead of spilling over the buttons. */
   gap: var(--space-2);
   background: var(--color-surface);
-  border: 2.5px solid var(--color-outline);
-  border-radius: var(--radius-lg);
-  padding: 9px 9px var(--space-3);
+  border: var(--outline);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-md);
+  padding: 8px 8px var(--space-4);
   display: flex;
   flex-direction: column;
   touch-action: pan-y;
@@ -81,13 +82,13 @@
   transition: transform var(--transition-fast);
 }
 
-/* The poster gives way on short screens so the buttons stay in view. */
+/* The picture gives way on short screens so the buttons stay in view. */
 .issues__art {
   display: block;
   width: 100%;
   height: clamp(150px, 29vh, 258px);
   object-fit: cover;
-  border-radius: 3px;
+  border-radius: 11px;
   pointer-events: none;
 }
 
@@ -99,10 +100,8 @@
 
 .issues__name {
   margin: 0;
-  font-size: clamp(1.9rem, 9vw, 2.3rem);
+  font-size: 1.5rem;
   overflow-wrap: anywhere;
-  color: var(--color-brand);
-  line-height: 1;
 }
 
 .issues__kicker,
@@ -119,9 +118,9 @@
 }
 
 .issues__hint {
-  font-family: var(--font-hand);
-  font-size: 1.35rem;
-  line-height: 1.2;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent);
 }
 
 .issues__actions {
@@ -133,13 +132,11 @@
 .issues__btn {
   flex: 1;
   min-height: 56px;
-  border: 2.5px solid var(--color-outline);
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-press);
-  font-family: var(--font-display);
-  font-size: 1.3125rem;
-  word-spacing: 0.1em;
-  line-height: 1.1;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.2;
   padding: var(--space-2) var(--space-4);
 }
 
@@ -149,15 +146,9 @@
 }
 
 .issues__btn--keep {
+  border-color: transparent;
   background: var(--color-brand);
   color: var(--color-text-inverse);
-}
-
-.issues__btn--go {
-  background: var(--color-gold);
-  color: var(--color-text-primary);
-  width: 100%;
-  flex: none;
 }
 
 .issues__skip-all,
@@ -168,36 +159,6 @@
   font-size: var(--text-sm);
   color: var(--color-text-primary);
   text-decoration: underline;
-}
-
-.issues__summary {
-  --color-focus: var(--color-text-inverse);
-  margin-top: var(--space-8);
-  background: var(--color-panel);
-  border: var(--outline);
-  color: var(--color-text-inverse);
-  border-radius: var(--radius-2xl);
-  padding: var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.issues__summary-title {
-  margin: 0;
-  color: inherit;
-  font-size: 2.3rem;
-  line-height: 1.05;
-}
-
-.issues__summary-list {
-  margin: 0;
-  line-height: 1.5;
-}
-
-.issues__summary .issues__restart {
-  color: var(--color-text-inverse);
-  margin-top: 0;
 }
 
 .issues__privacy {

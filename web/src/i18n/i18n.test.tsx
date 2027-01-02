@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { detectLang, t } from './index';
-import { en, es, ISSUES_ES, MEASURE_SHORT_NAMES_ES, DEADLINES_ES } from './strings';
+import { en, es, ISSUES_ES, MEASURE_SHORT_NAMES_ES, DEADLINES_ES, STOPS_ES } from './strings';
+import { STOPS } from '../data/stops';
 import { ISSUES } from '../data/issues';
 import { DEADLINES, allMeasureIds } from '../data/ballot';
 
@@ -34,6 +35,7 @@ describe('language', () => {
   it('has Spanish for every issue card, measure short name, and deadline', () => {
     for (const issue of ISSUES) expect(ISSUES_ES[issue.id], issue.id).toBeTruthy();
     for (const id of allMeasureIds()) expect(MEASURE_SHORT_NAMES_ES[id], id).toBeTruthy();
+    for (const stop of STOPS) expect(STOPS_ES[stop.id], stop.id).toBeTruthy();
     for (const d of DEADLINES) expect(DEADLINES_ES[d.name], d.name).toBeTruthy();
   });
 });

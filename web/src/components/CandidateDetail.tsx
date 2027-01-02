@@ -235,8 +235,6 @@ export default function CandidateDetail({ candidate, pick, location, onBack, onP
           height: 88px;
           margin: 0 auto var(--space-5);
           background: var(--color-panel);
-          border: 2.5px solid var(--color-outline);
-          font-family: var(--font-display);
           border-radius: 50%;
           display: flex;
           align-items: center;

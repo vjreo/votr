@@ -38,8 +38,13 @@ import './YourBallot.css';
 import { LANG, setLang, t } from '../i18n';
 import { deadlineName, electionName } from '../i18n/content';
 import { CHANGELOG, correctionUrl, formatChangelogDate } from '../data/trust';
-import { go, routeParts, up, useRoute } from '../utils/route';
+import { go, LIST_SCREEN, routeParts, up, useRoute } from '../utils/route';
 import MissingContests from './MissingContests';
+import { groupIntoStops, issuesAtStop, stopIdFor, stopState, type Visit } from '../data/stops';
+import BallotMap, { mapStopId, REGION_NAME, type MapStop } from './BallotMap';
+import StopScreen, { StopEarned } from './StopScreen';
+import FinishScreen from './FinishScreen';
+import { countyName } from '../utils/place';
 import { COUNTING_ON } from '../pwa/pageCount';
 
 interface Props {
@@ -48,6 +53,9 @@ interface Props {
   measurePicks: MeasurePick[];
   /** Issue ids the voter kept; [] if they skipped. */
   issues?: string[];
+  /** Map stops the voter finished on this ballot. */
+  visits?: Record<string, Visit>;
+  onVisit?: (stopId: string, visit: Visit) => void;
   onEditIssues?: () => void;
   onChangeAddress: () => void;
   onCandidatePick: (candidateId: string, leaning: CandidatePick['leaning'] | null) => void;
@@ -106,6 +114,8 @@ export default function YourBallot({
   candidatePicks,
   measurePicks,
   issues = [],
+  visits = {},
+  onVisit,
   onEditIssues,
   onChangeAddress,
   onCandidatePick,
@@ -113,7 +123,7 @@ export default function YourBallot({
   onClearAll,
   takeFocus = false,
 }: Props) {
-  const { screen, queued } = useRoute();
+  const { screen, queued, from } = useRoute();
   const returnFocusId = useRef<string | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const focusedScreen = useRef<string | null>(null);
@@ -126,10 +136,11 @@ export default function YourBallot({
     const first = focusedScreen.current === null;
     if (focusedScreen.current === screen) return;
     focusedScreen.current = screen;
-    // The list. Every other screen focuses its own heading.
+    // The map, a stop, and the list. Every other screen focuses its own heading.
     if (!titleRef.current) return;
     const id = returnFocusId.current;
-    if (!id) {
+    // The button to return to may be on a screen further back.
+    if (!id || !document.getElementById(id)) {
       if (!first || takeFocus) titleRef.current.focus({ preventScroll: true });
       return;
     }
@@ -158,7 +169,7 @@ export default function YourBallot({
 
   const getCandidatePick = (id: string) => candidatePicks.find(p => p.candidateId === id);
   const getMeasurePick = (id: string) => measurePicks.find(p => p.measureId === id);
-  const hasAnyPicks = candidatePicks.length > 0 || measurePicks.length > 0;
+  const hasAnyPicks = candidatePicks.length > 0 || measurePicks.length > 0 || Object.keys(visits).length > 0;
 
   const statusOf = (contest: { candidates: Candidate[] }) =>
     contestStatus(contest.candidates.map((c) => c.id), candidatePicks);
@@ -233,23 +244,54 @@ export default function YourBallot({
   const sortedKeys = sortedByIssue.map((item) =>
     item.kind === 'office' ? raceKey(item.key) : measureKey(item.key)
   );
-  // Which screen the URL names. A race that is not on this ballot falls back to the list.
-  const [area, slug, ...rest] = routeParts(screen);
+
+  // The same races and questions as stops on the map.
+  const stops: MapStop[] = groupIntoStops(items, (i) =>
+    stopIdFor(i.contest ? { office: i.contest.office } : { measureType: i.measure!.type }),
+  ).map((stop) => ({
+    ...stop,
+    state: stopState(visits[stop.id], stop.items.filter((i) => i.status === 'saved').length, stop.items.length),
+    meta:
+      stop.items.length === 1
+        ? stop.items[0].meta
+        : t(stop.id === 'city-bonds' ? 'manyBonds' : stop.officeId ? 'manyRaces' : 'manyQuestions', { n: stop.items.length }),
+    touches: issuesAtStop(stop, stop.items.flatMap((i) => (i.measure ? [i.measure.id] : [])), issues),
+  }));
+  const itemsAt = (stop: MapStop) => stop.items as BallotItem[];
+
+  // Which screen the URL names. A race or stop that is not on this ballot falls back to the list or the map.
+  const parts = routeParts(screen);
+  const area = parts[0];
   const view: View = VIEWS.find((v) => v === area) ?? 'ballot';
-  const current = area === 'race' ? items.find((i) => rowId(i.key) === `row-${slug}`) : undefined;
-  const contest = current?.contest;
+  const stop = area === 'stop' ? stops.find((s) => s.id === parts[1]) : undefined;
+  const stopScreen = stop ? `#/stop/${stop.id}` : '';
+  const inStop = !!stop && parts[2] === 'race';
+  const slug = inStop ? parts[3] : area === 'race' ? parts[1] : undefined;
+  const current = slug ? (stop ? itemsAt(stop) : items).find((i) => rowId(i.key) === `row-${slug}`) : undefined;
+  // A stop with a single race shows its candidates right there.
+  const only = stop && !inStop && stop.items.length === 1 ? itemsAt(stop)[0].contest : undefined;
+  const contest = current?.contest ?? only;
+  const rest = parts.slice(inStop ? 4 : 2);
   const comparing = !!contest && rest[0] === 'compare' && canCompare(contest.candidates);
   const candidateId = rest[rest.length - 2] === 'candidate' ? rest[rest.length - 1] : null;
   const selectedCandidate = contest?.candidates.find((c) => c.id === candidateId);
 
-  const raceScreen = current ? itemScreen(current.key) : '';
+  const raceScreen = current ? itemScreen(current.key, stopScreen) : stopScreen;
   const candidateParent = comparing ? `${raceScreen}/compare` : raceScreen;
-  const openItem = (key: string, inQueue = false) => {
+  /** Where Back leads from a side screen: the list or the map, whichever opened it. */
+  const home = from === LIST_SCREEN ? LIST_SCREEN : '';
+  const openItem = (key: string, inQueue = false, within = '') => {
     returnFocusId.current = rowId(key);
-    go(itemScreen(key), { queued: inQueue });
+    go(itemScreen(key, within), { queued: inQueue });
   };
-  const openCandidate = (candidate: Candidate) =>
+  const openStop = (id: string, replace = false) => {
+    returnFocusId.current = mapStopId(id);
+    go(`#/stop/${id}`, { replace });
+  };
+  const openCandidate = (candidate: Candidate) => {
+    if (only) returnFocusId.current = `candidate-${candidate.id}`;
     go(`${candidateParent}/candidate/${encodeURIComponent(candidate.id)}`, { queued });
+  };
 
   if (selectedCandidate) {
     return (
@@ -277,7 +319,7 @@ export default function YourBallot({
   }
 
   if (view === 'results') {
-    return <ResultsView location={location} onBack={() => up('')} />;
+    return <ResultsView location={location} onBack={() => up(home)} />;
   }
 
   const nav = (
@@ -285,7 +327,9 @@ export default function YourBallot({
       view={view}
       onSelect={(next) => {
         returnFocusId.current = next === 'ballot' ? null : `nav-${next}`;
-        if (next === 'ballot') up('');
+        if (next === 'ballot') {
+          if (screen) up('');
+        }
         else if (next !== view) go(`#/${next}`);
       }}
     />
@@ -293,23 +337,23 @@ export default function YourBallot({
 
   if (current) {
     const inQueue = queued && sortedKeys.includes(current.key);
-    const order = inQueue ? sortedKeys : items.map((i) => i.key);
+    const order = inQueue ? sortedKeys : (stop ? itemsAt(stop) : items).map((i) => i.key);
     const at = order.indexOf(current.key);
     const nextKey = at >= 0 && at < order.length - 1 ? order[at + 1] : null;
     const prevKey = at > 0 ? order[at - 1] : null;
     const close = () => {
       returnFocusId.current = rowId(current.key);
-      up('');
+      up(stop ? stopScreen : LIST_SCREEN);
     };
-    const step = (key: string) => go(itemScreen(key), { replace: true, queued: inQueue });
+    const step = (key: string) => go(itemScreen(key, stopScreen), { replace: true, queued: inQueue });
     return (
       <div className="item with-nav">
         <header className="item__top">
           <button type="button" className="item__back" onClick={close}>
-            <ChevronLeftIcon /> {t('yourBallot')}
+            <ChevronLeftIcon /> {stop ? stop.name : t('yourBallot')}
           </button>
           <span className="item__count">
-            {inQueue ? t('yourIssues') : t('ballotWord')} · {t('itemCount', { n: at + 1, total: order.length })}
+            {inQueue ? `${t('yourIssues')} · ` : stop ? '' : `${t('ballotWord')} · `}{t('itemCount', { n: at + 1, total: order.length })}
           </span>
         </header>
         <main className="item__main" key={current.key}>
@@ -345,7 +389,7 @@ export default function YourBallot({
             </button>
           ) : (
             <button type="button" className="item__step item__step--next" onClick={close}>
-              {t('backToYourBallot')}
+              {stop ? t('backTo', { office: stop.name }) : t('backToYourBallot')}
             </button>
           )}
         </div>
@@ -358,7 +402,7 @@ export default function YourBallot({
   if (view === 'dates') {
     return (
       <div className="with-nav">
-        <DatesView onBack={() => up('')} />
+        <DatesView onBack={() => up(home)} />
         {nav}
       </div>
     );
@@ -383,7 +427,7 @@ export default function YourBallot({
     return (
       <div className="with-nav">
         <SettingsView
-          onBack={() => up('')}
+          onBack={() => up(home)}
           onClearAll={onClearAll}
           hasAnyPicks={hasAnyPicks}
         />
@@ -397,9 +441,148 @@ export default function YourBallot({
     go('#/results');
   };
 
+  const visited = stops.filter((s) => s.state !== 'open').length;
+  const nextStop = stops.find((s) => s.state === 'open' && s !== stop);
+
+  if (stop && parts[2] === 'done' && stop.state !== 'open') {
+    return (
+      <StopEarned
+        key={stop.id}
+        stop={stop}
+        n={stops.indexOf(stop) + 1}
+        left={stops.length - visited}
+        headingRef={titleRef}
+        nextName={nextStop?.name ?? null}
+        onNext={() => (nextStop ? openStop(nextStop.id, true) : go('#/finish', { replace: true }))}
+        onMap={() => {
+          returnFocusId.current = mapStopId(nextStop?.id ?? 'polls');
+          up('');
+        }}
+      />
+    );
+  }
+
+  if (stop) {
+    return (
+      <div className="with-nav">
+        <StopScreen
+          key={stop.id}
+          stop={stop}
+          title={only?.office ?? stop.name}
+          titleLang={only && 'en'}
+          place={t(REGION_NAME[stop.region])}
+          headingRef={titleRef}
+          allDecided={itemsAt(stop).every((i) => i.status === 'saved')}
+          onBack={() => {
+            returnFocusId.current = mapStopId(stop.id);
+            up('');
+          }}
+          onFinish={(visit) => {
+            onVisit?.(stop.id, visit);
+            returnFocusId.current = null;
+            go(`${stopScreen}/done`, { replace: true });
+          }}
+          about={
+            stop.officeId ? (
+              <RaceContext office={itemsAt(stop)[0].contest!.office} location={location} />
+            ) : (
+              <p className="visit__intro">{t(stop.id === 'city-bonds' ? 'bondsIntro' : 'questionsIntro')}</p>
+            )
+          }
+        >
+          {only ? (
+            <>
+              <h2>{t('whosRunning')}</h2>
+              {canCompare(only.candidates) && (
+                <button type="button" className="ballot__compare" onClick={() => go(`${stopScreen}/compare`)}>
+                  {t('compareSideBySide')}
+                  <span className="visually-hidden">{t('compareFor', { office: only.office })}</span>
+                  <ChevronRightIcon />
+                </button>
+              )}
+              <p className="item__hint">{t('tapToMark')}</p>
+              <div className="visit__people">
+                <CandidateRows candidates={only.candidates} getPick={getCandidatePick} onOpen={openCandidate} />
+              </div>
+            </>
+          ) : (
+            <>
+              <h2>{t('atThisStop')}</h2>
+              <ItemRows items={itemsAt(stop)} onOpen={(key) => openItem(key, false, stopScreen)} />
+            </>
+          )}
+        </StopScreen>
+        {nav}
+      </div>
+    );
+  }
+
+  if (area === 'finish') {
+    return (
+      <div className="with-nav">
+        <FinishScreen
+          stops={stops}
+          countyName={countyName(location)}
+          headingRef={titleRef}
+          onBack={() => {
+            returnFocusId.current = mapStopId('polls');
+            up('');
+          }}
+          onOpen={(id) => openStop(id)}
+          onPlan={() => go('#/plan')}
+        />
+        {nav}
+      </div>
+    );
+  }
+
+  if (area !== 'list' && area !== 'race') {
+    return (
+      <div className="with-nav">
+        <BallotMap
+          stops={stops}
+          titleRef={titleRef}
+          subtitle={`${t('countyLabel', { county: countyName(location) })} · ${formatDate(ELECTION.date)}`}
+          onOpen={(id) => openStop(id)}
+          onList={() => {
+            returnFocusId.current = null;
+            go(LIST_SCREEN);
+          }}
+          onFinish={() => {
+            returnFocusId.current = mapStopId('polls');
+            go('#/finish');
+          }}
+        >
+          <button type="button" className="map__place" onClick={onChangeAddress}>
+            <MapPinIcon />
+            <span>{location.address}</span>
+            <span>{t('change')}</span>
+          </button>
+          {nextDeadline && (
+            <p className="map__note">
+              <strong>{deadlineName(nextDeadline.name)}</strong>{' '}
+              {formatShortDate(nextDeadline.date)} · {formatDaysLeft(getDaysUntil(nextDeadline.date))}
+            </p>
+          )}
+          {!nextDeadline && passedNote && (
+            <div className="map__note">
+              <p role="status">{passedNote}</p>
+              <button id="see-results" type="button" onClick={() => openResults('see-results')}>{t('seeResults')}</button>
+            </div>
+          )}
+          <MissingContests location={location} className="map__note" />
+        </BallotMap>
+        {nav}
+      </div>
+    );
+  }
+
   return (
     <div className="ballot with-nav">
       <header className="ballot__header">
+        <button type="button" className="ballot__to-map" onClick={() => up('')}>
+          <ChevronLeftIcon /> {t('backToMap')}
+        </button>
         <a href="#ballot-main" className="skip-link">{t('skipToBallot')}</a>
         <div className="ballot__header-top">
           <h1 ref={titleRef} tabIndex={-1} className="ballot__title">{t('yourBallot')}</h1>
@@ -560,30 +743,7 @@ export default function YourBallot({
               aria-labelledby={`${section.id}-title`}
             >
               <h3 id={`${section.id}-title`} className="ballot__section-title">{section.label}</h3>
-              <ul className="rows">
-                {rows.map((item) => (
-                  <li key={item.key}>
-                    <button
-                      type="button"
-                      id={rowId(item.key)}
-                      className="row"
-                      onClick={() => openItem(item.key)}
-                    >
-                      <span className={`row__dot row__dot--${item.status}`} aria-hidden="true">
-                        {item.status === 'saved' && <CheckIcon />}
-                      </span>
-                      <span className="row__text">
-                        <span className="row__name" lang={item.contest && 'en'}>{item.label}</span>
-                        <span className="row__meta">
-                          {item.meta}
-                          <span className="visually-hidden">, {STATUS_LABEL[item.status]}</span>
-                        </span>
-                      </span>
-                      <ChevronRightIcon />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <ItemRows items={rows} onOpen={(key) => openItem(key)} />
             </section>
           );
         })}
@@ -649,7 +809,71 @@ const measureKey = (id: string) => `measure:${id}`;
 const rowId = (key: string) =>
   `row-${key.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()}`;
 
-const itemScreen = (key: string) => `#/race/${rowId(key).slice(4)}`;
+/** A race opens on its own, or inside its map stop. */
+const itemScreen = (key: string, within = '') => `${within || '#'}/race/${rowId(key).slice(4)}`;
+
+function ItemRows({ items, onOpen }: { items: BallotItem[]; onOpen: (key: string) => void }) {
+  return (
+    <ul className="rows">
+      {items.map((item) => (
+        <li key={item.key}>
+          <button type="button" id={rowId(item.key)} className="row" onClick={() => onOpen(item.key)}>
+            <span className={`row__dot row__dot--${item.status}`} aria-hidden="true">
+              {item.status === 'saved' && <CheckIcon />}
+            </span>
+            <span className="row__text">
+              <span className="row__name" lang={item.contest && 'en'}>{item.label}</span>
+              <span className="row__meta">
+                {item.meta}
+                <span className="visually-hidden">, {STATUS_LABEL[item.status]}</span>
+              </span>
+            </span>
+            <ChevronRightIcon />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Everyone in a race, in the same layout and A–Z by last name. */
+function CandidateRows({
+  candidates,
+  getPick,
+  onOpen,
+}: {
+  candidates: Candidate[];
+  getPick: (id: string) => CandidatePick | undefined;
+  onOpen: (candidate: Candidate) => void;
+}) {
+  return (
+    <div className="ballot__candidates">
+      {candidates.map((candidate) => {
+        const pick = getPick(candidate.id);
+        return (
+          <button
+            key={candidate.id}
+            id={`candidate-${candidate.id}`}
+            className={`ballot__candidate ${pick ? 'ballot__candidate--picked' : ''}`}
+            onClick={() => onOpen(candidate)}
+          >
+            <div className="ballot__candidate-info">
+              <span className="ballot__candidate-name">{candidate.name}</span>
+              <span className="ballot__candidate-party" lang="en">{candidate.party}</span>
+              {pick && <span className="visually-hidden">{t('markedAs', { leaning: pick.leaning })}</span>}
+            </div>
+            {pick && (
+              <span className={`ballot__pick-badge ballot__pick-badge--${pick.leaning}`} aria-hidden="true">
+                {pick.leaning === 'likely' ? '✓' : pick.leaning === 'considering' ? '?' : '–'}
+              </span>
+            )}
+            <ChevronRightIcon aria-hidden="true" />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 /** One race on its own screen: what the office does, who is running, compare. */
 function RaceScreen({
@@ -690,31 +914,7 @@ function RaceScreen({
         )}
         <p className="item__hint">{t('tapToMark')}</p>
       </div>
-      <div className="ballot__candidates">
-        {contest.candidates.map((candidate) => {
-          const pick = getPick(candidate.id);
-          return (
-            <button
-              key={candidate.id}
-              id={`candidate-${candidate.id}`}
-              className={`ballot__candidate ${pick ? 'ballot__candidate--picked' : ''}`}
-              onClick={() => onOpenCandidate(candidate)}
-            >
-              <div className="ballot__candidate-info">
-                <span className="ballot__candidate-name">{candidate.name}</span>
-                <span className="ballot__candidate-party" lang="en">{candidate.party}</span>
-                {pick && <span className="visually-hidden">{t('markedAs', { leaning: pick.leaning })}</span>}
-              </div>
-              {pick && (
-                <span className={`ballot__pick-badge ballot__pick-badge--${pick.leaning}`} aria-hidden="true">
-                  {pick.leaning === 'likely' ? '✓' : pick.leaning === 'considering' ? '?' : '–'}
-                </span>
-              )}
-              <ChevronRightIcon aria-hidden="true" />
-            </button>
-          );
-        })}
-      </div>
+      <CandidateRows candidates={contest.candidates} getPick={getPick} onOpen={onOpenCandidate} />
     </article>
   );
 }
@@ -724,7 +924,7 @@ type View = (typeof VIEWS)[number];
 
 function BottomNav({ view, onSelect }: { view: View; onSelect: (view: View) => void }) {
   const items: { id: View; label: string; icon: JSX.Element }[] = [
-    { id: 'ballot', label: t('navBallot'), icon: <BallotIcon /> },
+    { id: 'ballot', label: t('navMap'), icon: <BallotIcon /> },
     { id: 'plan', label: t('navPlan'), icon: <PlanIcon /> },
     { id: 'dates', label: t('navDates'), icon: <CalendarIcon /> },
     { id: 'settings', label: t('navSettings'), icon: <SettingsIcon /> },

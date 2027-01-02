@@ -14,6 +14,9 @@ export interface Route {
   from?: string;
 }
 
+/** The plain list of races, one tap from the map. */
+export const LIST_SCREEN = '#/list';
+
 function read(): Route {
   const state = window.history.state as { votrQueued?: boolean; votrFrom?: string } | null;
   return { hash: window.location.hash, queued: !!state?.votrQueued, from: state?.votrFrom };
