@@ -5,6 +5,7 @@ import CityArt from './CityArt';
 import { drawMapImage, shareMapImage } from '../utils/mapImage';
 import { DEADLINES, ELECTION, electionPassedNote, formatDate, formatShortDate } from '../data/ballot';
 import { t } from '../i18n';
+import cheer from '../assets/city/guide-cheer.svg';
 import polls from '../assets/city/polls.svg';
 
 interface Props {
@@ -33,6 +34,7 @@ export default function FinishScreen({ stops, countyName, headingRef, onBack, on
       const blob = await drawMapImage(
         stops.map((s) => ({ id: s.id, src: s.art, pale: s.state === 'open' })),
         polls,
+        cheer,
         countyName,
         year,
       );

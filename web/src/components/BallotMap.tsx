@@ -3,7 +3,7 @@ import type { Region, Stop, StopState } from '../data/stops';
 import { carSpot, layoutMap, MAP_WIDTH, roadLegs } from '../utils/mapLayout';
 import { t, type StringKey } from '../i18n';
 import streets from '../assets/city/streets.svg';
-import car from '../assets/city/car.svg';
+import guide from '../assets/city/guide-car.svg';
 import polls from '../assets/city/polls.svg';
 import './BallotMap.css';
 
@@ -136,7 +136,7 @@ export default function BallotMap({ stops, titleRef, subtitle, onOpen, onList, o
         })}
 
         <div className="map__guide" aria-hidden="true" style={{ ['--x' as string]: spot.x, ['--y' as string]: spot.y }}>
-          <img src={car} alt="" className={spot.flip ? 'is-flipped' : undefined} />
+          <img src={guide} alt="" className={spot.flip ? 'is-flipped' : undefined} />
           <span>{t('youAreHere')}</span>
         </div>
         <button type="button" id="stop-polls" className="map__polls" style={{ ['--x' as string]: layout.polls.x, ['--y' as string]: layout.polls.y }} onClick={onFinish}>

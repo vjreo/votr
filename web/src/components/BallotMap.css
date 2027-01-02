@@ -267,7 +267,7 @@
 .map__guide {
   position: absolute;
   left: calc(var(--x) * var(--u));
-  top: calc((var(--y) - 30) * var(--u));
+  top: calc((var(--y) - 66) * var(--u));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -276,7 +276,7 @@
 }
 
 .map__guide span {
-  margin-top: 4px;
+  margin-top: 1px;
   padding: 2px 8px 3px;
   border-radius: 9px;
   background: var(--color-text-primary);
@@ -289,7 +289,7 @@
 }
 
 .map__guide img {
-  width: calc(58 * var(--u));
+  width: calc(74 * var(--u));
   height: auto;
   animation: guide-idle 0.8s ease-in-out infinite alternate;
 }
@@ -429,6 +429,8 @@
   height: clamp(220px, 46vh, 400px);
   animation: color-in 0.9s var(--ease-out);
 }
+.earned__art .earned__guide { position: absolute; left: -52px; bottom: 2%; width: auto; height: 42%; animation: hop 0.5s var(--ease-out) 2 alternate; }
+@keyframes hop { to { translate: 0 -12px; } }
 .earned__art .badge { position: absolute; right: -34px; bottom: 0; width: 128px; rotate: 6deg; filter: drop-shadow(0 4px 10px rgba(30, 42, 54, 0.2)); }
 @keyframes color-in {
   from { scale: 0.92; filter: grayscale(1) contrast(0.4) brightness(1.5); }

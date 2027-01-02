@@ -1,9 +1,10 @@
 import { layoutCity, LOT, SPRITE } from '../utils/mapLayout';
+import cheer from '../assets/city/guide-cheer.svg';
 import polls from '../assets/city/polls.svg';
 
 /** The voter's city: one building per stop, pale until visited, with the polls in front. */
 export default function CityArt({ stops, lit }: { stops: { id: string; art: string }[]; lit: (id: string) => boolean }) {
-  const { lots, width, height } = layoutCity(stops.map((s) => s.id));
+  const { lots, guide, width, height } = layoutCity(stops.map((s) => s.id));
   return (
     <svg className="city" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
       {lots.map((l) => (
@@ -20,6 +21,7 @@ export default function CityArt({ stops, lit }: { stops: { id: string; art: stri
           height={SPRITE.h}
         />
       ))}
+      <image href={cheer} {...guide} />
     </svg>
   );
 }

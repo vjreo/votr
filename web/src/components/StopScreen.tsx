@@ -3,6 +3,7 @@ import type { StopDef } from '../data/stops';
 import { t } from '../i18n';
 import Badge from './Badge';
 import { CheckMark } from './BallotMap';
+import cheer from '../assets/city/guide-cheer.svg';
 import streets from '../assets/city/streets.svg';
 
 interface Props {
@@ -100,6 +101,7 @@ export function StopEarned({
     <main className="earned" style={{ backgroundImage: `url("${streets}")` }}>
       <div className="earned__art">
         <img src={stop.art} alt="" />
+        <img className="earned__guide" src={cheer} alt="" />
         <Badge top={stop.badge} bottom={stop.name} art={stop.art} />
       </div>
       <div className="earned__card">

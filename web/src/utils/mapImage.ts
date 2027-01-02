@@ -24,8 +24,8 @@ function load(src: string): Promise<HTMLImageElement> {
   });
 }
 
-export async function drawMapImage(stops: ImageStop[], polls: string, title: string, year: string): Promise<Blob> {
-  const { lots, width, height } = layoutCity(stops.map((s) => s.id));
+export async function drawMapImage(stops: ImageStop[], polls: string, guideSrc: string, title: string, year: string): Promise<Blob> {
+  const { lots, guide, width, height } = layoutCity(stops.map((s) => s.id));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(EDGE * 2 + width * SCALE);
   canvas.height = Math.round(EDGE * 2 + BAR + height * SCALE);
@@ -59,6 +59,8 @@ export async function drawMapImage(stops: ImageStop[], polls: string, title: str
     ctx.globalAlpha = byId.get(l.id)?.pale ? 0.3 : 1;
     ctx.drawImage(images[i], l.x - SPRITE.x, l.y - SPRITE.y, SPRITE.w, SPRITE.h);
   });
+  ctx.globalAlpha = 1;
+  ctx.drawImage(await load(guideSrc), guide.x, guide.y, guide.width, guide.height);
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('blob'))), 'image/jpeg', 0.9),
   );

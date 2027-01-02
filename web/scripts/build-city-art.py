@@ -127,6 +127,54 @@ def car(x, y, c=GOLD, along='x'):
     return s
 
 
+# --- The guide: a paper ballot who knows the city ----------------------------
+def paper(mood='smile'):
+    """The sheet and its face. The feet are at y 0, so the sheet starts at -14."""
+    s = '<path fill="#b9c5cb" d="M19-72l6 4v49q0 5-5 5h-34l-5-4z"/>'
+    s += '<path fill="#fff" stroke="#1e2a36" stroke-width="1.6" stroke-linejoin="round" d="M-17-74h26l12 12v41q0 5-5 5h-33q-5 0-5-5v-48q0-5 5-5z"/>'
+    s += f'<path fill="{GOLD}" stroke="#1e2a36" stroke-width="1.6" stroke-linejoin="round" d="M9-74v8q0 4 4 4h8z"/>'
+    s += f'<path fill="none" stroke="{TEAL}" stroke-width="3.4" stroke-linecap="round" d="M-15-67H0"/>'
+    eye = '<ellipse cx="{}" cy="-52" rx="2.7" ry="3.5" fill="#1e2a36"/><circle cx="{}" cy="-53.4" r="1" fill="#fff"/>'
+    s += eye.format(-8, -7.1) + eye.format(8, 8.9)
+    s += f'<g fill="{CORAL}" opacity=".45"><ellipse cx="-14" cy="-45.500" rx="3" ry="2"/><ellipse cx="14" cy="-45.500" rx="3" ry="2"/></g>'.replace('.500', '.5')
+    if mood == 'smile':
+        s += '<path fill="none" stroke="#1e2a36" stroke-width="2" stroke-linecap="round" d="M-5-46q5 5 10 0"/>'
+    else:
+        s += f'<path fill="{INK}" d="M-6-47.500h12q-1 8-6 8t-6-8z"/><path fill="{CORAL}" d="M-3-41.500q3-2.500 6 0-1.500 2-3 2t-3-2z"/>'.replace('.500', '.5')
+    for y, full in ((-34, True), (-25, False)):
+        s += f'<rect x="-16" y="{y-2.5}" width="9" height="5" rx="2.5" fill="{TEAL if full else "#fff"}" stroke="{TEAL if full else "#73808c"}" stroke-width="1.3"/>'
+        s += f'<path stroke="#aab6be" stroke-width="2.4" stroke-linecap="round" d="M-2 {y}h{16 if full else 12}"/>'
+    return s
+
+
+def limb(d): return f'<path fill="none" stroke="{INK}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="{d}"/>'
+def hand(x, y): return f'<circle cx="{x}" cy="{y}" r="4.2" fill="#fff" stroke="{INK}" stroke-width="1.6"/>'
+def shoe(x, y, side): return f'<path fill="{CORAL}" stroke="{INK}" stroke-width="1.4" stroke-linejoin="round" d="M{x-4*side} {y-5}h{5*side}q{7*side} 1 {8*side} 6h{-13*side}z"/>'
+
+
+def guide(pose):
+    if pose == 'wave':
+        return limb('M-8-15V-4M8-15V-4') + shoe(-8, 0, -1) + shoe(8, 0, 1) + limb('M21-40q9-3 11-17') + paper() + limb('M-22-38q-10 4-5 14') + hand(-26, -23) + hand(33, -60)
+    return limb('M-8-15l-7 8M8-15l7 6') + shoe(-15, -4, -1) + shoe(15, -5, 1) + limb('M21-42q9-7 9-22') + limb('M-22-42q-9-7-9-22') + paper('open') + hand(-31, -67) + hand(30, -67)
+
+
+def drive():
+    """In an open car, heading down and to the right."""
+    s = flat(-17, -8, 34, 17, '#22303b') + box(-17, -8, 34, 17, 9, GOLD, 3)
+    s += flat(-10, -5, 17, 11, INK, 12)
+    a, b = pr(-2, 1, 12)
+    s += f'<g transform="translate({n(a)} {n(b+17)}) scale(.74)">{paper()}</g>'
+    # The near side and the hood hide the bottom of the sheet.
+    s += poly([pr(-17, 9, 3), pr(17, 9, 3), pr(17, 9, 12), pr(-17, 9, 12)], GOLD) + poly([pr(-17, 5.5, 12), pr(17, 5.5, 12), pr(17, 9, 12), pr(-17, 9, 12)], light(GOLD))
+    s += poly([pr(7, -8, 12), pr(17, -8, 12), pr(17, 9, 12), pr(7, 9, 12)], light(GOLD))
+    s += poly([pr(17, -8, 3), pr(17, 9, 3), pr(17, 9, 12), pr(17, -8, 12)], shade(GOLD))
+    s += poly([pr(17, -6, 7), pr(17, -3, 7), pr(17, -3, 10), pr(17, -6, 10)], GLASS) + poly([pr(17, 4, 7), pr(17, 7, 7), pr(17, 7, 10), pr(17, 4, 10)], GLASS)
+    for q in (-10, 10):
+        x, y = pr(q, 9.2, 4)
+        s += f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="4" ry="5" transform="rotate(-20 {n(x)} {n(y)})" fill="{INK}"/><ellipse cx="{n(x)}" cy="{n(y)}" rx="1.5" ry="2" fill="#d5dce0"/>'
+    return s
+
+
 # --- One building per stop, on a footprint from -31 to 31 -------------------
 def city_bonds(): return box(-35, -35, 30, 30, 70, GOLD, 0, GLASS) + box(-1, -33, 32, 30, 112, TEAL, 0, GLASS) + box(-31, -1, 30, 32, 86, CORAL, 0, GLASS) + box(5, 5, 26, 26, 48, GOLD, 0, GLASS)
 def commission(): return box(-31, -31, 62, 62, 8, STONE) + box(-26, -26, 52, 52, 38, CORAL, 8, GLASS) + box(-31, -31, 62, 62, 5, STONE, 46) + box(-12, -12, 24, 24, 18, CORAL, 51) + flag(0, 0, 69)
@@ -244,16 +292,15 @@ def front():
     g += line([start, corner, end], '#33424f', 15)
     g += line([here, end], '#ffffff', 4.5, 'stroke-dasharray=".1 11"') + line([start, corner, here], GOLD, 4.5)
     put = {(-1, -1): sheriff(), (0, -1): us_house(), (-2, 0): city_bonds(), (-2, 1): district_court(), (0, 0): polls(),
-           (-1, 1): nc_house(), (1, -1): district_attorney(), (1, 0): commission(), (-1, 0): soil_water(), (0, 1): tree(-20, 0, 1.3) + tree(14, 10, 1.1)}
+           (-1, 1): nc_house(), (1, -1): district_attorney(), (1, 0): commission(), (-1, 0): soil_water(), (0, 1): tree(-34, 22, 1.2)}
     rnd = random.Random(8)
     for i, j in sorted(grid, key=lambda q: q[0] + q[1]):
         x, y = pr((i + .5) * c, (j + .5) * c)
         k = 1.35 if (i, j) == (0, 0) else .95
         body = f'<g transform="scale({k})">{put[(i, j)]}</g>' if (i, j) in put else tree(-16, 0, 1.2) + tree(12, 12) if rnd.random() > .6 else box(-40, -40, 80, 80, rnd.choice([10, 14, 20]), PALE)
         g += f'<g transform="translate({n(x)} {n(y)})">{body}</g>'
-        if (i, j) == (0, 0):
-            a, b = here
-            g += f'<g transform="translate({n(a)} {n(b)}) scale(1.25)">{car(-11, -5.5, CORAL)}</g>'
+    a, b = pr(.42 * c, 1.34 * c)
+    g += f'<ellipse cx="{n(a)}" cy="{n(b)}" rx="26" ry="9" fill="{INK}" opacity=".14"/><g transform="translate({n(a)} {n(b)}) scale(1.2)">{guide("wave")}</g>'
     return s + f'<g transform="translate(200 140)">{g}</g>'
 
 
@@ -269,6 +316,7 @@ if __name__ == '__main__':
     (OUT / 'streets.svg').write_text(svg(0, 0, 390, 726, streets()))
     (OUT / 'front.svg').write_text(svg(0, 0, 390, 340, front(), 2))
     (OUT.parent.parent.parent / 'public' / 'favicon.svg').write_text(svg(0, 0, 512, 512, icon()))
-    (OUT / 'car.svg').write_text(svg(-22, -26, 44, 40, car(-11, -5.5, GOLD), 2))
+    (OUT / 'guide-car.svg').write_text(svg(-32, -58, 64, 76, drive(), 2))
+    (OUT / 'guide-cheer.svg').write_text(svg(-40, -80, 80, 84, guide('cheer'), 3))
     for name, (tint, lots) in SCENES.items():
         (OUT / f'issue-{name}.svg').write_text(svg(0, 0, 360, 290, scene(tint, lots), 2))

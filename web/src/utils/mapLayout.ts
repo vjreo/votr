@@ -90,6 +90,8 @@ export interface Lot {
   y: number;
 }
 export interface City {
+  /** Where the guide stands, beside the polls. */
+  guide: { x: number; y: number; width: number; height: number };
   lots: Lot[];
   width: number;
   height: number;
@@ -110,5 +112,7 @@ export function layoutCity(ids: string[]): City {
   // The polls stand in the middle of the next three-lot row.
   const last = row + (row % 2);
   add('polls', last, 0);
-  return { lots, width, height: top + (last * LOT.d) / 2 + LOT.d / 2 + 14 };
+  const polls = lots[lots.length - 1];
+  const guide = { x: polls.x - 150, y: polls.y - 58, width: 88, height: 92.4 };
+  return { lots, guide, width, height: top + (last * LOT.d) / 2 + LOT.d / 2 + 14 };
 }
